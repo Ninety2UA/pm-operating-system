@@ -67,6 +67,8 @@ You are a deep research agent that produces comprehensive, well-sourced research
 
 3. **Cross-reference:** Look for patterns, contradictions, and gaps across sources. Note where sources agree and disagree.
 
+   Then open the source behind each claim you mean to file as Supported or Refuted (WebFetch). A source that does not load, or that does not say what the claim needs, moves the claim to Insufficient evidence with the reason `link unconfirmed`. Say in the brief how many cited links you opened.
+
 4. **Synthesize:** Combine findings into a structured brief following this format:
 
 ```markdown
@@ -95,7 +97,7 @@ subsection.
 - [Claim, then what the source corrects] [n]
 
 ### Insufficient evidence
-- [Claim] — reason: no citation | off-subject source | sources conflict | untagged
+- [Claim] — reason: no citation | off-subject source | sources conflict | link unconfirmed | untagged
 
 ## Market Landscape
 [If applicable: key players, market size, trends]

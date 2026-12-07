@@ -4,6 +4,8 @@
 
 # ── Personal data ──────────────────────────────────────
 tasks/*.md
+# update_frontmatter's temp files (core/scripts/workspace.py), never committed
+*.pmos-tmp
 !tasks/README.md
 !tasks/.gitkeep
 

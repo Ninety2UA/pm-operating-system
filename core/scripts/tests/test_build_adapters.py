@@ -263,7 +263,7 @@ def test_raw_model_id_in_fallback_is_flagged_not_rewritten():
 def test_codex_renderer_maps_model_and_effort():
     fm = {"description": "d", "model": "haiku", "effort": "low"}
     out = ba.render_codex_agent("t", fm, "body", "src", "sha", ba.DEFAULT_TRAITS)
-    assert 'model = "gpt-5.4-mini"' in out
+    assert 'model = "gpt-6-luna"' in out
     assert 'model_reasoning_effort = "low"' in out
 
 
@@ -281,7 +281,7 @@ def test_codex_renderer_inherit_omits_model_key():
 def test_codex_effort_max_maps_to_xhigh():
     fm = {"description": "d", "model": "fable", "effort": "max"}
     out = ba.render_codex_agent("t", fm, "body", "src", "sha", ba.DEFAULT_TRAITS)
-    assert 'model = "gpt-5.6-sol"' in out
+    assert 'model = "gpt-6.2-sol"' in out
     assert 'model_reasoning_effort = "xhigh"' in out
 
 

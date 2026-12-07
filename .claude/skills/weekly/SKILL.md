@@ -13,6 +13,8 @@ A 20-minute session reviewing execution, pipeline, and OKRs.
 
 If the argument is `quick`, condense to: what finished, what's blocked, top 3 next week.
 
+**Connections.** Read `knowledge/connections.md`, which `/morning` writes (its Step 0a), and print one line naming each source's state. When calendar is `connected` and its tool is present, Step 6 also reads next week's meeting load, so the plan fits the hours that are actually free. `/weekly` never asks connection questions and never writes the file; a source not asked yet is handled at the next `/morning`.
+
 ## Step 1: Execution review
 
 Call `mcp__manager-ai__get_task_summary` for aggregate stats.
@@ -170,6 +172,7 @@ A proposal to rewrite or restructure an existing skill must carry a before-measu
 - **What it costs or misses today** — figures from the journals or session reviews: how many sessions hit the gap (`## Skill gaps` and `## What Didn't Work` entries), how many retries or manual workarounds each cost, or which output the skill produced that the owner then corrected.
 - **The source lines** — the review or journal files the figures came from, so the owner can check them.
 - **The one number the rewrite should move** — so next week's review can take the after-measurement and say whether the rewrite worked.
+- **The bar, written now** — the value of that number that counts as "it worked", fixed before the rewrite runs, and one unrelated request the rewritten skill must still handle the same way, so a gain on the target cannot hide a loss elsewhere. A rewrite that only deletes prose is held to the same bar: it worked if the number holds while the skill gets shorter. (pstack cursor/plugins#1422, 2026-12-05 repo-mining)
 
 No before-measurement, no rewrite proposal: record the pattern under carried-over findings (Step 9) and measure it next week. New-skill proposals from 8a and 8b need none — there is nothing to measure yet. (RW-2026-09-11-18)
 

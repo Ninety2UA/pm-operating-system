@@ -109,13 +109,17 @@ SERVER_FRIENDLY = {"plugin_slack_slack": "Slack"}
 # Source frontmatter uses Claude Code aliases (haiku/sonnet/opus/fable/inherit).
 # Codex: aliases map to capability-equivalent tiers; `inherit` = OMIT the key
 # (Codex has no `inherit` token — omission inherits from the parent session).
+# Targets re-verified 2026-12-05 (ops/decisions/2026-12-05-cli-watch.md D-002):
+# the vendor's stated replacements for the retired gpt-5.4-mini, gpt-5.6-terra
+# and gpt-5.6-sol.
 CODEX_MODEL_MAP = {
-    "haiku": "gpt-5.4-mini",
-    "sonnet": "gpt-5.6-terra",
-    "opus": "gpt-5.6-sol",
-    "fable": "gpt-5.6-sol",
+    "haiku": "gpt-6-luna",
+    "sonnet": "gpt-6.1-terra",
+    "opus": "gpt-6.2-sol",
+    "fable": "gpt-6.2-sol",
 }
-# Codex reasoning-effort vocabulary lacks `max`; everything else matches ours.
+# Codex documents `max` and `ultra` only "depending on what the selected model
+# supports", so `max` still maps to the widely accepted `xhigh`.
 CODEX_EFFORT_MAP = {
     "low": "low", "medium": "medium", "high": "high",
     "xhigh": "xhigh", "max": "xhigh",

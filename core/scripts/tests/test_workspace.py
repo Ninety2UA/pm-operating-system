@@ -24,14 +24,16 @@ def _mkws(tmp_path):
     return ws.Workspace.from_base(tmp_path)
 
 
-def _task(w, name, text, days_old=None):
+def _task(w, name, text, days_old=None, base=None):
     p = w.tasks / name
     if isinstance(text, bytes):
         p.write_bytes(text)
     else:
         p.write_text(text, encoding="utf-8")
     if days_old is not None:
-        stamp = (datetime.now() - timedelta(days=days_old)).timestamp()
+        # `base` is the clock the test then prunes against; a test with a fixed
+        # `now` must age its files from that same clock, not the real one.
+        stamp = ((base or datetime.now()) - timedelta(days=days_old)).timestamp()
         os.utime(p, (stamp, stamp))
     return p
 
@@ -202,7 +204,7 @@ def test_plan_prune_lists_only_done_tasks_older_than_the_cutoff(tmp_path):
 
 def test_plan_prune_suffixes_a_destination_that_already_exists(tmp_path):
     w = _mkws(tmp_path)
-    _task(w, "done-old.md", "---\ntitle: Old\nstatus: d\n---\nb\n", days_old=60)
+    _task(w, "done-old.md", "---\ntitle: Old\nstatus: d\n---\nb\n", days_old=60, base=datetime(2026, 9, 12, 10, 0, 0))
     w.archive.mkdir(parents=True)
     (w.archive / "done-old.md").write_text("older copy\n", encoding="utf-8")
 
@@ -242,7 +244,7 @@ def test_apply_prune_reports_a_file_that_vanished_between_plan_and_apply(tmp_pat
 
 def test_apply_prune_uses_the_dated_name_when_the_plain_destination_exists(tmp_path):
     w = _mkws(tmp_path)
-    _task(w, "done-old.md", "---\ntitle: Old\nstatus: d\n---\nnew\n", days_old=60)
+    _task(w, "done-old.md", "---\ntitle: Old\nstatus: d\n---\nnew\n", days_old=60, base=datetime(2026, 9, 12, 10, 0, 0))
     w.archive.mkdir(parents=True)
     (w.archive / "done-old.md").write_text("older copy\n", encoding="utf-8")
 
@@ -256,7 +258,7 @@ def test_apply_prune_uses_the_dated_name_when_the_plain_destination_exists(tmp_p
 
 def test_apply_prune_never_overwrites_when_both_destinations_exist(tmp_path):
     w = _mkws(tmp_path)
-    _task(w, "done-old.md", "---\ntitle: Old\nstatus: d\n---\nnew\n", days_old=60)
+    _task(w, "done-old.md", "---\ntitle: Old\nstatus: d\n---\nnew\n", days_old=60, base=datetime(2026, 9, 12, 10, 0, 0))
     w.archive.mkdir(parents=True)
     (w.archive / "done-old.md").write_text("older copy\n", encoding="utf-8")
     (w.archive / "done-old_2026-09-12.md").write_text("dated copy\n", encoding="utf-8")
@@ -419,3 +421,40 @@ def test_reason_tokens_come_from_the_closed_sets(tmp_path):
     (w.tasks / "done-old.md").unlink()
     result = ws.apply_prune(w, plan, now)
     assert result["skipped"] and {e["reason"] for e in result["skipped"]} <= ws.SKIP_REASONS
+
+
+def test_update_frontmatter_leaves_the_old_file_whole_when_the_write_fails(tmp_path, monkeypatch):
+    f = tmp_path / "task.md"
+    f.write_text("---\ntitle: T\nstatus: n\n---\nbody\n", encoding="utf-8")
+    def boom(*a, **k):
+        raise OSError("disk full")
+    monkeypatch.setattr(ws.os, "replace", boom)
+    assert ws.update_frontmatter(f, {"status": "d"}) is False
+    assert f.read_text(encoding="utf-8") == "---\ntitle: T\nstatus: n\n---\nbody\n"
+    assert [p.name for p in tmp_path.iterdir()] == ["task.md"]
+
+
+def test_update_frontmatter_writes_the_update(tmp_path):
+    f = tmp_path / "task.md"
+    f.write_text("---\ntitle: T\nstatus: n\n---\nbody\n", encoding="utf-8")
+    assert ws.update_frontmatter(f, {"status": "d"}) is True
+    assert "status: d" in f.read_text(encoding="utf-8")
+    assert [p.name for p in tmp_path.iterdir()] == ["task.md"]
+
+
+def test_update_frontmatter_keeps_a_symlinked_task_a_link(tmp_path):
+    real = tmp_path / "elsewhere.md"
+    real.write_text("---\ntitle: T\nstatus: n\n---\nbody\n", encoding="utf-8")
+    link = tmp_path / "task.md"
+    link.symlink_to(real)
+    assert ws.update_frontmatter(link, {"status": "d"}) is True
+    assert link.is_symlink()
+    assert "status: d" in real.read_text(encoding="utf-8")
+
+
+def test_update_frontmatter_twice_in_one_process_leaves_no_temp(tmp_path):
+    f = tmp_path / "task.md"
+    f.write_text("---\ntitle: T\nstatus: n\n---\nbody\n", encoding="utf-8")
+    assert ws.update_frontmatter(f, {"status": "s"}) is True
+    assert ws.update_frontmatter(f, {"status": "d"}) is True
+    assert [p.name for p in tmp_path.iterdir()] == ["task.md"]

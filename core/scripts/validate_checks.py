@@ -22,9 +22,13 @@ CURRENT_MODEL_ALIASES = {
     "default", "best", "opusplan", "sonnet[1m]", "opus[1m]",
 }
 CURRENT_MODEL_IDS = {
-    # current defaults (verified 2026-09-11 against the deprecations table):
-    # Fable 5.1 and Opus 5 are the default Fable/Opus models; Fable 5 and
-    # Opus 4.8 remain Active
+    # current defaults (verified 2026-12-05 against the Claude Code release
+    # tags v2.1.280, v2.1.284, v2.1.293 and v2.1.321): Fable 5.2, Opus 5.5,
+    # Sonnet 5.5 and Haiku 5.5 are the defaults
+    "claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5",
+    "claude-haiku-5-5",
+    # earlier defaults, still Active (verified 2026-09-11 against the
+    # deprecations table): Fable 5.1, Opus 5, Fable 5, Opus 4.8
     "claude-fable-5-1", "claude-opus-5",
     "claude-fable-5", "claude-sonnet-5", "claude-opus-4-8",
     "claude-haiku-4-5-20251001",
@@ -373,6 +377,24 @@ def check_currency_lock_ignored(root: Path | str) -> list[str]:
     except Exception:
         pass
     return []
+
+
+# ── skill size (warn) — ops/decisions/2026-12-05-cli-watch.md D-005 ─────────
+SKILL_LINE_BUDGET = 500  # the Agent Skills spec's body guidance
+
+
+def check_skill_size(root: Path | str) -> list[str]:
+    """Name each source SKILL.md over the on-demand line budget. Warn only:
+    the fix is moving detail into that skill's references/, a judgment call."""
+    root = Path(root)
+    warns = []
+    for f in sorted(root.glob(".claude/skills/*/SKILL.md")):
+        lines = len(f.read_text(encoding="utf-8").splitlines())
+        if lines > SKILL_LINE_BUDGET:
+            warns.append(f"{f.relative_to(root)}: {lines} lines, over the "
+                         f"{SKILL_LINE_BUDGET}-line skill budget; move detail "
+                         f"into references/")
+    return warns
 
 
 # ── guard-wiring timeout notice (warn, KTD6) ─────────────────────────────────

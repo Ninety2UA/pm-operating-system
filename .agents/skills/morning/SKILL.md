@@ -2,9 +2,9 @@
 name: morning
 description: |-
   Run a 5-minute morning check-in that syncs meetings, reviews the top 5 tasks and any blocked work, advances one pipeline project, checks OKR alignment, and saves the plan to today's journal. Use this skill whenever the user says "good morning," asks what's on their plate today, wants to plan their day, runs `/morning`, asks for a standup, or mentions starting their work day — even if they don't explicitly ask for a "standup." Push toward this at the start of a work session when no plan has been saved yet for the current date.
-argument-hint: "[quick]"
+argument-hint: "[quick | setup | check <tool>]"
 generated_from: .claude/skills/morning/SKILL.md
-source_sha256: 9b779ef6bbed745b87ea76bbb13c65e0ab8b09995df3c1f35acde6d4ac682694
+source_sha256: 2b5ef70c0792d0a57c0e66c39098399752f068a19d8f01583239bcd2bb8a7c6c
 x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
@@ -12,14 +12,42 @@ x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_ad
 
 Run a 5-minute morning check-in across execution, pipeline, and goals.
 
-If the argument is `quick`, skip meeting sync and pipeline — show only the top 5 tasks.
+If the argument is `quick`, skip connections, meeting sync and pipeline — show only the top 5 tasks. `setup` asks every connection question again; `check <tool>` re-checks one source, records what it finds and stops.
+
+**Unattended runs** (a scheduled task, a `claude -p` run: no one to answer) ask nothing anywhere in this skill: Step 0a reads the record without asking or writing it, Step 0b skips the Monday theme question, Step 1 does not run `/meeting-sync` (it asks before importing) and prints `meeting notes: sync left for the next attended run`, and Step 6 posts nothing. The journal (Step 7) is still saved.
+
+## Step 0a: Connections (ask once, then remember)
+
+The standup can read four outside sources: **calendar**, **email**, **Slack** and **meeting notes**. Which of them this workspace uses, and through which tool, lives in `knowledge/connections.md`, so the user is asked once and never again until they run `/morning setup`:
+
+```markdown
+| Source | Route | State | Date |
+|---|---|---|---|
+| calendar | Google Calendar connector | connected | 2026-12-05 |
+| email | gws CLI | connected | 2026-12-05 |
+| slack | Slack plugin | declined | 2026-12-05 |
+| meeting-notes | Granola MCP | later | 2026-12-05 |
+```
+
+- **Route** is the name of the tool the user chose (a connector, an MCP server, a CLI such as `gws`), never a token, address or password. **State** is `connected`, `later` or `declined`; a missing file or row means not asked yet.
+- **Not asked yet:** ask once, in one question for every unasked source together, with three answers per source: connect it now (the user names the tool; check it is present before recording `connected`), later, or not in this workspace. Gmail is the usual email route; any tool that can list unread mail read-only counts. Meeting notes sync through Granola only (`/meeting-sync`): if the user names another tool, say so and record `declined` with that tool as the route, so no later morning expects a sync it cannot run.
+- **`connected`:** confirm the named tool is in this session's tool list, or its CLI is on the path and signed in, without changing anything. If it is missing, print `<source>: <route> recorded but not available here` and carry on.
+- **`later` or `declined`:** read nothing and ask nothing. Print one line with the state and its date.
+
+A connected source is read-only here. The standup reads it and never sends, replies, accepts or deletes. It copies no sender, address, subject or message text into a repository file. Today's journal (Step 7) holds only counts and the tasks they led to, per `docs/data-handling.md`.
+
+What each connected source adds:
+- **calendar:** today's meetings and free blocks feed the time-of-day plan at the end, and a meeting with someone in `knowledge/people/` gets a `/meeting-prep` suggestion.
+- **email:** the count of unread threads that look like they need a reply from the user, and up to three of them named in the standup (not saved). A thread that needs work becomes a task suggestion, created only on the user's yes.
+- **slack:** mentions and direct messages since yesterday's standup, as the same count and suggestions.
+- **meeting-notes:** runs Step 1.
 
 ## Step 0: Review yesterday's journal
 
 Check if a journal entry exists for yesterday at `knowledge/journals/YYYY/MM/DD.md`. If it does:
 
 - Read the Actuals section to see what was completed vs. planned.
-- Note any unfinished tasks that should carry forward.
+- Note any unfinished tasks that should carry forward. The journal is a snapshot of yesterday, so check each one against the current task list first and drop any that are now done.
 - Mention briefly: "Yesterday you planned X tasks, completed Y. Carrying forward: [unfinished items]."
 
 If yesterday's Actuals list finished tasks, make one short offer to record how long each actually took, and write each answer to that task's optional `actual_time` frontmatter field in minutes by a targeted frontmatter edit. One offer only — a decline is not re-asked, and `/weekly` picks up anything missed. (RW-2026-09-12-21)
@@ -35,9 +63,9 @@ Check the day of the week.
 
 If no Monday journal exists (e.g., holiday), check the most recent weekday journal for a theme. If none found, skip silently.
 
-## Step 1: Sync meetings (if Granola available)
+## Step 1: Sync meetings (if meeting notes are connected)
 
-Invoke the `/meeting-sync` skill to check for unsynced Granola meetings. If the Granola MCP server is unavailable, skip silently.
+When Step 0a recorded meeting notes as `connected` through Granola and found the Granola tools in this session, invoke the `/meeting-sync` skill to check for unsynced meetings; an unattended run skips this step (see Unattended runs). Otherwise print the Step 0a line for meeting notes and move on.
 
 Fold the sync's result into the summary, including the count of people pages it reports leaving unreviewed: show "N people pages unreviewed" with a pointer to the people-review step in `/quarterly`. This standup never opens a people page itself; the count comes back from the sync. If the sync has not returned by the time the summary is written, print "people pages unreviewed: pending (sync still running)" instead of omitting the line, so a missing count never reads as zero. (RW-2026-09-12-25)
 

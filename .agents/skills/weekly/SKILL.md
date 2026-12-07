@@ -4,7 +4,7 @@ description: |-
   Run a 20-minute weekly review — plan-vs-actual analysis from daily journals, shipping summary from completed tasks, pipeline movement, OKR progress, pattern detection from session reviews, AGENTS.md improvement proposals, and top priorities for next week. Use this skill whenever the user asks how the week went, wants to plan next week, runs `/weekly`, mentions retros or weekly reviews, or says anything like "wrap up the week," "Friday review," "weekly reflection," or "what did I ship." Push toward this at end of week even if the user doesn't explicitly ask.
 argument-hint: "[quick]"
 generated_from: .claude/skills/weekly/SKILL.md
-source_sha256: 0a46642d7c21ed37b7371ac38b699ee90d94ff36cc8c6c10d0efacc7c4943aa2
+source_sha256: 44191eca6a0e0267711a838e001158024451f77358c80b7feb79d9321860b8ea
 x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
@@ -13,6 +13,8 @@ x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_ad
 A 20-minute session reviewing execution, pipeline, and OKRs.
 
 If the argument is `quick`, condense to: what finished, what's blocked, top 3 next week.
+
+**Connections.** Read `knowledge/connections.md`, which `/morning` writes (its Step 0a), and print one line naming each source's state. When calendar is `connected` and its tool is present, Step 6 also reads next week's meeting load, so the plan fits the hours that are actually free. `/weekly` never asks connection questions and never writes the file; a source not asked yet is handled at the next `/morning`.
 
 ## Step 1: Execution review
 
@@ -168,6 +170,7 @@ A proposal to rewrite or restructure an existing skill must carry a before-measu
 - **What it costs or misses today** — figures from the journals or session reviews: how many sessions hit the gap (`## Skill gaps` and `## What Didn't Work` entries), how many retries or manual workarounds each cost, or which output the skill produced that the owner then corrected.
 - **The source lines** — the review or journal files the figures came from, so the owner can check them.
 - **The one number the rewrite should move** — so next week's review can take the after-measurement and say whether the rewrite worked.
+- **The bar, written now** — the value of that number that counts as "it worked", fixed before the rewrite runs, and one unrelated request the rewritten skill must still handle the same way, so a gain on the target cannot hide a loss elsewhere. A rewrite that only deletes prose is held to the same bar: it worked if the number holds while the skill gets shorter. (pstack cursor/plugins#1422, 2026-12-05 repo-mining)
 
 No before-measurement, no rewrite proposal: record the pattern under carried-over findings (Step 9) and measure it next week. New-skill proposals from 8a and 8b need none — there is nothing to measure yet. (RW-2026-09-11-18)
 

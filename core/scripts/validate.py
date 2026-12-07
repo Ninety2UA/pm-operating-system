@@ -797,6 +797,8 @@ try:
         warn("ledger-link", msg)
     for msg in vc.check_live_registry(ROOT):
         warn("live-registry", msg)
+    for msg in vc.check_skill_size(ROOT):
+        warn("skill-size", msg)
     # Both read the git index — tracked data, so warn-class in the default
     # run rather than a --staleness-report section (KTD7).
     for msg in vc.check_privacy_placement(ROOT):

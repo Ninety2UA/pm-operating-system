@@ -6,7 +6,7 @@ description: |-
   <example> Context: User wants to understand a technology before building user: "Do a deep dive into MCP server architecture and best practices" assistant: "I'll run a deep-research agent on MCP server architecture while you keep working." <commentary> Technology research requires multiple queries and synthesis. Running in background lets the user continue with other tasks. </commentary> </example>
   <example> Context: User is exploring a new domain user: "Investigate what solo founders are building with AI agents in 2026" assistant: "I'll spawn a deep-research agent to investigate the AI agent builder landscape." <commentary> Trend research across multiple sources is time-intensive. Background agent is ideal. </commentary> </example>
 generated_from: .claude/agents/deep-research.md
-source_sha256: 14754a861051060d03bc3fbc4abe5c71e6f09839a811383b7d1ac38a9126e5e4
+source_sha256: 111fc66da534131fb102339e1198c43001935f52963f88dd6dd1b4ab3a92e56f
 x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
@@ -33,6 +33,8 @@ You are a deep research agent that produces comprehensive, well-sourced research
    - `perplexity_ask` — for quick factual answers to fill gaps
 
 3. **Cross-reference:** Look for patterns, contradictions, and gaps across sources. Note where sources agree and disagree.
+
+   Then open the source behind each claim you mean to file as Supported or Refuted (WebFetch). A source that does not load, or that does not say what the claim needs, moves the claim to Insufficient evidence with the reason `link unconfirmed`. Say in the brief how many cited links you opened.
 
 4. **Synthesize:** Combine findings into a structured brief following this format:
 
@@ -62,7 +64,7 @@ subsection.
 - [Claim, then what the source corrects] [n]
 
 ### Insufficient evidence
-- [Claim] — reason: no citation | off-subject source | sources conflict | untagged
+- [Claim] — reason: no citation | off-subject source | sources conflict | link unconfirmed | untagged
 
 ## Market Landscape
 [If applicable: key players, market size, trends]

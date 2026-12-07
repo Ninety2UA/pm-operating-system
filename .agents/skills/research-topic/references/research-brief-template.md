@@ -36,7 +36,7 @@ is itself the finding. (RW-2026-09-12-23)
 - Claim, then what the source corrects [n]
 
 ### Insufficient evidence
-- Claim — reason: no citation | off-subject source | sources conflict | guardrail fired | untagged
+- Claim — reason: no citation | off-subject source | sources conflict | link unconfirmed | guardrail fired | untagged
 
 ## Competitors / Market Landscape
 [For /validate: direct competitors, positioning, pricing signals]

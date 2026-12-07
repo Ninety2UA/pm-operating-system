@@ -33,8 +33,10 @@ Self-test home: core/scripts/tests/test_workspace.py.
 from __future__ import annotations
 
 import logging
+import os
 import re
 import shutil
+import tempfile
 from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -229,11 +231,26 @@ def update_frontmatter(filepath: Path, updates: dict) -> bool:
         return False
     meta = dict(parsed.meta)
     meta.update(updates)
+    # Write a private temp file beside the real target, then os.replace: a
+    # crash or a full disk mid-write leaves the old file whole instead of a
+    # truncated one. A symlinked task file is updated at its target, so the
+    # link survives. The temp name (`.<name>.*.pmos-tmp`) is gitignored, and a
+    # temp file is never left behind on failure.
+    target = Path(os.path.realpath(filepath))
+    tmp = None
     try:
         yaml_str = yaml.dump(meta, default_flow_style=False, sort_keys=False)
-        filepath.write_text(f"---\n{yaml_str}---\n{parsed.body}", encoding="utf-8")
+        fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.",
+                                        suffix=".pmos-tmp", dir=target.parent)
+        tmp = Path(tmp_name)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(f"---\n{yaml_str}---\n{parsed.body}")
+        os.chmod(tmp, target.stat().st_mode & 0o7777)
+        os.replace(tmp, target)
     except Exception as exc:
         logger.error("Error updating %s: %s", filepath.name, exc)
+        if tmp is not None:
+            tmp.unlink(missing_ok=True)
         return False
     return True
 

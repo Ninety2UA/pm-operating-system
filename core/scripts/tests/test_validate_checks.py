@@ -37,6 +37,9 @@ def test_roster_declared_once():
     # 2026-09 defaults (CLI-2026-09-11-22 / -103)
     assert "claude-fable-5-1" in vc.CURRENT_MODEL_IDS
     assert "claude-opus-5" in vc.CURRENT_MODEL_IDS
+    for current in ("claude-fable-5-2", "claude-opus-5-5",
+                    "claude-sonnet-5-5", "claude-haiku-5-5"):
+        assert current in vc.CURRENT_MODEL_IDS
 
 
 def test_roster_passes_2026_09_default_ids(tmp_path):
@@ -916,3 +919,21 @@ def test_stalled_uv_reports_the_import_budget_not_a_traceback(stalled_validator)
     out, err = stalled_validator.stdout, stalled_validator.stderr
     assert "server.py import timed out after 30s" in out
     assert "Traceback" not in out and "Traceback" not in err
+
+
+def test_skill_size_warns_only_over_the_budget(tmp_path):
+    skill = tmp_path / ".claude/skills/big/SKILL.md"
+    skill.parent.mkdir(parents=True)
+    skill.write_text("---\nname: big\n---\n" + "x\n" * vc.SKILL_LINE_BUDGET,
+                     encoding="utf-8")
+    warns = vc.check_skill_size(tmp_path)
+    assert len(warns) == 1 and "big/SKILL.md" in warns[0]
+    skill.write_text("---\nname: big\n---\nshort\n", encoding="utf-8")
+    assert vc.check_skill_size(tmp_path) == []
+
+
+def test_skill_size_counts_a_last_line_without_a_newline(tmp_path):
+    skill = tmp_path / ".claude/skills/big/SKILL.md"
+    skill.parent.mkdir(parents=True)
+    skill.write_text("x\n" * vc.SKILL_LINE_BUDGET + "last", encoding="utf-8")
+    assert len(vc.check_skill_size(tmp_path)) == 1
