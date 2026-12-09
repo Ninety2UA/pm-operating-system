@@ -205,7 +205,7 @@ Long-term memory: research, journals, decisions, meetings, people.
 - **journals/YYYY/weekly/WXX.md** — weekly reviews (`/weekly`)
 - **session-reviews/** — `/session-review` artifacts
 - **decisions/** — `/decision` records
-- **meetings/YYYY/MM/DD.md** — synced from Granola via `/meeting-sync`
+- **meetings/YYYY/MM/DD-<type>-<slug>.md**: one meeting per file, synced from Granola via `/meeting-sync` or logged with `/log-meeting`
 - **people/<name>.md** — auto-enriched contact profiles
 - **reference/** — stable context (OKR history, system guides)
 - **updates/YYYY-WXX[-audience].md** — outbound stakeholder memos (`/weekly-update`)

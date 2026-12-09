@@ -1,11 +1,12 @@
 ---
 name: refresh-goals
 description: |-
-  Reviews and fills gaps in GOALS.md through conversational questions, refreshing quarterly focus, top 3 priorities, and 12-month success criteria. Use this skill whenever the user says "refresh goals", "my goals are stale", "update GOALS.md", "I need to rethink my goals", "quarterly goal refresh", "fill in my north star", when GOALS.md has empty sections, at the start of a new quarter, or when the user expresses uncertainty about direction — even if they don't explicitly ask to refresh goals.
+  Reviews GOALS.md in conversation and fills its gaps (quarterly focus, top 3 priorities, 12-month success criteria). Use for "refresh goals", "my goals are stale", "update GOALS.md", when GOALS.md has empty sections, at a new quarter, or when the user is unsure of direction.
 argument-hint: "[--section <section-name>]"
-generated_from: .claude/skills/refresh-goals/SKILL.md
-source_sha256: ab24afef967e7691601b057d5ca5ba3a858f8fa7580ec6dc9a51b07dffab6bc3
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/skills/refresh-goals/SKILL.md"
+  source_sha256: "c2a53f815abbc4438631aa8f2437e839872c990f5826bd089a9a02b5003535f7"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Refresh Goals

@@ -1,10 +1,11 @@
 ---
 name: process-backlog
 description: |-
-  Turn BACKLOG.md into organized tasks and projects with duplicate detection (checks against existing tasks/ AND projects/), classify each item as task-vs-project, enforce goals alignment, warn on priority-limit overages, and clear the processed items from BACKLOG.md. Use this skill whenever the user says "clear my backlog," "process backlog," "triage my inbox," "sort out BACKLOG.md," runs `/process-backlog`, dumps new items into the backlog, or mentions the capture inbox. Push toward this whenever BACKLOG.md has unprocessed items and a session is ending.
-generated_from: .claude/skills/process-backlog/SKILL.md
-source_sha256: d8157cbff7baabd0d68ff1d035876770ae3563b8e31ced191d067ef086c0471e
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+  Turns BACKLOG.md into tasks and projects. Checks duplicates against tasks/ and projects/, classifies each item, enforces goal alignment, warns on priority limits and clears processed items. Use for "process backlog", "clear my backlog", "triage my inbox", after a brain dump into the backlog, or when a session ends with unprocessed items.
+metadata:
+  generated_from: ".claude/skills/process-backlog/SKILL.md"
+  source_sha256: "89d92718d0e3bcedd30820b44560d29aba19442fb8c8b3b30d2242f475b21d9b"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Process Backlog
@@ -38,9 +39,9 @@ Print any `unreadable` paths before a single file is created, with "these could 
 
 For items that pass dedup:
 
-- **Single outcome, < ~2 hrs** → create a task file in `tasks/`.
+- **Single outcome, < ~2 hrs** → create a task file in `tasks/`. For `category`, `writing` is drafts and documents; `content` is blog posts, social posts and other public writing.
 - **Multi-step, exploratory, or not yet decided** → create a project folder:
-  - Create `projects/<project-name>/idea.md` using the Project Template from AGENTS.md.
+  - Create `projects/<project-name>/idea.md` in the `idea.md` shape AGENTS.md gives under Tasks and Projects (the task frontmatter with `project_status: idea`, sections Context, Scope, Progress Log).
   - Invoke the `/prd` skill to generate `projects/<project-name>/prd.md`.
     - `/prd` defaults to non-interactive auto-inference. For backlog items with <1 paragraph of context, most PRD sections will be flagged `[INFERRED]` — tell the user to re-run `/prd <project-name> --ask` later to refine, or pass `--ask` directly here if the item needs clarification up-front.
 
@@ -61,6 +62,8 @@ Scripts beyond Latin diacritics are out of scope; a title written in one takes t
 
 Call the `check_priority_limits` tool (manager-ai MCP server) before assigning P0/P1 to new items. If limits are exceeded (P0 > 3 or P1 > 7), warn the user and ask to downgrade or defer.
 
+An alert listed under `alerts_uncertain` rests on tasks whose status is missing or invalid (a task marked `done` instead of `d` still counts as open). Settle it first: read that tier's tasks whose status is missing or named under `unusable`, recount without the tasks that are in fact finished, and name those files so their status gets fixed. Ask to downgrade or defer only on an alert that still stands.
+
 ## Step 5: Goals alignment
 
 Read `GOALS.md`. Ensure each new task/project references a relevant goal in its Context section. If no goal fits, ask the user whether to create a new goal or defer the item.
@@ -75,6 +78,10 @@ Show:
 - Items that need clarification
 - Current priority distribution
 
+Open it with three lines, each naming every item or `none`: `Failed or skipped:` (`unreadable` paths, items left in the backlog and why), `Unverified:` (PRDs written mostly `[INFERRED]`), `Also changed:` (what Step 0 appended to `BACKLOG.md`, any file edited beyond the new tasks and projects). (gstack#4273, 2026-12-05 repo-mining)
+
+End with one suggested next step. While an item still waits on the owner (a clarification question, a PRD missing or mostly `[INFERRED]`), recommend settling it first (answer it, `/prd <project-name>`, or `/prd <project-name> --ask`), and recommend `/launch` or `/morning` only when nothing waits. An item the owner chose to defer, such as one left in the backlog for later, no longer counts. (compound-engineering#2136)
+
 ## Step 7: Clear backlog
 
 After the user confirms, clear processed items from `BACKLOG.md`. Leave any items that were deferred or need clarification with a one-line note about why.
@@ -85,5 +92,5 @@ This clear is the one sanctioned wholesale shrink of a curated file, and only af
 
 - *"This item is obvious — I'll skip the duplicate check."* The dedup call is one tool invocation; a duplicate project costs weeks. Always run it.
 - *"The user is busy — I'll guess the priority instead of asking."* The STOP-and-ask rule for missing context/priority exists because a wrong P0 pollutes every daily plan. Batch the questions and ask once.
-- *"I'll create the project now and generate the PRD later."* A project without its PRD stalls at the first pipeline gate; generate it as part of this flow.
+- *"I'll create the project now and generate the PRD later."* A project without its PRD stalls at the first pipeline gate; generate it as part of this flow (a PRD that timed out is the one exception, named in the summary).
 - *"The file's structure is a mess — I'll just rewrite it."* That is how a hundred curated lines become twelve with nobody noticing. Count the lines of both versions first, and when the replacement falls under the 40% bar, show both counts and ask. The BACKLOG clear in Step 7 is the only shrink that needs no such check.

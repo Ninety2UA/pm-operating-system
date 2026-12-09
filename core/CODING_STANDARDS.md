@@ -49,6 +49,14 @@ residual net, not by this file.
   a documented gap, because there the bound lives on the pipe handling.
   (RW-2026-09-12-8)
 
+## MCP results
+
+- **Additive and strict.** A result keeps every key and type it has had:
+  add keys, never remove or retype one. It goes out through
+  `workspace.to_json`, strict JSON, so a `.nan` or `.inf` a file sets is
+  null on the wire, never a bare `NaN` that a JSON parser refuses; a test
+  reads the serialized text with a parser that rejects `NaN`.
+
 ## Writes
 
 - **Temp-plus-rename.** A file another run may read (baseline, registry, lock,
@@ -91,12 +99,18 @@ residual net, not by this file.
   `.codex/`, `.cursor/` trees plus `.agents/skills.lock.json` land in the same
   commit. The build refuses to overwrite a file it did not generate; resolve a
   refusal by moving the file or passing `--force`, never by hand-editing output.
+- **Ownership proof is scoped to the path.** A provenance marker proves the
+  build wrote a file only on the file kind that carries it (the Codex header
+  on `.codex/agents/<name>.toml`, frontmatter on a Cursor agent or a
+  `<name>/SKILL.md`); a `references/` copy is proven by the manifest alone,
+  and a symlink is never written through. A Markdown heading that reads
+  `# generated-from:` once let an ordinary build delete an owner's file.
 - **Host-neutral bodies.** Generated skill and agent bodies carry no raw model
   IDs, no Claude-only tool names, and no `.claude/` paths; `--check` enforces
   this residual net and validator check 38 runs the same comparison.
 - **Count citations move together.** When the validator's check range changes,
-  the `validate.py` banner, the `README.md` counts, `docs/index.html`, and the
-  `CLAUDE.md` self-audit parenthetical change in the same commit.
+  the `validate.py` banner, the `README.md` counts and `docs/index.html` change
+  in the same commit.
 
 ## Tests
 
@@ -105,6 +119,14 @@ residual net, not by this file.
   under test. Never assert by grepping a skill's or script's own text, which
   only proves the source is the source; run the artifact and assert its output
   or side effect.
+- **A property that rests on several guards is proven once per guard.**
+  When safety code keeps a property through more than one guard (the
+  symlink label hides a home path, an absolute path and a climbing relative
+  path by three separate branches), a test counts as proof only after it fails
+  with each guard broken alone, restored before the next is broken. One break
+  leaves the other guards deletable with every test still green. A property
+  with a single guard keeps the single-break rule.
+  (compound-engineering#2078)
 - **Doc-only changes earn no tests.** The validator is the replacement gate;
   the PR says so.
 - **Fixtures under `tmp_path`, tests under `core/scripts/tests/`.** The global

@@ -6,15 +6,27 @@
 """Exhaustive framework validator for personal-os.
 
 Runs every check I can think of. Exits 0 if clean, 1 if any issues, 2 if pyyaml
-is unavailable. Warnings (non-blocking) are reported separately and never cause
-a non-zero exit.
+is unavailable or an option is not one it knows. Warnings (non-blocking) are
+reported separately and never cause a non-zero exit.
 
 Invoke with:
   uv run core/scripts/validate.py           # inline deps pull pyyaml automatically
   uv run --with pyyaml core/scripts/validate.py   # explicit form also works
+  uv run core/scripts/validate.py --staleness-report   # adds the local-only report
 """
 import os, re, sys, json, subprocess
 from pathlib import Path
+
+# An unknown option stops the run before any check: a typo such as
+# `--stalenes-report` would otherwise drop the mode it asked for and still
+# end in a clean result (addyosmani/agent-skills#772).
+KNOWN_OPTIONS = {"--staleness-report"}
+_unknown = [a for a in sys.argv[1:] if a not in KNOWN_OPTIONS]
+if _unknown:
+    print(f"unknown option(s): {' '.join(_unknown)}\n"
+          f"usage: validate.py [--staleness-report]", file=sys.stderr)
+    sys.exit(2)
+
 try:
     import yaml
 except ImportError:
@@ -38,16 +50,18 @@ if _env_root:
 else:
     ROOT = Path(__file__).resolve().parents[2]
 
-# Claude Code encodes absolute paths by replacing `/` with `-` for the
-# per-project memory dir under ~/.claude/projects/<encoded>/memory.
+# Claude Code encodes the absolute path for the per-project memory dir under
+# ~/.claude/projects/<encoded>/memory by turning every character that is not a
+# letter or a digit into `-` (`/home/sam/my.project` -> `-home-sam-my-project`). The one copy of
+# that rule is validate_checks.encoded_home (stdlib only, same directory).
 # PERSONAL_OS_MEMORY_DIR override is available for test environments that
 # don't have a Claude Code memory store provisioned.
 _env_mem = os.environ.get("PERSONAL_OS_MEMORY_DIR", "").strip()
 if _env_mem:
     MEMORY = Path(_env_mem).resolve()
 else:
-    encoded = str(ROOT).replace("/", "-")
-    MEMORY = Path.home() / ".claude/projects" / encoded / "memory"
+    from validate_checks import encoded_home
+    MEMORY = Path.home() / ".claude/projects" / encoded_home(str(ROOT)) / "memory"
 
 # ── Subprocess budgets ────────────────────────────────────────────────
 # Every subprocess this script spawns is time-bounded and catches its own
@@ -159,15 +173,23 @@ for idea in sorted((ROOT / "projects").glob("*/idea.md")):
         fail("project-fm", f"{rel}: no frontmatter"); continue
     try:
         fm = yaml.safe_load(content.split("---", 2)[1])
+        # A list or map value (the old placeholder `category: [see
+        # categories]`) is unhashable: test the type before set membership,
+        # or one file aborts the whole run.
+        if not isinstance(fm, dict):
+            fail("project-fm", f"{rel}: frontmatter is not a map"); continue
         status = fm.get("project_status")
         cat = fm.get("category")
         pri = fm.get("priority")
-        if status not in valid_statuses:
+        if not isinstance(status, str) or status not in valid_statuses:
             fail("project-fm", f"{rel}: invalid status '{status}'")
-        if cat not in valid_categories:
+        if not isinstance(cat, str) or cat not in valid_categories:
             fail("project-fm", f"{rel}: invalid category '{cat}'")
-        if pri not in valid_priorities:
+        if not isinstance(pri, str) or pri not in valid_priorities:
             fail("project-fm", f"{rel}: invalid priority '{pri}'")
+        outcome_kind = fm.get("outcome_kind")
+        if outcome_kind not in (None, "", "built", "dropped", "merged"):
+            fail("project-fm", f"{rel}: invalid outcome_kind '{outcome_kind}'")
         project_status_by_name[idea.parent.name] = status
     except yaml.YAMLError as e:
         fail("project-fm", f"{rel}: YAML parse: {e}")
@@ -182,36 +204,37 @@ for tsk in sorted((ROOT / "tasks").glob("*.md")):
         fail("task-fm", f"{rel}: no frontmatter"); continue
     try:
         fm = yaml.safe_load(content.split("---", 2)[1])
-        if fm.get("status") not in valid_task_statuses:
+        if not isinstance(fm, dict):
+            fail("task-fm", f"{rel}: frontmatter is not a map"); continue
+        status, pri = fm.get("status"), fm.get("priority")
+        if not isinstance(status, str) or status not in valid_task_statuses:
             fail("task-fm", f"{rel}: invalid status")
-        if fm.get("priority") not in valid_priorities:
+        if not isinstance(pri, str) or pri not in valid_priorities:
             fail("task-fm", f"{rel}: invalid priority")
     except yaml.YAMLError as e:
         fail("task-fm", f"{rel}: YAML parse: {e}")
 
 # ─── 7. CLAUDE.md lists vs reality (docs → filesystem) ────────────
 claude_md = (ROOT / "CLAUDE.md").read_text()
-# Command list
-claude_command_refs = set()
-for m in re.finditer(r"^- `/([a-z-]+)", claude_md, re.M):
-    cmd = m.group(1)
-    claude_command_refs.add(cmd)
+# The registry checks 7 and 28 read sits in one HTML comment, which the host
+# strips; a `-->` inside it would load the rest into every session.
+try:
+    import validate_checks as _vc7
+    for msg in _vc7.check_registry_comment(ROOT):
+        fail("claude-md-registry", msg)
+except Exception as e:
+    fail("claude-md-registry", f"registry comment check errored: {e}")
+# Command, skill and agent lists: only the registry sections the comment
+# check reads (## Commands, ## Skills, ## Agents); a bullet in prose is not one.
+from validate_checks import registry_refs
+claude_command_refs, claude_skill_refs, claude_agent_refs = registry_refs(claude_md)
+for cmd in sorted(claude_command_refs):
     if cmd not in command_names and cmd not in skill_names:
         fail("claude-md-cmd", f"/CLAUDE.md lists /{cmd} — no matching command or skill")
-# Skill list
-claude_skill_section = claude_md.split("## Skills")[1].split("## Agents")[0] if "## Skills" in claude_md else ""
-claude_skill_refs = set()
-for m in re.finditer(r"^- \*\*([a-z-]+)\*\*", claude_skill_section, re.M):
-    s = m.group(1)
-    claude_skill_refs.add(s)
+for s in sorted(claude_skill_refs):
     if s not in skill_names and s not in command_names:
         fail("claude-md-skill", f"CLAUDE.md lists skill **{s}** — no matching skill")
-# Agent list
-claude_agent_section = claude_md.split("## Agents")[1] if "## Agents" in claude_md else ""
-claude_agent_refs = set()
-for m in re.finditer(r"^- \*\*([a-z-]+)\*\*", claude_agent_section, re.M):
-    a = m.group(1)
-    claude_agent_refs.add(a)
+for a in sorted(claude_agent_refs):
     if a not in agent_names:
         fail("claude-md-agent", f"CLAUDE.md lists agent **{a}** — no matching agent")
 
@@ -336,7 +359,14 @@ if MEMORY.exists() and (MEMORY / "MEMORY.md").exists():
         except yaml.YAMLError as e:
             fail("memory-fm", f"{mf.name}: YAML parse: {e}")
 else:
-    warn("memory", f"memory dir not found at {MEMORY} (set PERSONAL_OS_MEMORY_DIR if this host has one elsewhere)")
+    # The folder name encodes the project's absolute path, so even its `~`
+    # form names the account; home_tilde reduces both (superpowers#2743).
+    try:
+        from validate_checks import home_tilde
+        _mem_label = home_tilde(str(MEMORY), str(Path.home()))
+    except Exception:
+        _mem_label = "the per-project memory folder"
+    warn("memory", f"memory dir not found at {_mem_label} (set PERSONAL_OS_MEMORY_DIR if this host has one elsewhere)")
 
 # ─── 13. .mcp.json sanity ─────────────────────────────────────────
 mcp_path = ROOT / ".mcp.json"
@@ -368,16 +398,21 @@ else:
 # ─── 14. core/mcp/server.py tool count ────────────────────────────
 server_py = (ROOT / "core/mcp/server.py").read_text()
 tool_decls = re.findall(r"types\.Tool\(\s*name=\"([a-z_]+)\"", server_py)
+# The expected list is DOCUMENTED_MCP_TOOLS (check 8), held in this script;
+# no document carries the list any more.
 if len(tool_decls) != len(DOCUMENTED_MCP_TOOLS):
-    fail("mcp-count", f"server.py registers {len(tool_decls)} tools, AGENTS.md documents {len(DOCUMENTED_MCP_TOOLS)}")
+    fail("mcp-count", f"server.py registers {len(tool_decls)} tools; validate.py's "
+                      f"DOCUMENTED_MCP_TOOLS list holds {len(DOCUMENTED_MCP_TOOLS)}")
 for t in tool_decls:
     full = f"mcp__manager-ai__{t}"
     if full not in DOCUMENTED_MCP_TOOLS:
-        fail("mcp-count", f"server.py registers '{t}' — not in AGENTS.md list")
+        fail("mcp-count", f"server.py registers '{t}', which validate.py's "
+                          f"DOCUMENTED_MCP_TOOLS list lacks")
 for t in DOCUMENTED_MCP_TOOLS:
     short = t.replace("mcp__manager-ai__", "")
     if short not in tool_decls:
-        fail("mcp-count", f"AGENTS.md documents '{t}' — server.py does not register")
+        fail("mcp-count", f"validate.py's DOCUMENTED_MCP_TOOLS lists '{t}', which "
+                          f"server.py does not register")
 
 # ─── 15. Setup.sh / init-workspace.sh syntax ──────────────────────
 for script in [ROOT / "setup.sh", ROOT / ".claude/hooks/init-workspace.sh"]:
@@ -428,24 +463,19 @@ else:
 if tracked is None:
     tracked = []  # checks 18-19 have no input either; the failure above says so
 else:
-    for rel in tracked:
-        fpath = ROOT / rel
-        if not fpath.exists(): continue
-        content = fpath.read_text()
-        # Strip fenced code blocks — links inside them are template/example, not real refs
-        stripped = re.sub(r"```.*?```", "", content, flags=re.S)
-        stripped = re.sub(r"`[^`\n]+`", "", stripped)  # inline code too
-        for m in re.finditer(r"\[([^\]]+)\]\(([^)]+)\)", stripped):
-            link = m.group(2)
-            if link.startswith(("http://", "https://", "mailto:", "#")): continue
-            if link.startswith("/"): continue
-            if any(c in link for c in "[]<>{}"): continue
-            if link in ("URL", "url", "path", "filename"): continue
-            target_path = link.split("#", 1)[0]
-            if not target_path: continue
-            target = (fpath.parent / target_path).resolve()
-            if not target.exists():
-                fail("md-link", f"{rel}: broken link '{link}'")
+    # Code is masked with the one CommonMark fence rule (mask_code), and a
+    # `#fragment` must name a heading in its target (validate_checks).
+    try:
+        import validate_checks as _vc17
+        _md_skipped: list[str] = []
+        for msg in _vc17.check_markdown_links(ROOT, tracked, skipped=_md_skipped):
+            fail("md-link", msg)
+        # A target whose anchors cannot be read is named, not failed: the
+        # links into it were not checked, so nothing is known to be broken.
+        for msg in _md_skipped:
+            warn("md-link", msg)
+    except Exception as e:
+        fail("md-link", f"markdown-link check errored: {e}")
 
 # ─── 18. TODO / NEEDS UPDATE / FIXME markers in tracked docs ──────
 # Only match standalone markers, not documentation that mentions them.
@@ -577,6 +607,10 @@ try:
     )
     if r.returncode != 0 or "ok" not in r.stdout:
         fail("mcp-boot", f"core/mcp/server.py import failed: {r.stderr[:200]}")
+except FileNotFoundError:
+    # The same verdict check 13 gives a server command missing from PATH.
+    fail("mcp-boot", "core/mcp/server.py import not attempted: `uv` is not on "
+                     "PATH; install uv (README, Prerequisites) and re-run")
 except subprocess.TimeoutExpired:
     fail("mcp-boot", f"core/mcp/server.py import timed out after "
                      f"{MCP_IMPORT_TIMEOUT}s — `uv run` did not finish, so the "
@@ -585,7 +619,8 @@ except subprocess.TimeoutExpired:
 
 # ─── 28. Bidirectional registry parity (CRIT-03) ─────────────────
 # Every SKILL.md on disk must appear in CLAUDE.md (under `## Skills` or as a
-# `## Commands` entry — the skill-as-command convention allows either).
+# `## Commands` entry; the skill-as-command convention allows either). That
+# the registry stays inside its one HTML comment is checked once, at check 7.
 for skill_name in skill_names:
     if skill_name not in claude_skill_refs and skill_name not in claude_command_refs:
         fail("claude-md-reverse", f"skill '{skill_name}' exists on disk but is not listed in CLAUDE.md")
@@ -749,6 +784,9 @@ for m in re.finditer(r'["\'](/Users/[a-zA-Z0-9_./-]+)["\']', validator_src_strip
 # ─── 38. Cross-tool adapter parity (.agents/skills, .codex/agents, .cursor/agents) ──
 # Generated adapters must stay in sync with the .claude/ source. The check logic
 # lives in build_adapters.check_adapters() so it's defined once (DRY with --check).
+# Its spec gate allows one key the upstream reference validator rejects, a
+# top-level `argument-hint` (build_adapters.SPEC_EXCEPTION_NOTE), so a clean
+# check 38 is not a claim of full portable conformance.
 if (ROOT / ".agents" / "skills").exists():
     if build_adapters is None:
         warn("adapter-parity", "build_adapters could not be imported — cannot verify adapter sync")
@@ -758,7 +796,7 @@ if (ROOT / ".agents" / "skills").exists():
 else:
     warn("adapter-parity", "adapters not generated — run: uv run core/scripts/build_adapters.py")
 
-# ─── 39-52. Modernized-bar enforcement (U14) ─────────────────────
+# ─── 39-57. Modernized-bar enforcement (U14) ─────────────────────
 # Extracted to validate_checks.py so each is fixture-testable in isolation
 # (core/scripts/tests/test_validate_checks.py). Fail-class first, then warns.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -784,6 +822,15 @@ try:
         fail("secret-scan", msg)
     for msg in vc.check_guard_wiring(ROOT):
         fail("guard-wiring", msg)
+    # 53-56 (2026-12 mining wave); check 57 is the tool-grant warning below
+    for msg in vc.check_skill_description_length(ROOT):
+        fail("description-cap", msg)
+    for msg in vc.check_host_builtin_names(ROOT):
+        fail("host-name", msg)
+    for msg in vc.check_shared_reference_copies(ROOT):
+        fail("shared-copy", msg)
+    for msg in vc.check_verdict_vocabulary(ROOT):
+        fail("verdict-vocab", msg)
 
     for msg in vc.check_guard_wiring_timeout(ROOT):
         warn("guard-wiring", msg)
@@ -799,6 +846,8 @@ try:
         warn("live-registry", msg)
     for msg in vc.check_skill_size(ROOT):
         warn("skill-size", msg)
+    for msg in vc.check_granted_tools(ROOT):
+        warn("tool-grant", msg)
     # Both read the git index — tracked data, so warn-class in the default
     # run rather than a --staleness-report section (KTD7).
     for msg in vc.check_privacy_placement(ROOT):
@@ -809,10 +858,12 @@ except Exception as e:
     fail("u14-checks", f"enforcement checks errored: {e}")
 
 # --staleness-report: a local-only warn mode over gitignored data (KTD5),
-# five sections: project specs with retired model IDs (R17), watcher reports
+# seven sections: project specs with retired model IDs (R17), watcher reports
 # older than 14 days, projects whose Progress Log never records their status,
-# unfilled template tokens under projects/ and tasks/, and synthesized
-# artifacts whose `sources:` pointer is missing or dangling.
+# archived or paused projects with no shelved.md write-up,
+# unfilled template tokens under projects/ and tasks/, synthesized
+# artifacts whose `sources:` pointer is missing or dangling, and decision
+# records with a one-way amends pointer or a passed revisit date.
 if "--staleness-report" in sys.argv:
     try:
         print("\n── Staleness report (local-only, warn-only) ──")

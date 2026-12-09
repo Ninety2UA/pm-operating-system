@@ -28,7 +28,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 SCRIPTS = REPO_ROOT / "core" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
-from validate_checks import home_tilde  # noqa: E402  (the one `~` rule, shared with the validator)
+from validate_checks import encoded_home, home_tilde  # noqa: E402  (the one `~` and folder-name rules, shared with the validator)
 
 # ── Hermetic HOME (KTD9 / R11) ───────────────────────────────────────────────
 # The four config files any host of this framework writes. `install_for.py`
@@ -73,13 +73,28 @@ def resolve_real_home(getpwuid=pwd.getpwuid, uid=None):
     return Path(home), None
 
 
+def copy_tracked_repo(dest: Path) -> Path:
+    """Copy the repository's tracked and untracked-but-not-ignored files to
+    `dest`, for a test that runs the validator over a variant of the real
+    tree (a moved root, one edited file) without touching the original."""
+    dest.mkdir(parents=True, exist_ok=True)
+    listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"],
+                            cwd=REPO_ROOT, capture_output=True, timeout=60, check=True)
+    packed = subprocess.run(["tar", "--null", "-cf", "-", "-T", "-"], cwd=REPO_ROOT,
+                            input=listed.stdout, capture_output=True, timeout=120, check=True)
+    subprocess.run(["tar", "-xf", "-", "-C", str(dest)], input=packed.stdout,
+                   capture_output=True, timeout=120, check=True)
+    return dest
+
+
 def default_memory_dir(real_home: Path | None, root: Path = REPO_ROOT) -> Path | None:
     """Where `validate.py` looks for this project's memory store. Claude Code
-    encodes the absolute project path by replacing `/` with `-`. Returns None
+    encodes the absolute project path by turning every character that is not a
+    letter or a digit into `-` (so `/home/sam/my.project` becomes `-home-sam-my-project`). Returns None
     when it cannot be computed, so the caller forwards nothing."""
     if real_home is None:
         return None
-    return real_home / ".claude" / "projects" / str(root).replace("/", "-") / "memory"
+    return real_home / ".claude" / "projects" / encoded_home(str(root)) / "memory"
 
 
 def _uv_dir(*args) -> str | None:

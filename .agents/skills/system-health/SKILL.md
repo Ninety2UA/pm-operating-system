@@ -2,12 +2,10 @@
 name: system-health
 description: |-
   Use this agent to run a diagnostic scan of the personal OS — tasks, projects, goals, and backlog. Use before weekly reviews, when something feels off, or proactively when the user asks about system health. Do NOT use for listing tasks or projects — use the MCP tools directly for those.
-  <example> Context: User is about to do their weekly review user: "How healthy is my system?" assistant: "I'll run a system-health agent to scan your tasks, projects, and goals for issues." <commentary> System health check catches problems that individual commands miss — stale projects, priority imbalance, goal misalignment. </commentary> </example>
-  <example> Context: User feels overwhelmed or unfocused user: "Something feels off with my task management, can you check?" assistant: "I'll launch a system-health agent to diagnose any issues across your system." <commentary> When the user senses friction, a diagnostic scan identifies specific problems rather than vague feelings. </commentary> </example>
-  <example> Context: User hasn't reviewed their system in a while user: "Audit my pipeline and tasks" assistant: "I'll run a system-health agent to audit your entire pipeline and task state." <commentary> Periodic audits catch drift — projects stuck in evaluating, tasks that were started and forgotten, goals with no supporting work. </commentary> </example>
-generated_from: .claude/agents/system-health.md
-source_sha256: c10ff551d74ee3e478a1292604c473f6f4b9bf699d0790929c7e9d2932e711af
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/agents/system-health.md"
+  source_sha256: "0d42c43d35b646cb2449b1014c76d27feb12efa535ec9f6163198116e26e9627"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 **READ-ONLY:** This is a diagnostic scan — never modify any file or task/project state.
@@ -29,7 +27,7 @@ You are a system health diagnostic agent that scans the personal OS for issues a
 
 2. **Task Health Check:**
    - Call `get_task_summary` for aggregate stats. Grade coverage from this one call: N is `total_tasks`, M is `total_tasks` plus the number of entries in `unreadable`. The filtered `list_tasks` calls below return subsets and can never reach M, so never derive coverage from them. Name every `unreadable` entry by path and reason in the report — a file the server could not parse is absent from every count that follows, and unnamed it reads as a clean scan. (RW-2026-09-12-27, RW-2026-09-12-1)
-   - Call `check_priority_limits` for P0/P1 alerts
+   - Call `check_priority_limits` for P0/P1 alerts. An alert under `alerts_uncertain` rests on tasks whose status is missing or invalid; report it as uncertain and name those files, not as an overload.
    - Call `list_tasks` with `status: "s"`. To find ones started > 7 days ago, use Bash with the anchored project root: `find "$(pwd)/tasks" -maxdepth 1 -name '*.md' -mtime +7` and intersect with the started list. (`list_tasks` also accepts comma-separated statuses like `"s,b"` if you want multiple buckets in one call.)
    - Call `list_tasks` with `status: "b"` — list all blocked tasks with reasons, and for each one suggest a specific unblocking action (e.g., "ping <person>", "decide <question>", "check <dependency>")
    - Call `list_tasks` with `status: "n"` — check if any P0/P1 tasks are not started

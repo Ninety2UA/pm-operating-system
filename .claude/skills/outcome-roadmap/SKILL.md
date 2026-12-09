@@ -2,14 +2,7 @@
 name: outcome-roadmap
 model: inherit
 effort: high
-description: >
-  Generates an outcome-focused roadmap from active projects and goals,
-  reframing work from "what to build" to "what outcomes to achieve." Use this
-  skill whenever the user questions what they're working toward, has many
-  projects without clear alignment, feels scattered or overwhelmed by the
-  backlog, says "show my roadmap", "what outcomes am I working toward",
-  "outcome roadmap", "reframe my projects", or during quarterly planning —
-  even if they don't say "roadmap."
+description: Builds an outcome-focused roadmap from active projects and goals, reframing what to build as which outcomes to reach. Use for "show my roadmap", "what am I working toward", when projects lack clear alignment or the user feels scattered, and in quarterly planning.
 allowed-tools: Read Write Edit Glob
 argument-hint: "[--save]"
 ---

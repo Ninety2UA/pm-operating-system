@@ -1,11 +1,12 @@
 ---
 name: plan-okrs
 description: |-
-  Creates or refreshes measurable OKRs (Objectives and Key Results) aligned with GOALS.md — converts informal objectives into structured OKRs with baselines, targets, and owners, informed by past OKR calibration history. Use this skill whenever the user mentions OKRs, quarterly goals, "make my goals measurable", "set quarterly goals", "plan OKRs", "create OKRs", when GOALS.md has objectives without key results, or during quarterly planning — even if they don't use the word "OKR."
+  Creates or refreshes measurable OKRs aligned with GOALS.md, with baselines, targets and owners calibrated on past OKR history. Use when the user mentions OKRs or quarterly goals, asks to make goals measurable, or GOALS.md has objectives without key results.
 argument-hint: "[quarter, e.g. Q2-2026]"
-generated_from: .claude/skills/plan-okrs/SKILL.md
-source_sha256: ae0d687305429e2c32f5e1cd99059930d75fbcf2c7d9e0a57bfe3b09107e3033
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/skills/plan-okrs/SKILL.md"
+  source_sha256: "bbe7f89fec18a018d6bd4581a2c58d3df7d02a8211f925d7c2e1eec090bdddfc"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Plan OKRs

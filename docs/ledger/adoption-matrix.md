@@ -64,7 +64,9 @@ classifies is older than the cursor of its repo.
 **Row contract:** decision rows are markdown table rows keyed by a
 manifest `id` or ledger ID in the first cell. Columns: source | verdict |
 wave | target files | degradation rule | unattended | tags. Verdicts:
-`adopt`, `adopt-partial`, `document`, `defer`, `not-applicable`.
+`adopt`, `adopt-partial`, `adapt`, `document`, `defer`, `not-applicable`
+(validator check 56 holds every verdict cell to this list; `adapt` joined it
+in 2026-12, when the check found 27 rows using it).
 `degradation` = yes → the mechanism that keeps generated adapters clean
 (KEEP_FIELDS drop, fenced section with fallback, or renderer map).
 **Dispositions (RW-2026-09-11-24):** every review or audit finding that
@@ -297,7 +299,8 @@ system on its ledger row; no matrix action.
 ## Consolidation note
 
 The U14 degradation-coverage join reads: section A/C rows with verdict
-`adopt`/`adopt-partial` whose manifest id is classed `claude-native` and
+`adopt`/`adopt-partial`/`adapt` (an adaptation reaches the generated body
+just as an adoption does) whose manifest id is classed `claude-native` and
 whose target files are generated into the portable tree must name a
 degradation mechanism in the `degradation` column (fence or renderer
 rule). Rows marked `no — portable prose` are exempt by construction.

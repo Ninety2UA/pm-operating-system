@@ -2,11 +2,7 @@
 name: research-topic
 model: inherit
 effort: high
-description: >
-  Performs deep research on any topic with web and social media signals, saving
-  a structured brief to knowledge/. Use when the user asks to "research",
-  "look into", "find out about", "investigate", "deep dive into",
-  or wants to understand a topic, technology, or market before making decisions.
+description: Researches a topic with web and social signals and saves a structured brief to knowledge/. Use when the user asks to research, look into, investigate or deep-dive a topic, technology or market before deciding.
 allowed-tools: Read Write Edit Glob Bash mcp__perplexity__*
 argument-hint: "<topic> [--model quick|search|deep|reason]"
 ---

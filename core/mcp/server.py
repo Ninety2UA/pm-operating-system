@@ -15,11 +15,9 @@ shapes directly.
 
 import os
 import sys
-import json
 import logging
 from pathlib import Path
 from typing import Dict, Any
-from datetime import datetime, date
 
 from mcp.server import Server, NotificationOptions
 from mcp.server.models import InitializationOptions
@@ -36,14 +34,6 @@ import workspace  # core/scripts/workspace.py
 # Set up logging
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
-
-
-class DateTimeEncoder(json.JSONEncoder):
-    """JSON encoder that handles date/datetime objects"""
-    def default(self, obj):
-        if isinstance(obj, (datetime, date)):
-            return obj.isoformat()
-        return super().default(obj)
 
 
 # Configuration
@@ -104,6 +94,17 @@ def get_project_artifacts_data(project: str) -> Dict[str, Any]:
 
 app = Server("manager-ai-mcp")
 
+# Each note is said once per tool kind. Every tool that reads tasks/ or
+# projects/ names the files it could not parse; every tool that counts or
+# filters rows by a frontmatter field names the values it could not use
+# (workspace.unusable_values); only the two list tools take filters.
+UNREADABLE_NOTE = (
+    " Files that exist but could not be parsed are listed under `unreadable` with a "
+    "reason instead of silently disappearing."
+)
+UNUSABLE_NOTE = " `unusable` names each value it could not use (path, field, reason)."
+FILTER_NOTE = " `unknown_filter_values` names each filter value outside the vocabulary."
+
 
 def get_watcher_status_data() -> Dict[str, Any]:
     """Read-only currency aggregate (KTD-3). Thin wrapper over the shared
@@ -127,28 +128,32 @@ async def handle_list_tools() -> list[types.Tool]:
             description=(
                 "List tasks with optional filters (category, priority, status). Each row's "
                 "`body_content` is cut at 500 characters and carries `body_truncated`; the result "
-                "states that cut as `body_limit`. Files that exist but could not be parsed are "
-                "listed under `unreadable` with a reason instead of silently disappearing — read "
-                "that list before concluding a task is absent."
-            ),
+                "states that cut as `body_limit`."
+            ) + UNREADABLE_NOTE + " Read that list before concluding a task is absent."
+            + UNUSABLE_NOTE + FILTER_NOTE,
             inputSchema={
                 "type": "object",
                 "properties": {
                     "category": {"type": "string", "description": "Filter by category (comma-separated)"},
                     "priority": {"type": "string", "description": "Filter by priority (comma-separated, e.g., P0,P1)"},
-                    "status": {"type": "string", "description": "Filter by status (n,s,b,d,r)"},
-                    "include_done": {"type": "boolean", "description": "Include completed tasks", "default": False}
+                    "status": {"type": "string", "description": "Filter by status (n,s,b,d,r); a filter naming d includes completed tasks"},
+                    "include_done": {"type": "boolean", "description": "Include completed tasks (implied when the status filter names d)", "default": False}
                 }
             }
         ),
         types.Tool(
             name="get_task_summary",
-            description="Get summary statistics for all tasks." + " Files that exist but could not be parsed are listed under `unreadable` with a reason instead of silently disappearing.",
+            description="Get summary statistics for all tasks." + UNREADABLE_NOTE + UNUSABLE_NOTE,
             inputSchema={"type": "object", "properties": {}}
         ),
         types.Tool(
             name="check_priority_limits",
-            description="Check if priority limits are exceeded (P0 max 3, P1 max 7)." + " Files that exist but could not be parsed are listed under `unreadable` with a reason instead of silently disappearing.",
+            description=(
+                "Check if priority limits are exceeded (P0 max 3, P1 max 7). A task counts as open "
+                "unless its status is `d`; `alerts_uncertain` names each alert that tasks with a "
+                "missing or unknown status could clear (alert, priority, count, limit, "
+                "invalid_status): resolve those statuses before acting on it."
+            ) + UNREADABLE_NOTE + UNUSABLE_NOTE,
             inputSchema={"type": "object", "properties": {}}
         ),
         types.Tool(
@@ -181,8 +186,11 @@ async def handle_list_tools() -> list[types.Tool]:
                 "row's `body_content` is cut at 500 characters and carries `body_truncated`; the "
                 "result states that cut as `body_limit`. A project folder whose `idea.md` is "
                 "missing or unparseable is listed under `unreadable` with a reason instead of "
-                "silently disappearing."
-            ),
+                "silently disappearing. Every row carries `outcome_kind` (built, dropped or "
+                "merged), `outcome_ref` and `outcome`, an empty string until an archived "
+                "project records how it ended, and `outcome` as one line in `outcome_one_line` (a "
+                "value the file sets for that key is kept)."
+            ) + UNUSABLE_NOTE + FILTER_NOTE,
             inputSchema={
                 "type": "object",
                 "properties": {
@@ -194,7 +202,7 @@ async def handle_list_tools() -> list[types.Tool]:
         ),
         types.Tool(
             name="get_pipeline_status",
-            description="Get count of projects at each pipeline stage." + " Files that exist but could not be parsed are listed under `unreadable` with a reason instead of silently disappearing.",
+            description="Get count of projects at each pipeline stage, plus archived projects by `outcome_kind` (`unrecorded` when unset)." + UNREADABLE_NOTE + UNUSABLE_NOTE,
             inputSchema={"type": "object", "properties": {}}
         ),
         types.Tool(
@@ -210,14 +218,14 @@ async def handle_list_tools() -> list[types.Tool]:
         ),
         types.Tool(
             name="get_project_summary",
-            description="Get aggregate project statistics — by status, category, artifact coverage." + " Files that exist but could not be parsed are listed under `unreadable` with a reason instead of silently disappearing.",
+            description="Get aggregate project statistics: by status, category, artifact coverage." + UNREADABLE_NOTE + UNUSABLE_NOTE,
             inputSchema={"type": "object", "properties": {}}
         ),
 
         # ── System tools ──
         types.Tool(
             name="get_system_status",
-            description="Get comprehensive system status — tasks, projects, backlog, time insights." + " Files that exist but could not be parsed are listed under `unreadable` with a reason instead of silently disappearing.",
+            description="Get comprehensive system status: tasks, projects, backlog, time insights." + UNREADABLE_NOTE + UNUSABLE_NOTE,
             inputSchema={"type": "object", "properties": {}}
         ),
         types.Tool(
@@ -227,7 +235,7 @@ async def handle_list_tools() -> list[types.Tool]:
         ),
         types.Tool(
             name="process_backlog_with_dedup",
-            description="Process backlog items with duplicate detection against both tasks/ and projects/." + " Files that exist but could not be parsed are listed under `unreadable` with a reason instead of silently disappearing.",
+            description="Process backlog items with duplicate detection against both tasks/ and projects/." + UNREADABLE_NOTE,
             inputSchema={
                 "type": "object",
                 "properties": {
@@ -302,7 +310,9 @@ async def handle_call_tool(
     else:
         result = {"error": f"Unknown tool: {name}"}
 
-    return [types.TextContent(type="text", text=json.dumps(result, indent=2, cls=DateTimeEncoder))]
+    # Strict JSON: a `.nan` or `.inf` in a frontmatter value goes out as null,
+    # never as the bare `NaN` / `Infinity` a JSON parser refuses.
+    return [types.TextContent(type="text", text=workspace.to_json(result))]
 
 
 async def main():

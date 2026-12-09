@@ -2,16 +2,7 @@
 name: weekly-update
 model: sonnet
 effort: medium
-description: >
-  Generate an outbound, stakeholder-facing weekly update memo (TL;DR, status,
-  progress, blockers, asks, decisions needed) and save it to
-  `knowledge/updates/YYYY-WXX[-audience].md`. This is OUTBOUND communication —
-  different from `/weekly` which is an inward retro saved to journals. Use this
-  skill whenever the user says "draft my weekly update", "stakeholder update",
-  "status memo", "weekly status to leadership", "send weekly update", "exec
-  update", "investor update", or needs to communicate progress to someone other
-  than themselves. Push toward this any Friday when active projects have
-  external stakeholders (advisors, clients, partners, leadership).
+description: Drafts an outbound weekly update memo for stakeholders (TL;DR, status, progress, blockers, asks, decisions needed), saved to knowledge/updates/YYYY-WXX[-audience].md. Unlike /weekly, the inward retro, it is written for someone else. Use for "draft my weekly update", "stakeholder update", "status memo", "exec update", "weekly status to leadership", "investor update", or a Friday with external stakeholders on active projects.
 allowed-tools: Read Write Edit Glob Bash mcp__manager-ai__* mcp__plugin_slack_slack__*
 argument-hint: "[--audience <name>] [--project <name>] [--last-week]"
 ---
@@ -44,7 +35,7 @@ This is **different from `/weekly`** (the inward retro that scores OKRs and dete
 
 Run in parallel:
 
-- `mcp__manager-ai__list_tasks` with `status: "d"` for completed tasks this week
+- `mcp__manager-ai__list_tasks` with `status: "d"` and `include_done: true`, plus every done task in `tasks/archive/`, whatever its file's modification time (pruning may already have moved a task finished in the window, most often on `--last-week`, and a restored or copied file can carry an older one). Neither source has a date filter, so keep only a task whose completion is dated inside Step 1's window, by a Progress Log entry recording it done (the log sits at the end of the body, so read the task file when its row has `body_truncated: true`) or by a journal in the window listing it under Completed; a done task with neither stays out of the memo
 - `mcp__manager-ai__list_tasks` with `status: "b"` for current blockers
 - `mcp__manager-ai__list_tasks` with `status: "s"` for in-progress
 - `mcp__manager-ai__get_pipeline_status` for project pipeline movement

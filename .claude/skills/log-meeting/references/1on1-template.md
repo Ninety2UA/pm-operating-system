@@ -24,8 +24,11 @@ people_profile: knowledge/people/[firstname-lastname].md
 2.
 
 ### Feedback to Give
-- **Positive:**
-- **Constructive:**
+<!-- Tie each point to specific work: what happened, its effect, and what you will ask for.
+     Write what you observed, not a verdict on the person (docs/data-handling.md).
+     After the meeting, record what was said and agreed under Discussion Notes and Action Items. -->
+- **What went well (the work and its effect):**
+- **What to change (what happened, its effect, the ask):**
 
 ---
 
@@ -63,15 +66,20 @@ people_profile: knowledge/people/[firstname-lastname].md
 
 ## Career / Development Notes
 
-<!-- Longer-term topics: goals, growth areas, aspirations, career conversations -->
+<!-- What they said they want from their work, and what you agreed to do about it:
+     goals they stated, skills or projects they asked for, next steps and dates.
+     Record what was said and agreed, not your assessment of them. Health, family, finances
+     and anything said in confidence stay out (docs/data-handling.md). -->
 -
 
 ---
 
 ## Relationship Notes
 
-<!-- Private observations: communication preferences, what matters to them, energy level, watch-outs.
-     This feeds knowledge/people/[firstname-lastname].md updates. -->
+<!-- How you want to work with them next time: channel, format, what to lead with, what matters to them in the work.
+     Health, family, finances, performance judgements and anything said in confidence stay out (docs/data-handling.md).
+     Nothing copies them into knowledge/people/[firstname-lastname].md on its own; put what you want kept
+     in that page's Owner Notes yourself. -->
 -
 
 ---
@@ -88,7 +96,8 @@ people_profile: knowledge/people/[firstname-lastname].md
 ## Learnings
 
 <!-- What should I remember about working with this person, or about the topics discussed?
-     Patterns to repeat, watch-outs, signals about their state.
-     Candidates for People profile updates or memory entries. -->
+     Work patterns to repeat, and how to work with them (channel, format, what to lead with); no judgement of the person.
+     Nothing copies them into knowledge/people/[firstname-lastname].md on its own; put what you want kept
+     in that page's Owner Notes yourself. -->
 
 1.

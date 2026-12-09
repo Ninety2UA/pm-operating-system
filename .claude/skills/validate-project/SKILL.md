@@ -2,15 +2,7 @@
 name: validate-project
 model: inherit
 effort: high
-description: >
-  Researches and validates a project idea against market reality — competitors,
-  market size, social sentiment, and feasibility — producing a structured
-  validation brief with a "pursue / kill / pivot" recommendation. Use this
-  skill whenever the user says "validate a project", "check if this idea is
-  viable", "research competitors for", "evaluate this project", "market
-  research for", "is this worth building", "does this market exist", or
-  proactively whenever a new project idea is mentioned and hasn't been
-  validated — market research is cheap compared to building the wrong thing.
+description: Validates a project idea against competitors, market size, social sentiment and feasibility, ending in a pursue, kill or pivot recommendation. Use for "validate this project", "is this worth building", "does this market exist", "market research for", or when a new project idea has not been validated.
 allowed-tools: Read Write Edit Glob Bash mcp__perplexity__*
 argument-hint: "<project-name> [--model quick|search|deep|reason]"
 ---
@@ -55,6 +47,10 @@ Check if `projects/<project-name>/` exists. If not, use Glob to list available p
 Read `projects/<project-name>/idea.md`.
 
 If `projects/<project-name>/prd.md` exists, read it too. Extract the title, context, and scope sections — do not send the full PRD to Perplexity. Summarize to 2-3 sentences of project concept.
+
+That summary is the only project text that leaves the workspace: a limit the owner stated on what may be shared (a client or employer name, an unannounced feature) applies to it in the owner's words, and so does one a delegating brief passes on.
+
+**Vocabulary pass.** Before any research call, name the terms the field itself uses for this concept: the product category, the job it does and the buyer's role, worded as practitioners and existing products word them. Put them in the summary beside idea.md's own words, so Steps 5 and 6 search the market under its real names; a search on the owner's placeholder words finds the wrong market, or none.
 
 ### Step 4: Check for Existing Brief
 

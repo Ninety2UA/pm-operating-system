@@ -1,11 +1,12 @@
 ---
 name: outcome-roadmap
 description: |-
-  Generates an outcome-focused roadmap from active projects and goals, reframing work from "what to build" to "what outcomes to achieve." Use this skill whenever the user questions what they're working toward, has many projects without clear alignment, feels scattered or overwhelmed by the backlog, says "show my roadmap", "what outcomes am I working toward", "outcome roadmap", "reframe my projects", or during quarterly planning — even if they don't say "roadmap."
+  Builds an outcome-focused roadmap from active projects and goals, reframing what to build as which outcomes to reach. Use for "show my roadmap", "what am I working toward", when projects lack clear alignment or the user feels scattered, and in quarterly planning.
 argument-hint: "[--save]"
-generated_from: .claude/skills/outcome-roadmap/SKILL.md
-source_sha256: 3145be64ee87f724b4d4664318610588d9a7953dd5e246318343a6a2b9eaddad
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/skills/outcome-roadmap/SKILL.md"
+  source_sha256: "04d47a4f08c69c41b47b895ac8cdba390017cf18863455e981513525b9afc689"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Outcome Roadmap

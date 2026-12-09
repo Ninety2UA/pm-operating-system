@@ -2,14 +2,7 @@
 name: user-stories
 model: sonnet
 effort: high
-description: >
-  Generates structured user stories with acceptance criteria from a project's
-  PRD, using the "As a [role], I want [action], so that [benefit]" format
-  with INVEST criteria. Use this skill whenever the user says "create user
-  stories", "break this into stories", "decompose this PRD", "what should I
-  build first", "user stories for X", or whenever a project has a PRD and is
-  moving from evaluating to active — even if the user just says "let's start
-  building X." Pass `--tasks` to also generate individual task files.
+description: Writes user stories with acceptance criteria and INVEST checks from a project's PRD; `--tasks` also creates task files. Use for "create user stories", "break this into stories", "decompose this PRD", "what should I build first" or "let's start building X" on a project with a PRD, or when such a project moves to active.
 allowed-tools: Read Write Edit Glob
 argument-hint: "<project-name> [--tasks]"
 ---
@@ -56,7 +49,7 @@ If no prd.md exists, stop and tell the user: "No PRD found. Run `/prd <project-n
 
 Check if `projects/<project-name>/user-stories.md` already exists.
 
-If it does, ask the user: Overwrite or Skip.
+If it does, ask the user: Overwrite or Skip. Skip keeps the file: with `--tasks`, go straight to Step 8 and build the tasks from the stories in it; without, stop.
 
 ### Step 5: Generate User Stories
 
@@ -73,6 +66,8 @@ Tag every acceptance criterion `[auto]` or `[manual]` — whether a machine or a
 
 Group stories by epic (major feature area from the PRD).
 
+When `spec.md` has a §20 Work Breakdown Structure, give each story a `**Spec tasks:**` line naming the T-IDs that implement it, or `none in spec`; Step 8 makes one task per T-ID named there.
+
 ### Step 6: Write the Stories Document
 
 Read the template at `.claude/skills/user-stories/references/user-stories-template.md` and fill each section from the stories generated in Step 5 — it defines the full document structure (frontmatter, summary table, MVP/v1/Future scope sections grouped by epic, and the story map).
@@ -83,15 +78,23 @@ Save to `projects/<project-name>/user-stories.md`.
 
 ### Step 8: Create Task Files (if --tasks flag)
 
-If `--tasks` was passed, create individual task files in `tasks/` for each P0 and P1 story. Read the template at `.claude/skills/user-stories/references/task-from-story-template.md` and fill each section from the corresponding story — it defines the per-task frontmatter and the Context / User Story / Acceptance Criteria / Progress Log body.
+If `--tasks` was passed, create task files in `tasks/` for each P0 and P1 story: one per spec `T-ID` the story cites when `spec.md` has a §20 Work Breakdown Structure (a story citing three T-IDs gives three tasks), otherwise one per story.
+
+Check each task before creating it, so a rerun after an interrupted or partial run creates only what is missing, T-ID by T-ID:
+
+- **Exists:** a file in `tasks/` or `tasks/archive/`, finished or not, whose `resource_refs` lists this project's `user-stories.md` and whose `spec_task:` equals the T-ID (for a task with no T-ID: whose `title` matches the story's). A file written before `spec_task:` existed names its T-ID only in its Context: read the Context of each file whose `resource_refs` lists this `user-stories.md`, and add `spec_task:` to the one that matches. A file whose `resource_refs` does not list this project's `user-stories.md` is never this task, whatever its name, title or `spec_task:`: see **New**. Leave a complete existing file as it is and list it as existing.
+- **Half-written:** an existing file (by the matches above) missing any of `title`, `category`, `priority`, `status` or `created_date`, or any of the template's four body sections, was cut off by an interrupted run. Complete it from the story and list it as completed; never count it as existing.
+- **New:** name it `tasks/<project-name>-<t-id>.md` (the T-ID lowercased), or `tasks/<project-name>-<story-slug>.md` for a story with no WBS task. If that name is already taken by a file that is not this task by the evidence above, it is a collision: add `-2`, `-3` and name the occupied file in the Step 10 summary. Write the whole file in one write, with `title`, `spec_task:` and `resource_refs` first as the template orders them, so a file cut off by an interrupted run still carries what identifies it.
+
+Read the template at `.claude/skills/user-stories/references/task-from-story-template.md` and fill each section from the corresponding story — it defines the per-task frontmatter and the Context / User Story / Acceptance Criteria / Progress Log body.
 
 Carry each criterion's `[auto]`/`[manual]` tag and its failure signal into the task file unchanged. Copy the template's `actual_time` line as the comment it is: the field is minutes actually spent, on the same scale as `estimated_time`, and it is written only once the task is finished — `/weekly` asks for it and `/morning` offers it. (RW-2026-09-12-21) Never emit it as an empty or placeholder value.
 
-**If `spec.md` has a §20 Work Breakdown Structure, materialize tasks FROM its `T-IDs`** rather than inventing a parallel decomposition: carry the spec's `T-ID`, exact file path, FR back-ref, and paired test into each task's Context, and respect the WBS dependency order. Only invent a task for a story with no matching WBS task — and flag those as candidates to add to the spec (suggest `/spec <name> --deepen`). The spec owns the dependency-ordered build graph; this skill adds the role/benefit + acceptance layer.
+**If `spec.md` has a §20 Work Breakdown Structure, materialize tasks FROM its `T-IDs`** rather than inventing a parallel decomposition: carry the spec's `T-ID` (in `spec_task:` and the Context; title the task `<story title>: <WBS task name>`), exact file path, FR back-ref, and paired test into each task's Context, and respect the WBS dependency order. Only invent a task for a story with no matching WBS task — and flag those as candidates to add to the spec (suggest `/spec <name> --deepen`). The spec owns the dependency-ordered build graph; this skill adds the role/benefit + acceptance layer.
 
 ### Step 9: Update Project Resource Refs
 
-Add `projects/<project-name>/user-stories.md` to the idea.md `resource_refs` array.
+Add `projects/<project-name>/user-stories.md` to the idea.md `resource_refs` array, unless it is already there.
 
 ### Step 10: Present Summary
 
@@ -99,7 +102,7 @@ Present:
 - Total story count by priority
 - MVP scope: number of P0 stories and estimated hours
 - Story map overview
-- If `--tasks`: list of created task files
+- If `--tasks`: list of created task files, of half-written ones completed, of the tasks that already existed, and of any name collision
 - Suggested next step
 
 ## Notes

@@ -29,7 +29,7 @@ def test_claude_project_dir_variants():
     src = ("${CLAUDE_PROJECT_DIR//\\//-} and `$CLAUDE_PROJECT_DIR` and "
            "$CLAUDE_PROJECT_DIR and `CLAUDE_PROJECT_DIR` and CLAUDE_PROJECT_DIR")
     assert ba.transform_body(src) == (
-        "$(pwd | tr / -) and `$(pwd)` and $(pwd) and `the project root` "
+        "$(pwd | sed 's/[^A-Za-z0-9]/-/g') and `$(pwd)` and $(pwd) and `the project root` "
         "and the project root"
     )
 
@@ -96,9 +96,10 @@ def test_render_frontmatter_block_scalar_and_hint():
         "\n"
         "  Line two with detail\n"
         'argument-hint: "[quick]"\n'
-        "generated_from: src/x.md\n"
-        "source_sha256: abc123\n"
-        'x_generated_note: "do not edit — regenerate with: '
+        "metadata:\n"
+        '  generated_from: "src/x.md"\n'
+        '  source_sha256: "abc123"\n'
+        '  x_generated_note: "do not edit — regenerate with: '
         'uv run core/scripts/build_adapters.py"\n'
         "---\n"
     )
@@ -426,13 +427,18 @@ def test_manifest_is_written_temp_plus_rename(fake_root, monkeypatch):
     (fake_root / ".claude" / "skills" / "demo" / "SKILL.md").write_text(
         SKILL_SRC + "\nOne more line.\n", encoding="utf-8")
 
+    real_replace = ba.os.replace
+
     def refuse_replace(src, dst):
         raise OSError("simulated crash between write and rename")
     monkeypatch.setattr(ba.os, "replace", refuse_replace)
     with pytest.raises(OSError):
         _build()
     assert ba.manifest_path().read_bytes() == before  # old content, whole
-    monkeypatch.undo()
+    # Restore only os.replace: monkeypatch.undo() would also undo fake_root's
+    # ROOT patch and point the next build at the real repository.
+    monkeypatch.setattr(ba.os, "replace", real_replace)
+    assert ba.ROOT == fake_root
 
     assert _build() == 0
     after = ba.manifest_path().read_bytes()
@@ -506,23 +512,65 @@ def test_foreign_user_file_survives_and_fails_build(fake_root, capsys):
     assert ba.check_adapters() == []
 
 
-def test_bootstrap_without_manifest_overwrites_expected_keeps_foreign(fake_root, capsys):
-    """No manifest on disk (the July contract): every expected path is owned,
-    so an unmarked stale references/ copy is overwritten; a marker-less
-    non-expected file still needs the marker or --force and is left in place."""
-    stale_ref = fake_root / DEMO_REF
-    stale_ref.parent.mkdir(parents=True)
-    stale_ref.write_text("an older generated copy, no marker\n", encoding="utf-8")
+def test_bootstrap_without_manifest_keeps_an_unproven_file_at_an_expected_path(fake_root, capsys):
+    """With no manifest on disk an expected path is not owned by its name.
+    A differing file there without its kind's marker (an unmarked references/
+    copy, or a hand-written SKILL.md) is refused and left byte-identical, as is
+    a marker-less file at no expected path; --force overwrites them."""
+    ref = fake_root / DEMO_REF
+    ref.parent.mkdir(parents=True)
+    ref.write_text("owner notes at a generated path, no marker\n", encoding="utf-8")
+    skill = fake_root / DEMO_SKILL
+    skill.write_text("---\nname: demo\ndescription: mine\n---\nMy own skill.\n",
+                     encoding="utf-8")
     stray = fake_root / ".agents" / "skills" / "stray.md"
     stray.write_text("not ours\n", encoding="utf-8")
     assert not ba.manifest_path().exists()
 
     assert _build() == 1
     err = capsys.readouterr().err
-    assert ".agents/skills/stray.md" in err
+    assert ".agents/skills/stray.md" in err and DEMO_REF in err and DEMO_SKILL in err
     assert stray.read_text(encoding="utf-8") == "not ours\n"
-    assert stale_ref.read_bytes() == ba.build_outputs()[DEMO_REF]
-    assert ba.manifest_path().is_file()  # written even though the build exited 1
+    assert ref.read_text(encoding="utf-8") == "owner notes at a generated path, no marker\n"
+    assert skill.read_text(encoding="utf-8").endswith("My own skill.\n")
+    # written even though the build exited 1, without the refused paths
+    manifest = json.loads(ba.manifest_path().read_text(encoding="utf-8"))
+    assert DEMO_REF not in manifest and DEMO_SKILL not in manifest and PROBE_SKILL in manifest
+
+    assert _build(force=True) == 0
+    assert ref.read_bytes() == ba.build_outputs()[DEMO_REF]
+    assert skill.read_bytes() == ba.build_outputs()[DEMO_SKILL]
+
+
+def test_bootstrap_without_manifest_overwrites_a_marked_legacy_file(fake_root, capsys):
+    """A differing file at an expected path that carries its kind's marker is
+    a generated file from an older build: bootstrap overwrites it, exit 0."""
+    skill = fake_root / DEMO_SKILL
+    skill.parent.mkdir(parents=True)
+    skill.write_text("---\nname: demo\ngenerated_from: .claude/skills/demo/SKILL.md\n"
+                     "---\nAn older generated body.\n", encoding="utf-8")
+    assert not ba.manifest_path().exists()
+    assert _build() == 0, capsys.readouterr()
+    assert skill.read_bytes() == ba.build_outputs()[DEMO_SKILL]
+    assert ba.check_adapters() == []
+
+
+def test_a_first_build_without_manifest_over_a_generated_tree_exits_0(fake_root, capsys):
+    """A fresh clone whose generated files match their sources, with the
+    manifest removed: the build leaves every file, rewrites the manifest and
+    exits 0; after a source change the marked SKILL.md is still overwritten."""
+    assert _build() == 0
+    before = {r: (fake_root / r).read_bytes() for r in ba.disk_files()}
+    ba.manifest_path().unlink()
+    assert _build() == 0, capsys.readouterr()
+    assert {r: (fake_root / r).read_bytes() for r in ba.disk_files()} == before
+    assert ba.check_adapters() == []
+
+    ba.manifest_path().unlink()
+    (fake_root / ".claude" / "skills" / "demo" / "SKILL.md").write_text(
+        SKILL_SRC.replace("Body of demo.", "Body of demo, v2."), encoding="utf-8")
+    assert _build() == 0, capsys.readouterr()
+    assert b"Body of demo, v2." in (fake_root / DEMO_SKILL).read_bytes()
 
 
 def test_hand_edited_marked_skill_is_overwritten(fake_root):
@@ -562,36 +610,42 @@ def test_unmarked_copy_matching_neither_is_refused(fake_root, capsys):
 
 
 def test_classify_matrix():
-    """The write decision per the KTD4 diagram, as a pure function."""
+    """The write decision per the KTD4 diagram, as a pure function. `p` and
+    `q` are Cursor agent paths, the kind a top-level marker proves."""
     marked = b"---\nname: x\ngenerated_from: .claude/skills/x/SKILL.md\n---\nbody\n"
     plain = b"plain bytes\n"
     other = b"other bytes\n"
-    manifest = {"p": _sha(plain)}
+    p, q = ".cursor/agents/p.md", ".cursor/agents/q.md"
+    manifest = {p: _sha(plain)}
     # not on disk → create; identical → leave
-    assert ba.classify("p", None, plain, manifest) == "create"
-    assert ba.classify("p", plain, plain, manifest) == "leave"
+    assert ba.classify(p, None, plain, manifest) == "create"
+    assert ba.classify(p, plain, plain, manifest) == "leave"
     # expected, differs: manifest hash → overwrite; marker → overwrite; neither → refuse
-    assert ba.classify("p", plain, other, manifest) == "overwrite"
-    assert ba.classify("q", marked, other, manifest) == "overwrite"
-    assert ba.classify("q", plain, other, manifest) == "refuse"
+    assert ba.classify(p, plain, other, manifest) == "overwrite"
+    assert ba.classify(q, marked, other, manifest) == "overwrite"
+    assert ba.classify(q, plain, other, manifest) == "refuse"
     # not expected: manifest hash → remove; marker → remove; neither → refuse
-    assert ba.classify("p", plain, None, manifest) == "remove"
-    assert ba.classify("q", marked, None, manifest) == "remove"
-    assert ba.classify("q", plain, None, manifest) == "refuse"
-    # bootstrap (no manifest): expected paths owned; orphans need the marker
-    assert ba.classify("q", plain, other, None) == "overwrite"
-    assert ba.classify("q", plain, None, None) == "refuse"
-    assert ba.classify("q", marked, None, None) == "remove"
+    assert ba.classify(p, plain, None, manifest) == "remove"
+    assert ba.classify(q, marked, None, manifest) == "remove"
+    assert ba.classify(q, plain, None, manifest) == "refuse"
+    # bootstrap (no manifest): only the marker proves a differing file
+    assert ba.classify(q, plain, plain, None) == "leave"
+    assert ba.classify(q, plain, other, None) == "refuse"
+    assert ba.classify(q, marked, other, None) == "overwrite"
+    assert ba.classify(q, plain, None, None) == "refuse"
+    assert ba.classify(q, marked, None, None) == "remove"
 
 
 def test_provenance_marker_detection():
+    cursor, codex = ".cursor/agents/x.md", ".codex/agents/x.toml"
     assert ba.has_provenance_marker(
-        b"---\nname: x\ngenerated_from: .claude/skills/x/SKILL.md\n---\nbody\n")
-    assert ba.has_provenance_marker(b"# generated-from: .claude/agents/x.md  sha256:abc\nname = \"x\"\n")
+        cursor, b"---\nname: x\ngenerated_from: .claude/skills/x/SKILL.md\n---\nbody\n")
+    assert ba.has_provenance_marker(
+        codex, b"# generated-from: .claude/agents/x.md  sha256:abc\nname = \"x\"\n")
     # the marker counts only in frontmatter / the TOML header, not in a body
-    assert not ba.has_provenance_marker(b"---\nname: x\n---\ngenerated_from: mentioned in body\n")
-    assert not ba.has_provenance_marker(b"plain reference copy\n")
-    assert not ba.has_provenance_marker(b"\x00\xff binary")
+    assert not ba.has_provenance_marker(cursor, b"---\nname: x\n---\ngenerated_from: mentioned in body\n")
+    assert not ba.has_provenance_marker(cursor, b"plain reference copy\n")
+    assert not ba.has_provenance_marker(codex, b"\x00\xff binary")
 
 
 def test_check_adapters_manifest_forms(fake_root):
@@ -646,3 +700,284 @@ def test_unreadable_manifest_fails_build_without_writing(fake_root, capsys):
     assert _build() == 1
     assert "unreadable" in capsys.readouterr().err
     assert b"Body of demo, v2." not in (fake_root / DEMO_SKILL).read_bytes()
+
+
+# ── 2026-12: Agent Skills spec conformance (agentskills skills-ref validator) ─
+
+def test_rendered_frontmatter_conforms_to_the_spec():
+    fm = {"name": "demo", "description": "Use it.", "argument-hint": "[x]"}
+    data = (ba.render_frontmatter(fm, "src/x.md", "0123") + "\nbody\n").encode("utf-8")
+    assert ba.spec_conformance(".agents/skills/demo/SKILL.md", data) == []
+
+
+def test_pre_metadata_provenance_keys_break_the_spec():
+    """The layout before this change: provenance at the top level."""
+    data = (b"---\nname: demo\ndescription: Use it.\ngenerated_from: s\n"
+            b"source_sha256: abc\nx_generated_note: n\n---\nbody\n")
+    assert ba.spec_conformance(".agents/skills/demo/SKILL.md", data) == [
+        ".agents/skills/demo/SKILL.md: keys outside the Agent Skills spec: "
+        "generated_from, source_sha256, x_generated_note"]
+
+
+@pytest.mark.parametrize("folder, front, problem", [
+    ("Demo", "name: Demo\ndescription: d\n", "is not 1-64 lowercase"),
+    ("de--mo", "name: de--mo\ndescription: d\n", "is not 1-64 lowercase"),
+    ("demo", "name: other\ndescription: d\n", "does not match its folder"),
+    ("demo", "name: demo\ndescription: ''\n", "`description` must be a non-empty string"),
+    ("demo", "name: demo\ndescription: " + "a" * 1025 + "\n", "is 1025 characters, over 1024"),
+    ("demo", "name: demo\ndescription: d\ncompatibility: " + "c" * 501 + "\n", "`compatibility`"),
+    ("demo", "name: demo\ndescription: d\nmetadata:\n  n: 1\n", "`metadata` must map strings"),
+])
+def test_spec_conformance_names_each_rule(folder, front, problem):
+    data = f"---\n{front}---\nbody\n".encode("utf-8")
+    out = ba.spec_conformance(f".agents/skills/{folder}/SKILL.md", data)
+    assert len(out) == 1 and problem in out[0], out
+
+
+def test_provenance_under_metadata_still_proves_ownership():
+    assert ba.has_provenance_marker(
+        ".agents/skills/x/SKILL.md", b'---\nname: x\nmetadata:\n  generated_from: ".claude/skills/x/SKILL.md"\n---\nb\n')
+
+
+def test_marker_text_inside_a_block_scalar_or_foreign_map_proves_nothing():
+    """Only a top-level `generated_from` or one directly under `metadata:`
+    counts. The same text inside an indented `description: |` block or under
+    another map is ordinary content."""
+    assert not ba.has_provenance_marker(
+        ".cursor/agents/mine.md", b"---\nname: mine\ndescription: |\n  My agent.\n  generated_from: notes\n---\nb\n")
+    assert not ba.has_provenance_marker(
+        ".cursor/agents/mine.md", b"---\nname: mine\nnotes:\n  generated_from: x\n---\nb\n")
+    assert not ba.has_provenance_marker(".cursor/agents/mine.md", b"---\nname: [unclosed\ngenerated_from: x\n---\nb\n")
+
+
+def test_build_leaves_a_hand_written_file_with_marker_text_in_its_description(fake_root, capsys):
+    """A user's own Cursor agent whose description block happens to contain a
+    `generated_from:` line is not proven generated: the build refuses it,
+    leaves it byte-identical and exits 1."""
+    assert _build() == 0
+    capsys.readouterr()
+    mine = fake_root / ".cursor" / "agents" / "mine.md"
+    text = ("---\nname: mine\ndescription: |\n  Tracks where notes came from.\n"
+            "  generated_from: my meeting notes\n---\nMy own agent.\n")
+    mine.write_text(text, encoding="utf-8")
+    assert _build() == 1
+    assert ".cursor/agents/mine.md" in capsys.readouterr().err
+    assert mine.read_text(encoding="utf-8") == text
+
+
+def test_agent_skill_copy_takes_the_lead_description(fake_root):
+    (fake_root / ".claude" / "agents" / "probe.md").write_text(
+        "---\nname: probe\ndescription: |\n  Use it when X.\n  <example>\n  "
+        + "long example " * 100 + "\n  </example>\nmodel: opus\n---\n\nProbe body.\n",
+        encoding="utf-8")
+    out = ba.build_outputs()[PROBE_SKILL].decode("utf-8")
+    fm, _ = ba.split_frontmatter(out)
+    assert fm["description"] == "Use it when X."
+    assert ba.spec_conformance(PROBE_SKILL, out.encode("utf-8")) == []
+
+
+def test_a_clean_check_names_the_one_spec_exception(fake_root, capsys):
+    """The reference validator rejects a top-level `argument-hint`,
+    which the gate allows; a green `--check` says so instead of reading as
+    full conformance."""
+    (fake_root / ".claude" / "skills" / "demo" / "SKILL.md").write_text(
+        "---\nname: demo\ndescription: Demo.\nargument-hint: \"[x]\"\n---\n\nBody.\n",
+        encoding="utf-8")
+    assert _build() == 0
+    capsys.readouterr()
+    assert ba.cmd_check(verbose=False) == 0
+    out = capsys.readouterr().out
+    assert "adapters in sync" in out
+    assert "`argument-hint`" in out and "reference validator rejects" in out
+
+
+def test_check_adapters_reports_a_source_that_breaks_the_spec(fake_root):
+    assert _build() == 0
+    (fake_root / ".claude" / "skills" / "demo" / "SKILL.md").write_text(
+        "---\nname: demo\ndescription: " + "a" * 1100 + "\n---\n\nBody of demo.\n",
+        encoding="utf-8")
+    problems = ba.check_adapters()
+    assert "spec: .agents/skills/demo/SKILL.md: `description` is 1100 characters, over 1024" \
+        in problems
+
+
+# ── Ownership proof is scoped to the managed path (RW-2026-12-07-54) ─────────
+
+def test_a_hand_written_reference_opening_like_a_codex_header_survives_a_build(fake_root, capsys):
+    """The reported reproduction: an owner-authored reference file whose
+    first line reads `# generated-from: ...` (a Markdown heading) is not a
+    Codex agent header, so it proves nothing and an ordinary build must not
+    delete it."""
+    assert _build() == 0
+    capsys.readouterr()
+    mine = fake_root / ".agents" / "skills" / "demo" / "references" / "handwritten.md"
+    text = "# generated-from: fields in our data\n\nOwner notes.\n"
+    mine.write_text(text, encoding="utf-8")
+    assert _build() == 1
+    captured = capsys.readouterr()
+    assert "1 removed" not in captured.out
+    assert ".agents/skills/demo/references/handwritten.md" in captured.err
+    assert mine.read_text(encoding="utf-8") == text
+
+
+@pytest.mark.parametrize("rel, text", [
+    # a YAML provenance key in a references/ file (the generator never marks one)
+    (".agents/skills/demo/references/meta.md", "---\ngenerated_from: my export\n---\nnotes\n"),
+    # the Codex header outside a native Codex agent file
+    (".codex/agents/notes.md", "# generated-from: interviews\n"),
+    (".cursor/agents/mine.toml", "# generated-from: x\nname = \"mine\"\n"),
+    (".codex/agents/team/mine.toml", "# generated-from: x\nname = \"mine\"\n"),
+    # frontmatter provenance outside a top-level SKILL.md or Cursor agent
+    (".agents/skills/mine/notes.md", "---\ngenerated_from: x\n---\nnotes\n"),
+    (".agents/skills/mine/sub/SKILL.md", "---\nname: sub\ngenerated_from: x\n---\nb\n"),
+    (".cursor/agents/team/mine.md", "---\nname: mine\ngenerated_from: x\n---\nb\n"),
+    (".cursor/agents/mine.yaml", "---\nname: mine\ngenerated_from: x\n---\nb\n"),
+    # a Codex agent proves itself only by the header on its first line
+    (".codex/agents/mine.toml", "name = \"mine\"\n# generated-from: x\n"),
+    # the SKILL.md `metadata:` layout is a SKILL.md proof only
+    (".cursor/agents/mine.md", "---\nname: mine\nmetadata:\n  generated_from: x\n---\nb\n"),
+])
+def test_a_marker_outside_its_generated_file_kind_proves_nothing(fake_root, capsys, rel, text):
+    assert _build() == 0
+    capsys.readouterr()
+    path = fake_root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    assert _build() == 1
+    assert rel in capsys.readouterr().err
+    assert path.read_text(encoding="utf-8") == text
+
+
+@pytest.mark.parametrize("rel, text", [
+    (".codex/agents/old.toml", "# generated-from: .claude/agents/old.md  sha256:a\nname = \"old\"\n"),
+    (".cursor/agents/old.md", "---\nname: old\ngenerated_from: .claude/agents/old.md\n---\nb\n"),
+    (".agents/skills/old/SKILL.md",
+     "---\nname: old\nmetadata:\n  generated_from: .claude/skills/old/SKILL.md\n---\nb\n"),
+    (".agents/skills/old/SKILL.md", "---\nname: old\ngenerated_from: .claude/skills/old/SKILL.md\n---\nb\n"),
+])
+def test_a_marked_orphan_of_its_own_kind_is_still_removed(fake_root, capsys, rel, text):
+    """The scoping keeps every proof the generator emits: a stale generated
+    file of each kind, absent from the manifest, is removed by its marker."""
+    assert _build() == 0
+    path = fake_root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    assert _build() == 0, capsys.readouterr()
+    assert not path.exists()
+
+
+def test_a_symlinked_output_is_never_written_through(fake_root, tmp_path, capsys):
+    """A symlink at an expected path is not a generated file: the build
+    refuses it instead of writing into the link's target, and --force
+    replaces the link itself."""
+    outside = tmp_path / "outside.md"
+    outside.write_text("owner's own file\n", encoding="utf-8")
+    link = fake_root / DEMO_SKILL
+    link.parent.mkdir(parents=True)
+    link.symlink_to(outside)
+    assert not ba.manifest_path().exists()
+    assert _build() == 1
+    assert DEMO_SKILL in capsys.readouterr().err
+    assert outside.read_text(encoding="utf-8") == "owner's own file\n"
+    assert link.is_symlink()
+    assert f"symlink: {DEMO_SKILL}" in ba.check_adapters()
+    assert _build(force=True) == 0
+    assert not link.is_symlink() and link.read_bytes() == ba.build_outputs()[DEMO_SKILL]
+    assert outside.read_text(encoding="utf-8") == "owner's own file\n"
+
+
+def test_a_symlinked_directory_is_never_written_through_even_with_force(fake_root, tmp_path, capsys):
+    outside = tmp_path / "elsewhere"
+    outside.mkdir()
+    (fake_root / ".agents" / "skills").mkdir(parents=True)
+    (fake_root / ".agents" / "skills" / "demo").symlink_to(outside, target_is_directory=True)
+    assert _build(force=True) == 1
+    err = capsys.readouterr().err
+    assert DEMO_SKILL in err and "symlink" in err
+    assert list(outside.iterdir()) == []
+
+
+def test_the_build_prunes_only_directories_it_emptied(fake_root):
+    """An owner's empty folder under a managed base is not the build's to
+    delete; a folder the build emptied by removing a skill is."""
+    assert _build() == 0
+    wip = fake_root / ".agents" / "skills" / "mine-wip"
+    wip.mkdir()
+    import shutil
+    shutil.rmtree(fake_root / ".claude" / "skills" / "demo")
+    assert _build() == 0
+    assert wip.is_dir()
+    assert not (fake_root / ".agents" / "skills" / "demo").exists()
+
+
+# ── The manifest is never written through a symlink (RW-2026-12-07-70) ──────
+
+def test_a_symlinked_manifest_folder_is_never_written_through(fake_root, tmp_path, capsys):
+    """`.agents` linked to an outside folder: the build writes nothing there,
+    manifest included, and exits 1 even with --force; --check names it."""
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "keep.txt").write_text("owner's\n", encoding="utf-8")
+    (fake_root / ".agents").symlink_to(outside, target_is_directory=True)
+    for force in (False, True):
+        assert _build(force=force) == 1
+        err = capsys.readouterr().err
+        assert ba.MANIFEST_REL in err and "symlink" in err
+        assert sorted(p.name for p in outside.iterdir()) == ["keep.txt"]
+    assert f"symlink: {ba.MANIFEST_REL}" in ba.check_adapters()
+
+
+def test_a_symlinked_manifest_is_refused_unless_forced(fake_root, tmp_path, capsys):
+    """`.agents/skills.lock.json` linked to an outside file: an ordinary build
+    exits 1 before writing anything and leaves the link and its target alone;
+    --force replaces the link with a regular manifest."""
+    assert _build() == 0
+    outside = tmp_path / "lock.json"
+    outside.write_bytes(ba.manifest_path().read_bytes())
+    ba.manifest_path().unlink()
+    ba.manifest_path().symlink_to(outside)
+    original = outside.read_bytes()
+    (fake_root / ".claude" / "skills" / "demo" / "SKILL.md").write_text(
+        SKILL_SRC.replace("Body of demo.", "Body of demo, v2."), encoding="utf-8")
+
+    assert _build() == 1
+    err = capsys.readouterr().err
+    assert ba.MANIFEST_REL in err and "--force" in err
+    assert ba.manifest_path().is_symlink() and outside.read_bytes() == original
+    assert b"Body of demo, v2." not in (fake_root / DEMO_SKILL).read_bytes()
+    assert f"symlink: {ba.MANIFEST_REL}" in ba.check_adapters()
+
+    assert _build(force=True) == 0
+    assert not ba.manifest_path().is_symlink()
+    assert outside.read_bytes() == original
+    assert b"Body of demo, v2." in (fake_root / DEMO_SKILL).read_bytes()
+    assert ba.check_adapters() == []
+
+
+def test_a_forced_build_replaces_an_up_to_date_manifest_link(fake_root, tmp_path):
+    """The byte-identical shortcut must not keep a symlinked manifest alive."""
+    assert _build() == 0
+    outside = tmp_path / "lock.json"
+    outside.write_bytes(ba.manifest_path().read_bytes())
+    ba.manifest_path().unlink()
+    ba.manifest_path().symlink_to(outside)
+    assert _build(force=True) == 0
+    assert not ba.manifest_path().is_symlink()
+    assert ba.check_adapters() == []
+
+
+def test_a_forced_build_replaces_a_manifest_link_to_unreadable_json(fake_root, tmp_path):
+    """Under --force a linked manifest proves nothing, so its target is never
+    parsed: a link to broken JSON is replaced by a regular manifest and the
+    target keeps its bytes (RW-2026-12-07-70)."""
+    assert _build() == 0
+    outside = tmp_path / "lock.json"
+    outside.write_text("<<<<<<< not json\n", encoding="utf-8")
+    ba.manifest_path().unlink()
+    ba.manifest_path().symlink_to(outside)
+    assert _build() == 1
+    assert ba.manifest_path().is_symlink()
+    assert _build(force=True) == 0
+    assert not ba.manifest_path().is_symlink()
+    assert outside.read_text(encoding="utf-8") == "<<<<<<< not json\n"
+    assert ba.check_adapters() == []

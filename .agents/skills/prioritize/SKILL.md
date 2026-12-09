@@ -1,11 +1,12 @@
 ---
 name: prioritize
 description: |-
-  Ranks projects or tasks using structured prioritization frameworks — ICE, RICE, Opportunity Score, or Impact-Effort matrix — producing a scored list with rationale. Use this skill whenever the user sounds decision-fatigued, mentions "too many options", asks "what should I do first", says "prioritize my projects", "rank these ideas", "which project should I work on", "stack rank", has more than 10 projects in idea stage, or needs to choose between multiple options — even if they don't say "prioritize."
+  Ranks projects or tasks with ICE, RICE, Opportunity Score or an Impact-Effort matrix into a scored list with rationale. Use for "prioritize my projects", "what should I do first", "stack rank", "rank these ideas", "which project should I work on", when the user sounds decision-fatigued, or when more than 10 projects sit at idea.
 argument-hint: "[--framework ice|rice|opportunity|impact-effort] [--scope projects|tasks|all]"
-generated_from: .claude/skills/prioritize/SKILL.md
-source_sha256: ba6cc6548561149a7d02acdc276746b3f3956d6e6ec1446ddaa8e51a2b6cd036
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/skills/prioritize/SKILL.md"
+  source_sha256: "019d9d7b4149a6691be46419334c6427b0990e0a2b7279acc99672fd9b03cc4c"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Prioritize
@@ -122,7 +123,7 @@ Present a ranked table sorted by score (highest first):
 
 After presenting results, suggest:
 - "Want me to activate the top project? Run `/lean-canvas [top-project]` to start evaluating."
-- "Want to archive the bottom projects? I'll mark them as `archived`."
+- "Want to archive the bottom projects? I'll mark them as `archived` with `outcome_kind: dropped`."
 - "Want to re-score with a different framework? Try `/prioritize --framework rice`."
 
 ## Framework Selection Guide

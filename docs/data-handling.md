@@ -29,6 +29,18 @@ One file per person, enriched from meetings and email. Personal tier by default.
   that purpose does not go in.
 - Record what the person said about the work. Do not record what they said
   about themselves outside work or about other people.
+- Automatic enrichment (`/meeting-sync`, or any skill writing these pages on
+  its own) fills work facts only: name, email, role and employer from an
+  explicit statement, what the person said about the work, and the meeting
+  history and commitments. It never records a judgement of the person
+  (communication style, tone, decision-making, trust cues), from a transcript
+  or from email. Owner Notes, written only by hand, holds how the owner
+  prefers to work with the person (channel, format, what to lead with, for
+  example "send a one-pager before the call") and is personal tier. The
+  sensitive tier applies there as everywhere else: health, family, finances,
+  immigration or legal status, performance judgements, opinions about third
+  parties and anything said in confidence stay out of it, even in the owner's
+  own hand.
 - Review every person file at the quarterly review and delete files whose
   purpose has ended. The tracked template (`_template.md`) carries no personal
   data and must stay that way.
@@ -43,7 +55,7 @@ of people who did not agree to be in a repository.
   insight, and never outside this directory.
 - Retention limit: 90 days for verbatim transcript sections by default (the
   owner may set another limit here), after which the summary stands alone. The
-  date in the path (`YYYY/MM/DD.md`) makes the sweep a directory listing.
+  date in the path (`YYYY/MM/DD-<type>-<slug>.md`) makes the sweep a directory listing.
 - Never send transcript text to an external service (a research query, a
   channel post, a web tool). Skills that read transcripts work on the local
   copy and return summaries.

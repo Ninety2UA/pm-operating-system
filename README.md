@@ -74,7 +74,7 @@ The result: each session makes the next one more effective. Your assistant does 
 
 ### Project Pipeline
 
-When a project enters the pipeline via `/launch`, it passes through seven stages — five evaluation stages with a Go/No-Go gate, a non-blocking technical-spec stage, and a final story-decomposition stage that promotes the project to active:
+When a project enters the pipeline via `/launch`, it passes through seven stages — five evaluation stages (four end at a Go/No-Go gate; competitive analysis is optional), a non-blocking technical-spec stage, and a final story-decomposition stage that promotes the project to active:
 
 <div align="center">
 
@@ -82,7 +82,7 @@ When a project enters the pipeline via `/launch`, it passes through seven stages
 
 </div>
 
-> Each stage produces a markdown artifact saved to the project folder. Skip ahead with `/launch my-project --from gtm` (valid stages: `validate`, `lean-canvas`, `competitive`, `gtm`, `pre-mortem`, `spec`, `user-stories`).
+> Each stage produces a markdown artifact saved to the project folder. Skip ahead with `/launch my-project --from gtm` (valid stages, in order: `validate`, `lean-canvas`, `gtm`, `competitive`, `pre-mortem`, `spec`, `user-stories`).
 
 ### The Compounding Loop
 
@@ -105,7 +105,7 @@ The system learns through three nested feedback loops. Each layer feeds the next
 | **Agents** | 3 autonomous agents for deep research, batch evaluation, and system diagnostics |
 | **MCP Server** | 11 tools with fuzzy deduplication for tasks and projects |
 | **Prioritization** | Goal-driven P0-P3 levels tied to your strategic objectives |
-| **Pipeline** | Project evaluation with Go/No-Go gates at each stage |
+| **Pipeline** | Project evaluation with Go/No-Go gates after stages 1, 2, 3 and 5 |
 | **Knowledge** | Compounding loops from daily journals to quarterly OKR scoring |
 | **Integrations** | Optional: Granola (meetings), Slack (messaging), Perplexity (research) |
 | **Portability** | Runs in Codex CLI, Cursor, Antigravity & other Agent-Skills tools — manifest-guarded generated `.agents/skills/`, native subagents, one-command MCP install |
@@ -245,7 +245,7 @@ mkdir -p tasks projects knowledge/{research/projects,research/topics,meetings,jo
 | `/weekly` | Weekly review with plan-vs-actual analysis, session patterns, and learning extraction | `/weekly` or `/weekly quick` |
 | `/quarterly` | Quarterly review: OKR scoring, project purge, done-task archive (previewed, applied on your confirmation), people-page review, goals refresh, system audit | `/quarterly` or `/quarterly quick` |
 | `/process-backlog` | Process BACKLOG.md with duplicate detection against existing tasks and projects | `/process-backlog` |
-| `/launch` | Full evaluation pipeline with Go/No-Go gates at each stage | `/launch my-project` or `/launch my-project --from gtm-plan` |
+| `/launch` | Full evaluation pipeline with Go/No-Go gates after stages 1, 2, 3 and 5 | `/launch my-project` or `/launch my-project --from gtm` |
 | `/write` | Generate content (blog posts, emails, social) in your authentic voice | `/write blog-post AI trends` |
 | `/analyze` | Deep compatibility analysis of an external repo/resource against our system | `/analyze https://github.com/owner/repo` or `/analyze ./local/path` |
 
@@ -350,14 +350,14 @@ The processor reads every item in `BACKLOG.md`, checks for duplicates against ex
 /launch my-project-name
 ```
 
-Runs the full pipeline with a Go/No-Go gate after each evaluation stage (1–5), a non-blocking technical-spec stage (6), and a final decomposition stage that promotes the project to `active`:
+Runs the full pipeline with a Go/No-Go gate after each gated stage (1, 2, 3, 5), an optional competitive analysis (4), a non-blocking technical-spec stage (6), and a final decomposition stage that promotes the project to `active`:
 
 | Stage | Skill | Output | Gate |
 |-------|-------|--------|------|
 | 1 | `/validate-project` | Market research and validation brief | Go / No-Go |
 | 2 | `/lean-canvas` | Business model viability | Go / No-Go |
 | 3 | `/gtm-plan` | Go-to-market strategy | Go / No-Go |
-| 4 | `/competitive-analysis` | Competitor landscape | Go / No-Go |
+| 4 | `/competitive-analysis` | Competitor landscape | Optional, no gate |
 | 5 | `/pre-mortem` | Risk analysis | Go / No-Go |
 | 6 | `/spec` | 29-section build-ready spec (WBS + test-first + build/design toolkit) | Build contract (non-blocking) |
 | 7 | `/user-stories` | Decomposed buildable stories | Promote to `active` |
@@ -573,12 +573,13 @@ uv run core/scripts/validate.py
 
 Inline `# /// script` metadata auto-installs `pyyaml`, so no venv setup is needed.
 
-**52 deterministic checks** span the entire framework:
+**57 deterministic checks** span the entire framework:
 
 | Category | What it catches |
 |---|---|
-| **Frontmatter** | Missing/malformed `name`, `description`, `tools`, `model`, `status`, `priority`, `category` on skills, agents, commands, projects, tasks, and memory files |
-| **Cross-references** | Broken markdown links, orphan `references/` files, skill references to missing skills, tool references to tools that don't exist |
+| **Frontmatter** | Missing/malformed `name`, `description`, `tools`, `model`, `status`, `priority`, `category` on skills, agents, commands, projects, tasks, and memory files; a skill or command `description` over the Agent Skills cap of 1,024 characters; a skill named like a Claude Code command or bundled skill |
+| **Cross-references** | Broken markdown links and `#heading` anchors that name no heading in their target, orphan `references/` files, skill references to missing skills, tool references to tools that don't exist, tools an agent or skill names but is not granted (a warning), and a template two skills share by copy that has drifted apart |
+| **Ledger contract** | Every verdict in a ledger table is one the same ledger declares in its row contract |
 | **Registry parity** | Bidirectional: every skill/command/agent on disk must appear in `CLAUDE.md`, and every entry in `CLAUDE.md` must exist on disk |
 | **MCP integrity** | `.mcp.json` servers reachable, declared tools match `server.py` registrations, each tool has a dispatch branch wired up |
 | **Workspace shape** | `AGENTS.md` workspace tree matches reality; `init-workspace.sh` scaffolds the documented paths |
@@ -592,9 +593,9 @@ Inline `# /// script` metadata auto-installs `pyyaml`, so no venv setup is neede
 | **Automation guard** | The committed-but-unwired report-only guard hook never trips the orphan-hook scan; local `settings.local.json` wiring is validated only when present, and a wired guard that declares a `timeout` below 600 s draws a warning — a timed-out `PreToolUse` hook is cancelled and the tool call proceeds, so the guard's own stall budget must be what denies |
 | **Runtime** | `setup.sh` + hooks pass `bash -n`; MCP server imports cleanly and actually starts |
 | **Backup coverage** | Warns when the framework cannot be recreated from its remote — no `origin`, or `main` ahead of its upstream — so a local-only copy never passes as backed up |
-| **Adapter manifest** | Generated `.agents/skills/`, `.codex/agents/`, and `.cursor/agents/` trees match the `.claude/` source, and `.agents/skills.lock.json` matches the generated bytes — reported as `missing`, `orphan`, `stale`, `leftover`, or `manifest` verdicts |
+| **Adapter manifest** | Generated `.agents/skills/`, `.codex/agents/`, and `.cursor/agents/` trees match the `.claude/` source, and `.agents/skills.lock.json` matches the generated bytes, reported as `missing`, `orphan`, `stale`, `leftover`, `manifest`, `symlink` (a generated path that is or runs through a symlink, which the build never writes through), or `spec` (a generated skill the Agent Skills spec rejects; the one key kept on purpose is top-level `argument-hint`, VS Code's slash-command hint, which the reference validator does not list) verdicts |
 
-**Exit codes:** `0` clean, `1` findings, `2` missing `pyyaml` (should not happen thanks to inline deps). Warnings (non-blocking) are reported separately and never affect the exit code. The documented warn classes are `pipeline-artifact`, `external-dep`, `lock-hygiene`, `ledger-link`, `live-registry`, `secret-bypass`, `backup-coverage`, `privacy-placement`, `tree-hygiene`, and the `guard-wiring` timeout notice — green means zero failures with warnings only in those classes; a warning in any other class is drift to fix. Pass `--staleness-report` for a local-only, warn-only pass over gitignored data, in five sections: project specs that name retired model IDs, watcher reports older than 14 days, projects whose Progress Log never records their status, unfilled template placeholders under `projects/` and `tasks/` (code spans and fenced blocks are masked first, so a template shown as an example is not a finding), and synthesized artifacts — session reviews, weekly and quarterly summaries — whose `sources:` pointer is missing or names a file that no longer exists.
+**Exit codes:** `0` clean, `1` findings, `2` missing `pyyaml` (should not happen thanks to inline deps) or an option the validator does not know (a typo never runs as a clean pass). Warnings (non-blocking) are reported separately and never affect the exit code. The documented warn classes are listed once, in `CLAUDE.md` §Framework Self-Audit (`tool-grant`, for one, is a skill whose `allowed-tools` leaves out a tool its body uses, which costs a permission prompt; on an agent the tool cannot run at all, so grant it or reword the mention); green means zero failures with warnings only in those classes; a warning in any other class is drift to fix. Pass `--staleness-report` for a local-only, warn-only pass over gitignored data, in seven sections: project specs that name retired model IDs, watcher reports older than 14 days, projects whose Progress Log never records their status, archived or paused projects with no `shelved.md` write-up, decision records whose `amends:`/`amended_by:` pointer is one-way or dangling or whose revisit date has passed, unfilled template placeholders under `projects/` and `tasks/` (code spans and fenced blocks are masked first, so a template shown as an example is not a finding), and synthesized artifacts (session reviews, weekly and quarterly summaries) whose `sources:` pointer is missing or names a file that no longer exists.
 
 Run it before any PR. The validator is also the canonical answer to "is my framework healthy?" — drift accumulates, and the earlier you catch it the cheaper it is to fix.
 
@@ -629,7 +630,7 @@ The unattended path is wrapped in five independent layers — a restricted tool 
 - **Fail-closed guard.** The `PreToolUse` guard parses tool calls with a real JSON parser and denies on any doubt — schemeless URLs, path traversal, credential-store reads (matched case-insensitively), a tool field carrying a line break, path-less or out-of-project `Read`/`Grep`/`Glob`, any write that is not the run lock or today's report, unexpected exits — rather than allowing on error. Every external step runs under a 10-second stall budget and `TERM`/`HUP`/`INT` are trapped into the same deny path, so a hung or killed guard blocks the call instead of being skipped. Allowed fetches are logged by full URL with secret-shaped query and fragment parameters redacted.
 - **Defang on ingestion.** Web content fetched by the watchers is neutralized before it lands in a report: links, autolinks, code-fence info strings, reference definitions, and HTML blocks are all defused so a malicious changelog can't smuggle instructions to the next session that reads the report.
 - **Adversarially reviewed.** The guard and defang layers went through nine rounds of adversarial review — each round attempting fresh bypasses (GFM tables, block interrupters, balanced-bracket links, control-character escapes) until a full round produced no new findings.
-- **Validator-enforced.** Checks 39–52 keep the roster current and tiered, every framework file BOM-free, the guard wired without a fail-open timeout, the secret scan green, the degradation rules present, the catalog free of secret-bypass instructions, the tracked tree free of ignored files, symlinks and case collisions, and the remote a full backup — the hardening can't silently rot. Every subprocess the validator spawns is time-bounded and reports its own timeout by name, so a hung binary can never read as a check that passed.
+- **Validator-enforced.** Checks 39–57 keep the roster current and tiered, every framework file BOM-free, the guard wired without a fail-open timeout, the secret scan green, the degradation rules present, the catalog free of secret-bypass instructions, the tracked tree free of ignored files, symlinks and case collisions, and the remote a full backup — the hardening can't silently rot. Every subprocess the validator spawns is time-bounded and reports its own timeout by name, so a hung binary can never read as a check that passed.
 
 ---
 
@@ -643,7 +644,7 @@ Contributions are welcome. Please:
 - After editing anything under `.claude/skills`, `.claude/agents`, or `.claude/commands`, run `uv run core/scripts/build_adapters.py` and commit the regenerated `.agents/`, `.codex/`, `.cursor/` trees and `.agents/skills.lock.json` in the same commit
 - Include documentation for new features
 - Test that `setup.sh` still works after your changes
-- Give every PR its two disclosure lines — whether the change touches a security-relevant surface, and whether an AI agent wrote any of it (named as the identity the agent can actually report). Report a vulnerability privately through the Security tab instead of a public issue; the reporting path, the checks that run, and the trust model behind installed skills are in [SECURITY.md](SECURITY.md)
+- Give every PR its two disclosure lines — whether the change touches a security-relevant surface, and whether an AI agent wrote any of it (named by its tool and any subagent, never by model). Report a vulnerability privately through the Security tab instead of a public issue; the reporting path, the checks that run, and the trust model behind installed skills are in [SECURITY.md](SECURITY.md)
 - **Run all three gates before opening a PR:** `uv run core/scripts/validate.py` must end `✓ ALL CHECKS PASS`, `uv run core/scripts/build_adapters.py --check` must exit 0, and `uv run --with pytest --with pyyaml pytest core/scripts/tests/ -q` must pass — quote their output in the PR. The full gate list, and the intent-paragraph plus screenshot rule for `docs/`-facing PRs, is in [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ---

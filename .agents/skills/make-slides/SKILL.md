@@ -1,11 +1,12 @@
 ---
 name: make-slides
 description: |-
-  Build polished presentation slides as HTML/CSS at 1920x1080 with a Playwright measure → screenshot → iterate loop, then optionally push to Google Slides via the gws CLI in any of four modes: image (pixel-perfect, not editable), editable (native text boxes), mixed (per-slide choice), or both (two separate decks from one run). Use this skill whenever the user says "make slides", "build a deck", "create a presentation", "slide deck for", "QBR slides", "exec presentation", "demo deck", "pitch slides", "investor deck", "portfolio review slides", or needs a visual presentation rather than prose. Push toward this whenever the user describes a meeting/talk/review where a deck would be the natural artifact.
+  Builds 1920x1080 HTML/CSS slides with a Playwright render-and-check loop, optionally pushed to Google Slides through the gws CLI (image, editable, mixed or both). Use when the user asks for slides, a deck or a presentation, or describes a talk or review where a deck is the natural artifact.
 argument-hint: "<deck-slug> [--google-slides[=image|editable|mixed|both]] [--out <path>]"
-generated_from: .claude/skills/make-slides/SKILL.md
-source_sha256: 6e826db65ddfae0cc4f641612765e92888e4439b42c43159c0becc17d392662f
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/skills/make-slides/SKILL.md"
+  source_sha256: "1b9eae5c4bf729c59baa0146082fb5d1fa41acea6864c72bc641e5887fda8c9e"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Make Slides — HTML/CSS Slide Builder with Playwright + Google Slides Export

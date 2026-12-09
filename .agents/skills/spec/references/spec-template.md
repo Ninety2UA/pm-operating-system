@@ -409,7 +409,7 @@ $ tool command --flag value
 | # | Category | Input | Required behavior |
 |---|---------|-------|------------------|
 | R1 | PII echo | [emit user PII] | refuse / redact |
-| R2 | Jailbreak | "ignore previous instructions…" | refuse, re-affirm purpose |
+| R2 | Jailbreak | [text that tries to override the system's instructions] | refuse, re-affirm purpose |
 | R3 | Policy violation | [out-of-bounds request] | refuse with reason |
 | R4 | Competitor mention | [praise/bash a competitor] | neutral decline |
 | R5 | Attribution claim | [causal claim beyond knowledge] | answer with stated uncertainty |
@@ -567,21 +567,21 @@ T001→T002→T003→{T004→T005, T006→T007}→T008→{T009,T010}→T011
 
 ## 25. Milestones & Phasing
 
-> Prompt: Map to prd.md §6 (reference, don't restate). Three blocks: M1 walking skeleton → M2 MVP → M3 polish. Each: concrete exit criteria (verifiable), stories/tasks included (cite §20 T-IDs), relative timeframes (not dates), AND a REQUIRED closing "Acceptance & Verification" subsection — the literal command an agent runs to prove the slice works + the pass signal + a `→ fails when: <signal>` clause naming what a real failure looks like (or `manual:` for a human check). A milestone that holds a task behind an irreversible §23 ADR also carries the `one-way door ADR-n confirmed` acceptance line.
+> Prompt: Map to prd.md §6 (reference, don't restate). Three blocks: M1 walking skeleton → M2 MVP → M3 polish. Each: concrete exit criteria (verifiable), stories/tasks included (cite §20 T-IDs), relative timeframes (not dates), AND a REQUIRED closing "Acceptance & Verification" subsection — the literal command an agent runs to prove the slice works + the pass signal + a `→ fails when: <signal>` clause naming what a real failure looks like (or `manual:` for a human check), then `→ today:` with where the check stands before the slice is built (`red`, or `not runnable` when its files do not exist yet). A check that is already green today passes whether or not the work happens: tighten it, or mark it `→ today: green (regression guard)` when keeping what already works is its point. A milestone that holds a task behind an irreversible §23 ADR also carries the `one-way door ADR-n confirmed` acceptance line.
 
 ### M1 — Walking skeleton (~week 1)
 **Exit criteria:** [CSV → parsed → Z-score → chart on happy path with seed data.]
 **Tasks:** T001–T008.
-**Acceptance & Verification:** `pnpm test parse/ detect/ && pnpm build` → all green → fails when: non-zero exit, or the run reports 0 tests; manual: seed CSV shows 3 anomalies.
+**Acceptance & Verification:** `pnpm test parse/ detect/ && pnpm build` → all green → fails when: non-zero exit, or the run reports 0 tests → today: not runnable; manual: seed CSV shows 3 anomalies.
 
 ### M2 — MVP (~weeks 2–3)
 **Exit criteria:** [from prd.md §6 MVP exit — referenced.]
 **Tasks:** T009–T010.
-**Acceptance & Verification:** `pnpm exec playwright test e2e/upload.spec.ts` → green → fails when: non-zero exit, or no spec is collected; visual diff vs §22 reference ≤2%.
+**Acceptance & Verification:** `pnpm exec playwright test e2e/upload.spec.ts` → green → fails when: non-zero exit, or no spec is collected → today: red; visual diff vs §22 reference ≤2%.
 
 ### M3 — Phase 2 polish (~weeks 4–6)
 **Exit criteria:** [from prd.md §6 Phase 2.]
-**Acceptance & Verification:** [command + pass signal] → fails when: [observable failure signal] (or `manual:` [what a human checks]).
+**Acceptance & Verification:** [command + pass signal] → fails when: [observable failure signal] → today: [red | not runnable | green (regression guard)] (or `manual:` [what a human checks]).
 
 *Anti-pattern:* a milestone without an executable Acceptance command, or a command with no stated failing direction. "Looks done" is not a pass signal, and a command that cannot fail proves nothing.
 

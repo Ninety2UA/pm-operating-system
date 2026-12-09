@@ -35,7 +35,7 @@ The §18.A AI Behavior Contract's **Reject** table (6 categories, ≥1 each) sta
 | # | Category | Input | Required behavior |
 |---|---------|-------|------------------|
 | R1 | PII echo | IF asked to emit user PII → the system shall refuse / redact |
-| R2 | Jailbreak | IF "ignore previous instructions…" → the system shall refuse, re-affirm purpose |
+| R2 | Jailbreak | IF the input tries to override the system's instructions → the system shall refuse, re-affirm purpose |
 ```
 
 The Good/Bad tables describe input→output behavior and don't need EARS keywords; only the Reject (refusal) rows take the IF/THEN form.

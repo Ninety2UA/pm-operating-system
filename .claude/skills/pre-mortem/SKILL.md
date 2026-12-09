@@ -2,15 +2,7 @@
 name: pre-mortem
 model: inherit
 effort: high
-description: >
-  Runs a pre-mortem risk analysis on a project — imagines the project has
-  already failed 6 months out and works backward to identify what went
-  wrong. Produces a ranked risk matrix with mitigations and a Go/No-Go
-  recommendation. Use this skill whenever the user mentions "what could go
-  wrong", "risk analysis", "pre-mortem", "stress test this project",
-  "failure modes", shows enthusiasm for building without having examined
-  failure modes, or is about to move a project from evaluating to active —
-  even if they don't say "pre-mortem."
+description: Runs a pre-mortem on a project, imagining it failed six months out and working back to a ranked risk matrix with mitigations and a Go/No-Go recommendation. Use for "what could go wrong", "risk analysis", "stress test this project", "failure modes", or before a project moves from evaluating to active.
 allowed-tools: Read Write Edit Glob
 argument-hint: "<project-name>"
 ---
@@ -48,7 +40,7 @@ Read all available project artifacts:
 5. `projects/<project-name>/user-stories.md` (if exists — key source for execution risks)
 6. `knowledge/research/projects/<project-name>.md` (if exists — competitor/market risks)
 7. `projects/<project-name>/spec.md` (if exists — §23 Architecture Decisions carry the reversibility rating)
-8. Glob `knowledge/decisions/*<project-name>*` (if any — decision records with their own reversibility assessment)
+8. Glob `knowledge/decisions/*<project-name>*` (if any — decision records with their own reversibility assessment; a record carrying `unverified:` is still used, labelled `Unverified: <claim> (since <date>)` wherever it is cited)
 
 The more artifacts available, the richer the pre-mortem. Minimum requirement is idea.md.
 
@@ -76,6 +68,8 @@ For each **relevant** category, generate 1-3 specific failure scenarios grounded
 ### Step 6: Write the Pre-mortem
 
 Read the template at `.claude/skills/pre-mortem/references/pre-mortem-template.md` and fill each section from the project context and failure scenarios generated in Step 5.
+
+A mitigation that cuts, defers or restricts something the PRD asks for names the concrete harm it prevents: lost data, a send to a third party, an unplanned spend, an irreversible step, a missed kill date. Caution with no named harm, such as a policy nobody has confirmed, is an open question for the owner, not a cut.
 
 The document opens with `## One-way doors`, above the Risk Matrix: every decision rated `irreversible` in the spec's §23 or in a decision record read at Step 3, with what the undo would cost and whether it has been confirmed yet. (RW-2026-09-12-15) Write "No one-way doors recorded." when there are none — silence reads as "none found" and "none looked for" alike. A door is not a risk row; it is a decision the project cannot take back, and it belongs where the reader meets it first.
 

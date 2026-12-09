@@ -1,11 +1,12 @@
 ---
 name: cli-watch
 description: |-
-  Platform currency watcher — fetch the Claude Code changelog and Anthropic doc deltas since the last baseline, classify each change (adopt-candidate / document / not-applicable) with rationale, and write a dated decision report to knowledge/currency/reports/cli/. Use when the user says "run the platform watcher", "check for Claude Code updates", "what's new in Claude Code", "cli watch", "am I behind on Anthropic features", or when a scheduled report-only run fires. Report-only is the default and only schedulable mode; `full` (owner-typed, interactive) additionally acts on owner-marked lines and advances the baseline.
+  Platform currency watcher. Classifies Claude Code and Anthropic changes since the last baseline (adopt-candidate, document, not-applicable) into a dated report in knowledge/currency/reports/cli/. Use for "run the platform watcher", "what's new in Claude Code", "cli watch", or a scheduled run. Report-only is the default and the only schedulable mode; `full` is owner-typed, acts on owner-marked lines and advances the baseline.
 argument-hint: "[report-only|full]"
-generated_from: .claude/skills/cli-watch/SKILL.md
-source_sha256: 6d2bfcf31f7635b38c32589e1808e97f5c1f0e367e912888944f862b8b84fd80
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/skills/cli-watch/SKILL.md"
+  source_sha256: "b3c422a45231a529e6649d6b96ec1789e6c198b8c2c5e463e43b0f13617ae5f0"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Platform Watcher (/cli-watch)

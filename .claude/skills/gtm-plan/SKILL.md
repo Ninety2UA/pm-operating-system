@@ -2,14 +2,7 @@
 name: gtm-plan
 model: inherit
 effort: high
-description: >
-  Creates a Go-to-Market plan for a project — ICP, beachhead segment,
-  positioning, channels, launch timeline, and growth loops. Use this skill
-  whenever the user mentions launching, selling, positioning, distribution,
-  channels, pricing strategy, "go to market plan", "how do I launch this",
-  "who should I sell to", "GTM strategy", "plan launch for", or whenever a
-  project has a validated business model and needs a launch strategy — even
-  if they don't say "GTM" explicitly.
+description: Creates a project's go-to-market plan with ICP, beachhead segment, positioning, channels, launch timeline and growth loops. Use for "GTM" or when the user asks how to launch, sell, position or distribute a project, or a validated business model needs a launch strategy.
 allowed-tools: Read Write Edit Glob mcp__perplexity__*
 argument-hint: "<project-name> [--model quick|search|deep|reason]"
 ---

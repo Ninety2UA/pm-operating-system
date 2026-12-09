@@ -2,14 +2,7 @@
 name: refresh-goals
 model: inherit
 effort: high
-description: >
-  Reviews and fills gaps in GOALS.md through conversational questions,
-  refreshing quarterly focus, top 3 priorities, and 12-month success
-  criteria. Use this skill whenever the user says "refresh goals", "my goals
-  are stale", "update GOALS.md", "I need to rethink my goals", "quarterly
-  goal refresh", "fill in my north star", when GOALS.md has empty sections,
-  at the start of a new quarter, or when the user expresses uncertainty
-  about direction — even if they don't explicitly ask to refresh goals.
+description: Reviews GOALS.md in conversation and fills its gaps (quarterly focus, top 3 priorities, 12-month success criteria). Use for "refresh goals", "my goals are stale", "update GOALS.md", when GOALS.md has empty sections, at a new quarter, or when the user is unsure of direction.
 allowed-tools: Read Write Edit
 argument-hint: "[--section <section-name>]"
 ---

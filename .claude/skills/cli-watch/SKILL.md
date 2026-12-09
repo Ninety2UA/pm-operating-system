@@ -2,7 +2,7 @@
 name: cli-watch
 model: sonnet
 effort: high
-description: Platform currency watcher — fetch the Claude Code changelog and Anthropic doc deltas since the last baseline, classify each change (adopt-candidate / document / not-applicable) with rationale, and write a dated decision report to knowledge/currency/reports/cli/. Use when the user says "run the platform watcher", "check for Claude Code updates", "what's new in Claude Code", "cli watch", "am I behind on Anthropic features", or when a scheduled report-only run fires. Report-only is the default and only schedulable mode; `full` (owner-typed, interactive) additionally acts on owner-marked lines and advances the baseline.
+description: Platform currency watcher. Classifies Claude Code and Anthropic changes since the last baseline (adopt-candidate, document, not-applicable) into a dated report in knowledge/currency/reports/cli/. Use for "run the platform watcher", "what's new in Claude Code", "cli watch", or a scheduled run. Report-only is the default and the only schedulable mode; `full` is owner-typed, acts on owner-marked lines and advances the baseline.
 argument-hint: "[report-only|full]"
 allowed-tools: Read Write Glob Grep WebFetch WebSearch Bash
 ---

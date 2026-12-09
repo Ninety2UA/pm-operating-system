@@ -2,18 +2,7 @@
 name: prd
 model: inherit
 effort: high
-description: >
-  Generate a Product Requirements Document for a project. Use when creating a PRD,
-  writing product specs, documenting requirements for a new feature, or when a project
-  needs a prd.md file. Triggers on: "create a prd", "write prd for", "plan this feature",
-  "requirements for", "spec out", "product spec", "hypothesis for", "what should we build".
-  Also use proactively during backlog processing when a new project is created and needs
-  a PRD, or when an existing project lacks a prd.md. Even if the user doesn't say "PRD"
-  explicitly — if they're describing a product idea with enough detail to spec out, this
-  skill applies. Do not use for early brainstorming or idea capture — use idea.md for
-  that. This skill applies when formalizing requirements, not exploring.
-  Runs non-interactively by default (safe for automated batch calls from `/process-backlog`);
-  pass `--ask` for guided clarification via `AskUserQuestion`.
+description: Generates a project's prd.md (Product Requirements Document). Use for "create a prd", "write prd for", "plan this feature", "spec out", "requirements for", "product spec", "what should we build", when the user describes a product idea in enough detail to formalize, or when a new or existing project lacks a prd.md (also from /process-backlog). Not for early brainstorming or idea capture (idea.md). Runs non-interactively by default; `--ask` asks clarifying questions.
 allowed-tools: Read Write Edit Glob Bash mcp__perplexity__* AskUserQuestion
 argument-hint: "<project-name> [--ask]"
 ---
@@ -42,8 +31,8 @@ flags low-confidence inferences inline, prints a summary, and returns without bl
 
 **Opt-in interactive:**
 `/prd ad-spend-anomaly-detector --ask`
-Calls `AskUserQuestion` once with up to 4 batched questions (pre-filled from idea.md
-and GOALS.md so you confirm rather than retype), adds one constraints call only when
+Calls `AskUserQuestion` once with up to 4 batched questions (options drafted from
+idea.md and GOALS.md; you choose), adds one constraints call only when
 stack detection leaves a hard constraint open, then drafts the PRD with your answers.
 
 For a complete example, read `.claude/skills/prd/references/example-prd.md`.
@@ -99,6 +88,13 @@ quality bar is scope nobody agreed to, so gather hard constraints first, on both
    measured value. The speclet carries them as bullets under "What we'd need to
    believe" only when a constraint would kill the idea. (RW-2026-09-11-1)
 
+**Competing readings first (both paths).** When idea.md could describe more than one
+problem (a one-line backlog item often can), name the two or three readings before
+filling any slot, each with the term that names it and the sign in idea.md that tells
+it apart from the others. Draft for the most likely reading and say in one line why;
+record the others as one §9 `[Owner: self]` open question (at the idea stage, a line
+under Riskiest assumption). On `--ask`, the readings become the Hypothesis options.
+
 **Default path (no flag — used by `/process-backlog` and other batch callers):**
 Auto-infer each slot from `idea.md` + `GOALS.md`. Never block on user input.
 
@@ -124,8 +120,8 @@ Use the same `[INFERRED — low confidence, rerun with --ask to refine]` suffix 
 other field that was guessed rather than confidently derived.
 
 **Opt-in path (`--ask` passed):** Call `AskUserQuestion` **once** with up to **4**
-batched questions, each pre-filled from idea.md + GOALS.md so the user confirms
-rather than retypes. The `AskUserQuestion` schema caps each call at 4 questions and
+batched questions, their options drafted from idea.md + GOALS.md. The
+`AskUserQuestion` schema caps each call at 4 questions and
 each question at 4 options (the tool auto-provides a free-text "Other" slot — do
 not add it manually):
 
@@ -134,6 +130,11 @@ not add it manually):
    (flag for refresh)" (4 total).
 3. **Scope** — Minimal / Moderate / Full / Unsure (4 total).
 4. **Primary user segment** — top-2 segments from idea.md + "Both" + "Unsure" (4 total).
+
+These four are product questions, which only the owner can settle: give each option
+its trade-off in a few words, mark none `(Recommended)` and pre-select none, so the
+owner chooses instead of confirming a guess. Constraint questions keep their
+`(Default)` option (constraint rule 2 above).
 
 **Riskiest assumption is not its own question** — to stay within the 4-question cap,
 the LLM always auto-infers it from the other 4 answers plus idea.md signals. If the
@@ -201,7 +202,17 @@ speclet's §2 goal link at the idea stage. Key Results stay under the Objective,
 before. (RW-2026-09-11-11)
 
 Write for clarity — short sentences, no jargon. Write so a non-technical reader can
-follow along. If a sentence requires domain knowledge to parse, rewrite it.
+follow along. If a sentence requires domain knowledge to parse, rewrite it. Before
+saving, re-read the draft as someone who never saw this session: cut references to
+the conversation ("as discussed", "the earlier option"), spell out shorthand and
+acronyms at first use, and state the settled requirement, not how the draft got there.
+
+**Owner asks left out.** idea.md is the owner's own words; an inferred slot is not.
+Anything idea.md asks for that this PRD defers, drops or narrows gets its own §9 line,
+`[Owner: self] idea.md asks for <X>; this PRD <defers | drops | narrows> it because
+<reason>. Keep the cut or restore it?`, besides its Won't-build entry (at the idea
+stage, which has neither, the same line goes under Riskiest assumption), and Step 8
+lists these lines. A cut the owner never sees is a decision made for them.
 
 ### Step 6: Adapt Depth to Project Stage
 
@@ -278,8 +289,10 @@ Strength — if nothing stands out, name the single best-filled section.
 options — **Skeptic** (attack the riskiest assumption and evidence gaps), **Engineer**
 (probe feasibility and hidden/orphan FRs), **Designer** (probe the user flow and whether
 the §4 workarounds are realistic), **Skip**. On a non-Skip choice, re-read the PRD through
-that lens and **append** a short `Adversarial pass (<role>): <2–4 findings>` block to the
-printed review — do **not** rewrite `prd.md`. On the default non-interactive path (no
+that lens and **append** a short `Adversarial pass (<role>, same-context): <2–4 findings>`
+block to the printed review, ending with `Same-context review, not independent.`: the
+re-read runs in the session that wrote the PRD and shares its assumptions. Do **not**
+rewrite `prd.md`. On the default non-interactive path (no
 `--ask`), never offer this — just print the `Second-opinion trigger` line as before.
 
 **Do not block the save.** These are informational — the user decides whether to act
@@ -292,6 +305,7 @@ Present a concise summary:
 - Primary target user segment
 - MVP scope (3-5 bullet points)
 - Key assumptions to validate
+- Owner asks left out (Step 5), each as its keep-or-restore question, or `none`
 - **Readiness verdict from Step 7.5** (Ready for review / Minor gaps / Major gaps)
 - Any quality flags printed in Step 7.5
 - Suggested next step in the pipeline (e.g., "Run `/validate-project` to research the

@@ -2,15 +2,7 @@
 name: lean-canvas
 model: sonnet
 effort: high
-description: >
-  Creates a Lean Canvas business model for a project idea — problem, solution,
-  key metrics, cost structure, revenue streams, unfair advantage, channels,
-  customer segments, and value proposition. Use this skill whenever the user
-  mentions business models, monetization, pricing strategy, customer segments,
-  "create lean canvas", "business model for", "is this viable as a business",
-  or wants to sanity-check whether a project can be a real business — even if
-  they don't say "lean canvas" explicitly. Push toward this before committing
-  build effort to a project that hasn't had its business model examined.
+description: Builds a Lean Canvas for a project (problem, solution, key metrics, costs, revenue, unfair advantage, channels, segments, value proposition). Use when the user asks about a business model, monetization, pricing or whether an idea is a viable business, and before build effort on a project whose model is unexamined.
 allowed-tools: Read Write Edit Glob mcp__perplexity__*
 argument-hint: "<project-name> [--model quick|search|deep|reason]"
 ---

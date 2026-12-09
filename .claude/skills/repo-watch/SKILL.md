@@ -2,7 +2,7 @@
 name: repo-watch
 model: sonnet
 effort: high
-description: Ecosystem currency watcher — recurring mining over the registered external repos (seeded with the six from the 2026-07 mining pass). Computes each repo's delta since its per-repo cursor via fetch-only signals (commits.atom → compare API → .diff fallback), classifies candidate patterns adopt/adapt/skip with defanged provenance, and writes one consolidated dated report to knowledge/currency/reports/repo/. Use when the user says "run the ecosystem watcher", "what changed in the watched repos", "repo watch", "check the mined repos", "add <owner/repo> to the watchlist", "retire <repo>", or when a scheduled report-only run fires. Report-only is the default and only schedulable mode; `full` (owner-typed) consumes marked lines and advances per-repo cursors.
+description: Ecosystem currency watcher over the registered external repos. Computes each repo's delta since its cursor with fetch-only signals, classifies candidate patterns adopt, adapt or skip with defanged provenance, and writes one dated report to knowledge/currency/reports/repo/. Use for "run the ecosystem watcher", "repo watch", "add <owner/repo> to the watchlist", "retire <repo>", or a scheduled run. Report-only is the default and the only schedulable mode; `full` is owner-typed, consumes marked lines and advances cursors.
 argument-hint: "[report-only|full|add <owner/repo>|retire <owner/repo>]"
 allowed-tools: Read Write Glob Grep WebFetch WebSearch Bash
 ---

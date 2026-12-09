@@ -1,11 +1,12 @@
 ---
 name: validate-project
 description: |-
-  Researches and validates a project idea against market reality — competitors, market size, social sentiment, and feasibility — producing a structured validation brief with a "pursue / kill / pivot" recommendation. Use this skill whenever the user says "validate a project", "check if this idea is viable", "research competitors for", "evaluate this project", "market research for", "is this worth building", "does this market exist", or proactively whenever a new project idea is mentioned and hasn't been validated — market research is cheap compared to building the wrong thing.
+  Validates a project idea against competitors, market size, social sentiment and feasibility, ending in a pursue, kill or pivot recommendation. Use for "validate this project", "is this worth building", "does this market exist", "market research for", or when a new project idea has not been validated.
 argument-hint: "<project-name> [--model quick|search|deep|reason]"
-generated_from: .claude/skills/validate-project/SKILL.md
-source_sha256: 27ac20a57d64c5c700e51ffd2eb02e7a3034716fef8b16f5511af3568a1c2ef1
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/skills/validate-project/SKILL.md"
+  source_sha256: "3fd1fbfa6050c5e5655df7c15a2c627ef9d15e74bdbec1d2a0fae3004d486a04"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Validate Project
@@ -48,6 +49,10 @@ Check if `projects/<project-name>/` exists. If not, use Glob to list available p
 Read `projects/<project-name>/idea.md`.
 
 If `projects/<project-name>/prd.md` exists, read it too. Extract the title, context, and scope sections — do not send the full PRD to Perplexity. Summarize to 2-3 sentences of project concept.
+
+That summary is the only project text that leaves the workspace: a limit the owner stated on what may be shared (a client or employer name, an unannounced feature) applies to it in the owner's words, and so does one a delegating brief passes on.
+
+**Vocabulary pass.** Before any research call, name the terms the field itself uses for this concept: the product category, the job it does and the buyer's role, worded as practitioners and existing products word them. Put them in the summary beside idea.md's own words, so Steps 5 and 6 search the market under its real names; a search on the owner's placeholder words finds the wrong market, or none.
 
 ### Step 4: Check for Existing Brief
 

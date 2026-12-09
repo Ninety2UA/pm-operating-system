@@ -71,8 +71,9 @@ facilitator: [who ran it]
 
 ## Notes
 
-<!-- Vibe check, recognition, anything worth remembering about the team's state.
-     Energy level, who's carrying weight, who needs support, who deserves a callout. -->
+<!-- Recognition for specific work, and anything about the team's work worth remembering.
+     A request for help goes under that person's Blockers or in Action Items.
+     No read on anyone's energy, load or performance (docs/data-handling.md). -->
 
 -
 

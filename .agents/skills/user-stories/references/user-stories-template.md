@@ -33,6 +33,7 @@ Stories required for a minimum viable product. Build these first.
 **so that** [benefit/outcome].
 
 **Priority:** P0 | **Size:** M (3 hrs)
+**Spec tasks:** [T-IDs from spec.md §20 that implement this story, or `none in spec`; omit the line when there is no spec]
 
 **Acceptance Criteria:**
 - [ ] `[auto]` Given [context], when [action], then [expected result] — fails when: [observable signal a failure produces]

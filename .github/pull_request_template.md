@@ -33,6 +33,19 @@ $ uv run --with pytest --with pyyaml pytest core/scripts/tests/ -q
 - [ ] Anything edited under `.claude/skills`, `.claude/agents`, or
       `.claude/commands` ships its regenerated adapters in the same commit.
 
+## Proof and reach
+
+CONTRIBUTING.md item 5. `Tests kept: none` only for a doc-only change or one
+that touches nothing but skill or agent prose; a prose change lists the
+misreadings its read-back caught here.
+
+```text
+Proof: (how you showed the change works, apart from the tests)
+Tests kept: (test names, or none)
+Reversibility: easy | hard | irreversible (what the undo takes)
+Blast radius: (who or what the change reaches)
+```
+
 ## Screenshots
 
 Required when this PR touches the published site under `docs/`: one screenshot
@@ -50,7 +63,7 @@ complete answer when it is true. Never report a vulnerability here; see
 
 ## Agent disclosure
 
-Did an AI agent write any part of this change, and which one? Name the identity
-the agent can actually report: the model name it was told verbatim when it was
-told one, the family alone otherwise. Never read the identity out of a config
-file and never invent a version. "Written by hand" is the other valid answer.
+Did an AI agent write any part of this change? Name the tool it ran in (for
+example Claude Code, Codex CLI or Cursor) and any subagent that wrote part of
+it, by its agent name. Never name a model, version or model family.
+"Written by hand" is the other valid answer.

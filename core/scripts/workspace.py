@@ -21,18 +21,41 @@ Two invariants the builders enforce:
 - A file that exists but cannot be used is never reported as absent. Every
   result that reads `tasks/` or `projects/` carries `unreadable`, a list of
   `{path, reason}` with `reason` from the closed set `no-frontmatter`,
-  `unterminated`, `unparseable`, `io-error`, `missing`. `reason` is a token and
+  `unterminated`, `unparseable`, `io-error`, `missing`, `alias-expansion` (YAML
+  aliases whose sharing adds more than `MAX_EXPANDED_NODES` nodes). `reason` is a token and
   `path` is workspace-relative, so no fragment of a private file can ride into
   a result the owner may paste elsewhere. `unreadable` ignores the tool's
   filters and never counts toward `count`.
 - Every row says whether its body was clipped (`body_truncated`), and the two
   list results state the cut (`body_limit`).
+- A value or an input that cannot be used is never counted as if it were a
+  clean one (gsd-core, "a zero that cannot be mistaken for a clean answer").
+  Every result that counts or filters rows by a frontmatter field carries
+  `unusable`, a list of `{path, field, reason}` with `reason` from
+  `missing`, `not-in-vocabulary`, `not-a-number`; the rows stay where they
+  were counted before, so the shape is additive. A filter value outside the
+  field's vocabulary is echoed under `unknown_filter_values`, so an empty
+  list reads as "no such value", not "nothing matches".
+- An archived project carries a machine-readable outcome (gsd-core#6675):
+  `outcome_kind` (`built`, `dropped` or `merged`), `outcome_ref` (the project,
+  task or artifact it points at) and `outcome` (one line). Every project row
+  carries the three keys, an empty string when the file does not set one; a
+  value the file sets is passed through with its type and text unchanged, and
+  `outcome_one_line` carries `outcome` as one line of text.
+- A count never raises on a value it cannot use: a list, a map or a date where
+  a scalar belongs is left out of the count and listed under `unusable`, and
+  a number that is not finite (or an integer too large for a float) is never
+  summed.
+- Every result goes out as strict JSON (`to_json`, the server's serializer):
+  a `.nan` or `.inf` a file sets is null on the wire, never a bare `NaN`.
 
 Self-test home: core/scripts/tests/test_workspace.py.
 """
 from __future__ import annotations
 
+import json
 import logging
+import math
 import os
 import re
 import shutil
@@ -60,16 +83,52 @@ REASON_UNTERMINATED = "unterminated"
 REASON_UNPARSEABLE = "unparseable"
 REASON_IO_ERROR = "io-error"
 REASON_MISSING = "missing"
+REASON_ALIAS_EXPANSION = "alias-expansion"
 UNREADABLE_REASONS = frozenset({
     REASON_NO_FRONTMATTER, REASON_UNTERMINATED, REASON_UNPARSEABLE,
-    REASON_IO_ERROR, REASON_MISSING,
+    REASON_IO_ERROR, REASON_MISSING, REASON_ALIAS_EXPANSION,
 })
+# Frontmatter is a few dozen keys; 100,000 nodes added by alias sharing leaves
+# room for any real file and stops an alias chain whose expansion every reader
+# of the row would walk.
+MAX_EXPANDED_NODES = 100_000
 SKIP_VANISHED = "vanished"
 SKIP_COLLISION = "collision"
 SKIP_UNREADABLE = "unreadable"
 SKIP_REASONS = frozenset({SKIP_VANISHED, SKIP_COLLISION, SKIP_UNREADABLE})
 
 PIPELINE_STAGES = ["idea", "evaluating", "ready", "active", "paused", "archived"]
+
+# The closed vocabularies the counts are keyed on (docs/app-AGENTS.md task and
+# project templates; validate.py checks 5 and 6 hold the same sets).
+PRIORITIES = ("P0", "P1", "P2", "P3")
+TASK_STATUSES = ("n", "s", "b", "d", "r")
+CATEGORIES = ("technical", "outreach", "research", "writing", "content",
+              "admin", "personal", "other")
+OUTCOME_KINDS = ("built", "dropped", "merged")
+OUTCOME_FIELDS = ("outcome_kind", "outcome_ref", "outcome")
+
+UNUSABLE_MISSING = "missing"
+UNUSABLE_VOCABULARY = "not-in-vocabulary"
+UNUSABLE_NUMBER = "not-a-number"
+UNUSABLE_REASONS = frozenset({UNUSABLE_MISSING, UNUSABLE_VOCABULARY, UNUSABLE_NUMBER})
+
+# field → (vocabulary or None for a number, required)
+TASK_FIELDS = {
+    "priority": (PRIORITIES, True),
+    "status": (TASK_STATUSES, True),
+    "category": (CATEGORIES, False),
+    "estimated_time": (None, False),
+}
+PROJECT_FIELDS = {
+    "project_status": (tuple(PIPELINE_STAGES), True),
+    "priority": (PRIORITIES, False),
+    "category": (CATEGORIES, False),
+    "outcome_kind": (OUTCOME_KINDS, False),
+}
+TASK_FILTERS = {"category": CATEGORIES, "priority": PRIORITIES, "status": TASK_STATUSES}
+PROJECT_FILTERS = {"project_status": tuple(PIPELINE_STAGES), "priority": PRIORITIES,
+                   "category": CATEGORIES}
 
 PROJECT_ARTIFACTS = [
     ("idea", "idea.md"),
@@ -152,7 +211,60 @@ def parse_frontmatter(text: str) -> Parsed:
         return Parsed({}, body, REASON_OK)
     if not isinstance(meta, dict):
         return Parsed({}, text, REASON_UNPARSEABLE)
+    sizes = _expanded_size(meta)
+    if sizes is None:
+        return Parsed({}, text, REASON_UNPARSEABLE)
+    # Only the nodes sharing adds count: a long alias-free list is a row, and
+    # so is one beside a small alias.
+    expanded, distinct = sizes
+    if expanded - distinct > MAX_EXPANDED_NODES:
+        return Parsed({}, text, REASON_ALIAS_EXPANSION)
     return Parsed(meta, body, REASON_OK)
+
+
+def _expanded_size(value: Any) -> tuple[int, int] | None:
+    """(expanded, distinct): how many nodes `value` holds once every YAML
+    alias is expanded (each map, list, tuple and scalar value counts one),
+    and how many it holds with each shared container counted once; None when
+    an alias makes a container hold itself (`x: &a [*a]`), which no
+    serializer can walk. `!!pairs` and `!!omap` build lists of tuples, so a
+    tuple is a container too.
+    An iterative depth-first walk: a container on the active path seen again
+    is a cycle, and one already finished adds its remembered size instead of
+    being walked again, so a chain of aliases that doubles per level costs
+    one visit per container."""
+    def children(node: Any):
+        return iter(node.values() if isinstance(node, dict) else node)
+
+    if not isinstance(value, _CONTAINERS):
+        return 1, 1
+    on_path, sizes, distinct = {id(value)}, {}, 1
+    stack = [[value, children(value), 1]]
+    while stack:
+        frame = stack[-1]
+        child = next(frame[1], _DONE)
+        if child is _DONE:
+            stack.pop()
+            on_path.discard(id(frame[0]))
+            sizes[id(frame[0])] = frame[2]
+            if stack:
+                stack[-1][2] += frame[2]
+        elif not isinstance(child, _CONTAINERS):
+            frame[2] += 1
+            distinct += 1
+        elif id(child) in sizes:
+            frame[2] += sizes[id(child)]
+        elif id(child) in on_path:
+            return None
+        else:
+            on_path.add(id(child))
+            distinct += 1
+            stack.append([child, children(child), 1])
+    return frame[2], distinct
+
+
+_DONE = object()
+_CONTAINERS = (dict, list, tuple)
 
 
 def read_markdown(path: Path) -> Parsed:
@@ -406,6 +518,10 @@ def find_similar_items(item: str, existing: list, title_key: str = 'title',
         if entry.get('status') == 'd':
             continue
         title = entry.get(title_key, '')
+        if not isinstance(title, str):
+            # A blank (`title:`) or structured title compares as its text
+            # instead of failing the whole call.
+            title = _one_line(title)
         title_similarity = calculate_similarity(item, title)
         task_keywords = extract_keywords(title)
         if item_keywords and task_keywords:
@@ -500,24 +616,181 @@ def validate_days(value: Any) -> tuple[Optional[int], Optional[dict]]:
     return value, None
 
 
+def _is_number(value: Any) -> bool:
+    """A finite int or float. `.nan` and `.inf` parse as floats but would
+    poison a sum and serialize as invalid JSON; an integer too large for a
+    float (a 311-digit estimate) would raise OverflowError in any sum that
+    meets a float, so it is not a number either."""
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def _non_finite(value: Any) -> bool:
+    return isinstance(value, float) and not math.isfinite(value)
+
+
+def _is_blank(value: Any) -> bool:
+    return value is None or value == ""
+
+
+# A JSON object key must be a string, number, boolean or null, and a Counter
+# key must be hashable: a list, a map or a date in a counted field is left
+# out of the count (unusable_values lists it).
+_COUNTABLE = (str, int, float, bool, type(None))
+
+
+def tally(rows: list[dict], field: str, default: Any) -> dict:
+    """Count `rows` by `field` (`default` when the key is absent), skipping
+    values that cannot be a JSON key: a list, a map, a date, and a float that
+    is not finite (`.nan` would be a fresh key per row, written `NaN`). Keys
+    are their JSON text, so `1` and `"1"` (or `true` and `"true"`) are one
+    count, as a parser would read them, never two duplicate keys."""
+    return dict(Counter(v if isinstance(v, str) else json.dumps(v)
+                        for v in (r.get(field, default) for r in rows)
+                        if isinstance(v, _COUNTABLE) and not _non_finite(v)))
+
+
+def json_safe(value: Any) -> Any:
+    """The value as strict JSON can carry it: a float that is not finite
+    becomes null (`NaN` and `Infinity` are not JSON), a date or datetime its
+    ISO text, a map key that JSON cannot use its text, a tuple or set a list,
+    and any other non-JSON scalar (bytes from `!!binary`) its text. Applied at
+    the response boundary, so the builders still see the raw value and name
+    it under `unusable`."""
+    if isinstance(value, dict):
+        return {_json_key(k): json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return [json_safe(v) for v in value]
+    if _non_finite(value):
+        return None
+    if isinstance(value, (datetime, date)):
+        return value.isoformat()
+    if isinstance(value, (str, int, float, bool, type(None))):
+        return value
+    return str(value)
+
+
+def _json_key(key: Any) -> Any:
+    if isinstance(key, (str, int, bool, type(None))) or (
+            isinstance(key, float) and math.isfinite(key)):
+        return key
+    if isinstance(key, (datetime, date)):
+        return key.isoformat()
+    return str(key)
+
+
+def to_json(result: Any) -> str:
+    """Serialize a builder's result the way the MCP server sends it: strict
+    JSON (`allow_nan=False`), two-space indent."""
+    return json.dumps(json_safe(result), indent=2, allow_nan=False)
+
+
+def _row_path(row: dict, kind: str) -> str:
+    """The file a row came from. `kind` is which loader built the rows; the
+    loader's key (`filename` or `folder_name`) overrides any frontmatter key
+    of that name, so a file can never move its own diagnostic path."""
+    if kind == "tasks":
+        return f"tasks/{row['filename']}"
+    return f"projects/{row['folder_name']}/idea.md"
+
+
+def unusable_values(rows: list[dict], fields: dict, kind: str) -> list[dict]:
+    """`{path, field, reason}` for every value a count would otherwise file
+    under a default or a bucket nobody reads. Tokens only: the value itself
+    never travels, like `unreadable`. `kind` is "tasks" or "projects"."""
+    out = []
+    for row in rows:
+        for field, (vocab, required) in fields.items():
+            if field not in row or _is_blank(row[field]):
+                if required:
+                    out.append({"path": _row_path(row, kind), "field": field,
+                                "reason": UNUSABLE_MISSING})
+                continue
+            value = row[field]
+            if vocab is None:
+                ok = _is_number(value)
+                reason = UNUSABLE_NUMBER
+            else:
+                ok = isinstance(value, str) and value in vocab
+                reason = UNUSABLE_VOCABULARY
+            if not ok:
+                out.append({"path": _row_path(row, kind), "field": field, "reason": reason})
+    return out
+
+
+def apply_filters(rows: list[dict], args: dict, filters: dict) -> tuple[list[dict], dict]:
+    """Filter rows by comma-separated argument values and name every value
+    outside the field's vocabulary. Only an absent key, null or "" means no
+    filter. Any other value that is not a string (including [], 0, false and
+    {}) matches nothing and is named by its type; a string with no value
+    between its commas (" , ") matches nothing and is named `<empty>`."""
+    unknown: dict[str, list[str]] = {}
+    for key, vocab in filters.items():
+        raw = args.get(key)
+        if raw is None or raw == "":
+            continue
+        if not isinstance(raw, str):
+            unknown[key] = [f"<not a string: {type(raw).__name__}>"]
+            rows = []
+            continue
+        wanted = [v.strip() for v in raw.split(',') if v.strip()]
+        if not wanted:
+            unknown[key] = ["<empty>"]
+            rows = []
+            continue
+        bad = [v for v in wanted if v not in vocab]
+        if bad:
+            unknown[key] = bad
+        rows = [r for r in rows if r.get(key) in wanted]
+    return rows, unknown
+
+
+def _one_line(value: Any) -> str:
+    if value is None:
+        return ""
+    return " ".join(re.sub(r"[\x00-\x1f\x7f]", " ", str(value)).split())
+
+
+def with_outcome(row: dict) -> dict:
+    """Every outcome key present, so a reader can test `outcome_kind` without
+    guessing at absence. Additive only: a key the file does not set becomes
+    "" (so does a blank one, which YAML reads as null), a key it sets keeps
+    its type and text, and the one-line form of `outcome` rides under its own
+    key, `outcome_one_line`, unless the file sets that key itself."""
+    out = dict(row)
+    for field in OUTCOME_FIELDS:
+        if out.get(field) is None:  # absent, or a blank `outcome_kind:`
+            out[field] = ""
+    if out.get("outcome_one_line") is None:  # a value the file sets is kept
+        out["outcome_one_line"] = _one_line(row.get("outcome"))
+    return out
+
+
+def _asks_for_done(status_filter: Any) -> bool:
+    """A status filter that names `d` asks for done tasks, so it includes
+    them without `include_done` (a filter of `d` alone would otherwise always
+    return nothing)."""
+    return isinstance(status_filter, str) and "d" in (
+        v.strip() for v in status_filter.split(","))
+
+
 def tool_list_tasks(ws: Workspace, args: dict) -> dict:
     tasks, unreadable = load_tasks(ws)
-    if not args.get('include_done', False):
+    unusable = unusable_values(tasks, TASK_FIELDS, "tasks")
+    if not (args.get('include_done', False) or _asks_for_done(args.get('status'))):
         tasks = [t for t in tasks if t.get('status') != 'd']
-    if args.get('category'):
-        cats = [c.strip() for c in args['category'].split(',')]
-        tasks = [t for t in tasks if t.get('category') in cats]
-    if args.get('priority'):
-        pris = [p.strip() for p in args['priority'].split(',')]
-        tasks = [t for t in tasks if t.get('priority') in pris]
-    if args.get('status'):
-        stats = [s.strip() for s in args['status'].split(',')]
-        tasks = [t for t in tasks if t.get('status') in stats]
+    tasks, unknown = apply_filters(tasks, args, TASK_FILTERS)
     return {
         "tasks": tasks,
         "count": len(tasks),
         "body_limit": BODY_LIMIT,
         "unreadable": unreadable,
+        "unusable": unusable,
+        "unknown_filter_values": unknown,
         "filters_applied": args,
     }
 
@@ -525,41 +798,70 @@ def tool_list_tasks(ws: Workspace, args: dict) -> dict:
 def tool_get_task_summary(ws: Workspace, args: dict) -> dict:
     tasks, unreadable = load_tasks(ws)
     active = [t for t in tasks if t.get('status') != 'd']
-    by_priority = Counter(t.get('priority', 'P2') for t in active)
-    by_category = Counter(t.get('category', 'other') for t in active)
-    by_status = Counter(t.get('status', 'n') for t in tasks)
+
+    # A non-numeric or non-finite estimate is listed under `unusable` and adds
+    # nothing, instead of failing the whole call; a missing or blank one keeps
+    # its 30 minutes.
+    def minutes(t: dict) -> Any:
+        value = t.get('estimated_time')
+        return 30 if _is_blank(value) else value
 
     time_by_priority = {}
     for p in ['P0', 'P1', 'P2', 'P3']:
-        mins = sum(t.get('estimated_time', 30) for t in active if t.get('priority') == p)
-        time_by_priority[p] = {"total_minutes": mins, "total_hours": round(mins / 60, 1)}
+        try:
+            mins = sum(minutes(t) for t in active
+                       if t.get('priority') == p and _is_number(minutes(t)))
+            hours = round(mins / 60, 1)
+        except OverflowError:  # integers each in float range, summed past it
+            mins = hours = None
+        if _non_finite(mins):  # floats each finite, summed to inf
+            mins = hours = None
+        time_by_priority[p] = {"total_minutes": mins, "total_hours": hours}
 
     return {
         "total_tasks": len(tasks),
         "active_tasks": len(active),
-        "by_priority": dict(by_priority),
-        "by_category": dict(by_category),
-        "by_status": dict(by_status),
+        "by_priority": tally(active, 'priority', 'P2'),
+        "by_category": tally(active, 'category', 'other'),
+        "by_status": tally(tasks, 'status', 'n'),
         "time_by_priority": time_by_priority,
         "unreadable": unreadable,
+        "unusable": unusable_values(tasks, TASK_FIELDS, "tasks"),
     }
 
 
 def tool_check_priority_limits(ws: Workspace, args: dict) -> dict:
     rows, unreadable = load_tasks(ws)
     tasks = [t for t in rows if t.get('status') != 'd']
-    by_priority = Counter(t.get('priority', 'P2') for t in tasks)
+    by_priority = tally(tasks, 'priority', 'P2')
     thresholds = {'P0': 3, 'P1': 7}
     alerts = []
+    uncertain = []
     for p, limit in thresholds.items():
         count = by_priority.get(p, 0)
         if count > limit:
-            alerts.append(f"{p} has {count} tasks (limit: {limit})")
+            alert = f"{p} has {count} tasks (limit: {limit})"
+            alerts.append(alert)
+            # A task counts as open unless its status is exactly `d`. When
+            # the tasks whose status is missing or outside the vocabulary
+            # (`done`) could bring the count to the limit, the alert rests on
+            # them: resolve those statuses before acting on it.
+            invalid = sum(1 for t in tasks if t.get('priority', 'P2') == p
+                          and t.get('status') not in TASK_STATUSES)
+            if invalid and count - invalid <= limit:
+                uncertain.append({"alert": alert, "priority": p, "count": count,
+                                  "limit": limit, "invalid_status": invalid})
     return {
-        "priority_counts": dict(by_priority),
+        "priority_counts": by_priority,
         "alerts": alerts,
+        "alerts_uncertain": uncertain,
         "balanced": len(alerts) == 0,
         "unreadable": unreadable,
+        # A task counts as open unless its status is exactly `d`, so a status
+        # outside the vocabulary (`done`) is named here: it may be inflating
+        # a count that raised an alert.
+        "unusable": unusable_values(tasks, {"priority": TASK_FIELDS["priority"],
+                                            "status": TASK_FIELDS["status"]}, "tasks"),
     }
 
 
@@ -601,41 +903,46 @@ def tool_prune_completed_tasks(ws: Workspace, args: dict) -> dict:
 
 def tool_list_projects(ws: Workspace, args: dict) -> dict:
     projects, unreadable = load_projects(ws)
-    if args.get('project_status'):
-        statuses = [s.strip() for s in args['project_status'].split(',')]
-        projects = [p for p in projects if p.get('project_status') in statuses]
-    if args.get('priority'):
-        pris = [p.strip() for p in args['priority'].split(',')]
-        projects = [p for p in projects if p.get('priority') in pris]
-    if args.get('category'):
-        cats = [c.strip() for c in args['category'].split(',')]
-        projects = [p for p in projects if p.get('category') in cats]
+    unusable = unusable_values(projects, PROJECT_FIELDS, "projects")
+    projects, unknown = apply_filters(projects, args, PROJECT_FILTERS)
     return {
-        "projects": projects,
+        "projects": [with_outcome(p) for p in projects],
         "count": len(projects),
         "body_limit": BODY_LIMIT,
         "unreadable": unreadable,
+        "unusable": unusable,
+        "unknown_filter_values": unknown,
         "filters_applied": args,
     }
 
 
 def tool_get_pipeline_status(ws: Workspace, args: dict) -> dict:
     projects, unreadable = load_projects(ws)
-    by_stage = Counter(p.get('project_status', 'idea') for p in projects)
+    by_stage = tally(projects, 'project_status', 'idea')
     ordered = {stage: by_stage.get(stage, 0) for stage in PIPELINE_STAGES}
+    # Archived projects by how they ended; "unrecorded" for one archived
+    # before the outcome fields existed or without them.
+    outcomes = Counter(_one_line(p.get('outcome_kind')) or "unrecorded"
+                       for p in projects if p.get('project_status') == 'archived')
     return {
         "pipeline": ordered,
         "total": len(projects),
         "active_pipeline": sum(ordered.get(s, 0) for s in ['evaluating', 'ready', 'active']),
+        "archived_by_outcome": dict(outcomes),
         "unreadable": unreadable,
+        # An `outcome_kind` outside the vocabulary is still counted under its
+        # own text in `archived_by_outcome`, and named here.
+        "unusable": unusable_values(projects, {
+            "project_status": PROJECT_FIELDS["project_status"],
+            "outcome_kind": PROJECT_FIELDS["outcome_kind"]}, "projects"),
     }
 
 
 def tool_get_project_summary(ws: Workspace, args: dict) -> dict:
     projects, unreadable = load_projects(ws)
-    by_status = Counter(p.get('project_status', 'idea') for p in projects)
-    by_category = Counter(p.get('category', 'other') for p in projects)
-    by_priority = Counter(p.get('priority', 'P2') for p in projects)
+    by_status = tally(projects, 'project_status', 'idea')
+    by_category = tally(projects, 'category', 'other')
+    by_priority = tally(projects, 'priority', 'P2')
 
     artifact_counts = Counter()
     for p in projects:
@@ -647,11 +954,12 @@ def tool_get_project_summary(ws: Workspace, args: dict) -> dict:
 
     return {
         "total": len(projects),
-        "by_status": dict(by_status),
-        "by_category": dict(by_category),
-        "by_priority": dict(by_priority),
+        "by_status": by_status,
+        "by_category": by_category,
+        "by_priority": by_priority,
         "artifact_coverage": dict(artifact_counts),
         "unreadable": unreadable,
+        "unusable": unusable_values(projects, PROJECT_FIELDS, "projects"),
     }
 
 
@@ -660,9 +968,9 @@ def tool_get_system_status(ws: Workspace, args: dict) -> dict:
     active_tasks = [t for t in all_tasks if t.get('status') != 'd']
     all_projects, project_unreadable = load_projects(ws)
 
-    priority_counts = Counter(t['priority'] for t in active_tasks if 'priority' in t)
-    task_status_counts = Counter(t['status'] for t in active_tasks if 'status' in t)
-    project_status_counts = Counter(p.get('project_status', 'idea') for p in all_projects)
+    priority_counts = tally([t for t in active_tasks if 'priority' in t], 'priority', None)
+    task_status_counts = tally([t for t in active_tasks if 'status' in t], 'status', None)
+    project_status_counts = tally(all_projects, 'project_status', 'idea')
 
     backlog_items = 0
     backlog_file = ws.base / 'BACKLOG.md'
@@ -682,11 +990,13 @@ def tool_get_system_status(ws: Workspace, args: dict) -> dict:
 
     return {
         "tasks": {"total": len(all_tasks), "active": len(active_tasks),
-                  "by_priority": dict(priority_counts), "by_status": dict(task_status_counts)},
-        "projects": {"total": len(all_projects), "by_status": dict(project_status_counts)},
+                  "by_priority": priority_counts, "by_status": task_status_counts},
+        "projects": {"total": len(all_projects), "by_status": project_status_counts},
         "backlog_items": backlog_items,
         "time_insights": time_insights,
         "unreadable": task_unreadable + project_unreadable,
+        "unusable": (unusable_values(all_tasks, TASK_FIELDS, "tasks")
+                     + unusable_values(all_projects, PROJECT_FIELDS, "projects")),
         "timestamp": datetime.now().isoformat(),
     }
 
@@ -697,14 +1007,20 @@ def tool_process_backlog_with_dedup(ws: Workspace, args: dict) -> dict:
     unreadable = task_unreadable + project_unreadable
 
     items = args.get('items', [])
+    if not isinstance(items, list):
+        # A bare string would otherwise be walked character by character.
+        return {"error": "`items` must be a list of strings", "unreadable": unreadable}
     if not items:
         return {"error": "No items provided to process", "unreadable": unreadable}
+    skipped_items = [i for i, item in enumerate(items) if not isinstance(item, str)]
+    items = [item for item in items if isinstance(item, str)]
 
     result = {
         "new_tasks": [],
         "potential_duplicates": [],
         "needs_clarification": [],
         "unreadable": unreadable,
+        "skipped_items": skipped_items,
         "summary": {},
     }
 

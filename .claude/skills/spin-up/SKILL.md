@@ -2,16 +2,7 @@
 name: spin-up
 model: sonnet
 effort: medium
-description: >
-  Scaffold a project's CLAUDE.md so any future Claude Code session opened in
-  that project directory has full context — links to PRD/lean-canvas/user-stories,
-  goal alignment, recommended skills for the current pipeline stage, and the
-  Context Management delegation rule. Use this skill whenever the user says
-  "spin up a project", "scaffold CLAUDE.md", "set up project context",
-  "initialize the project workspace", "make this project Claude-ready",
-  promotes a project to active status, or starts working in a project repo
-  for the first time. Push toward this whenever a project moves from `ready`
-  to `active` and lacks a CLAUDE.md.
+description: Scaffolds a project's CLAUDE.md (artifact links, goal alignment, recommended skills for its pipeline stage, the context-management rule) so a session opened in that project has full context. Use for "spin up a project", "scaffold CLAUDE.md", "make this project Claude-ready", or when a project becomes active without one.
 allowed-tools: Read Write Edit Glob Bash mcp__manager-ai__*
 argument-hint: "<project-name>"
 ---
@@ -144,7 +135,7 @@ Context is your most valuable resource. Proactively delegate exploration, resear
 
 ## Parent System
 
-This project lives inside the personal-os workspace. The root `AGENTS.md` and `CLAUDE.md` (two levels up) define the broader operating model — task pipelines, daily/weekly/quarterly rhythms, and the full skill catalog.
+This project lives inside the personal-os workspace. The root `AGENTS.md` and `CLAUDE.md` (two levels up) define the broader operating model: tasks, the project pipeline and the working conventions. The daily, weekly and quarterly rhythms run as `/morning`, `/weekly` and `/quarterly`, and the host lists every skill.
 ```
 
 ### Step 6: Confirm

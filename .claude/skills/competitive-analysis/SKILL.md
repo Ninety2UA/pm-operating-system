@@ -2,15 +2,7 @@
 name: competitive-analysis
 model: inherit
 effort: high
-description: >
-  Performs deep competitive analysis for a project — maps competitor landscape,
-  feature comparison matrix, pricing analysis, strengths/weaknesses, and
-  differentiation strategy. Use this skill whenever the user mentions
-  competitors, market positioning, differentiation, "analyze competitors",
-  "competitive analysis", "who are the competitors", "competitive landscape",
-  "how do I differentiate", "who else is doing this", "battlecards", or is
-  deciding positioning for a project — even if they just say "look into the
-  competition."
+description: Maps a project's competitor landscape with a feature matrix, pricing, strengths and weaknesses, and a differentiation strategy. Use when the user mentions competitors, positioning, differentiation, battlecards or "who else is doing this".
 allowed-tools: Read Write Edit Glob mcp__perplexity__*
 argument-hint: "<project-name> [--model quick|search|deep|reason]"
 ---

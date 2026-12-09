@@ -2,14 +2,7 @@
 name: ab-test
 model: sonnet
 effort: medium
-description: >
-  Analyzes A/B test results with statistical rigor — calculates significance,
-  confidence intervals, sample size adequacy, and gives a clear "ship it / keep
-  testing / stop" recommendation. Use this skill whenever the user mentions A/B
-  tests, experiments, statistical significance, conversion lift, "variant vs
-  control", "is this result significant", "analyze this test", or shares test
-  data from campaigns or product experiments — even if they don't say "A/B test"
-  explicitly.
+description: Analyzes A/B test results for significance, confidence intervals and sample-size adequacy, and recommends ship, keep testing or stop. Use when the user shares variant-vs-control or experiment data, or asks "is this significant", "analyze this test" or about conversion lift.
 allowed-tools: Read Write Edit Glob
 argument-hint: "<description or file path> [--plan]"
 ---

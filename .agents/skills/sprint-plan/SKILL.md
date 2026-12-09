@@ -1,11 +1,12 @@
 ---
 name: sprint-plan
 description: |-
-  Creates a weekly sprint plan at 70% capacity from current tasks and user stories — selects stories, identifies dependencies and risks, produces a day-by-day schedule saved to knowledge/sprint-YYYY-MM-DD.md (Monday date of the sprint week). Use this skill whenever the user says "plan my sprint", "what should I build this week", "weekly plan", "sprint planning", mentions feeling behind, has tasks piling up without a plan, or at the start of the week — even if they just say "what should I work on."
+  Plans a weekly sprint at 70% capacity from current tasks and user stories, with dependencies, risks and a day-by-day schedule saved to knowledge/sprint-YYYY-MM-DD.md (the Monday of the sprint week). Use for "plan my sprint", "weekly plan", "what should I build this week", "what should I work on", "sprint planning", at the start of a week, or when tasks pile up without a plan.
 argument-hint: "[hours-available] [--project <name>]"
-generated_from: .claude/skills/sprint-plan/SKILL.md
-source_sha256: c7ab8dd886df306e7aff9c6f4361965ba78f3a6b6ccef394fa3fa6fb558937c5
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/skills/sprint-plan/SKILL.md"
+  source_sha256: "91c498e8db8bd7979085020c6eb80a94647a423c60e9ec56eab35b924e75eab1"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Sprint Plan

@@ -2,14 +2,7 @@
 name: prioritize
 model: sonnet
 effort: medium
-description: >
-  Ranks projects or tasks using structured prioritization frameworks — ICE,
-  RICE, Opportunity Score, or Impact-Effort matrix — producing a scored list
-  with rationale. Use this skill whenever the user sounds decision-fatigued,
-  mentions "too many options", asks "what should I do first", says
-  "prioritize my projects", "rank these ideas", "which project should I work
-  on", "stack rank", has more than 10 projects in idea stage, or needs to
-  choose between multiple options — even if they don't say "prioritize."
+description: Ranks projects or tasks with ICE, RICE, Opportunity Score or an Impact-Effort matrix into a scored list with rationale. Use for "prioritize my projects", "what should I do first", "stack rank", "rank these ideas", "which project should I work on", when the user sounds decision-fatigued, or when more than 10 projects sit at idea.
 allowed-tools: Read Write Edit Glob
 argument-hint: "[--framework ice|rice|opportunity|impact-effort] [--scope projects|tasks|all]"
 ---
@@ -128,7 +121,7 @@ Present a ranked table sorted by score (highest first):
 
 After presenting results, suggest:
 - "Want me to activate the top project? Run `/lean-canvas [top-project]` to start evaluating."
-- "Want to archive the bottom projects? I'll mark them as `archived`."
+- "Want to archive the bottom projects? I'll mark them as `archived` with `outcome_kind: dropped`."
 - "Want to re-score with a different framework? Try `/prioritize --framework rice`."
 
 ## Framework Selection Guide

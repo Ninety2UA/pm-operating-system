@@ -1,11 +1,12 @@
 ---
 name: repo-watch
 description: |-
-  Ecosystem currency watcher — recurring mining over the registered external repos (seeded with the six from the 2026-07 mining pass). Computes each repo's delta since its per-repo cursor via fetch-only signals (commits.atom → compare API → .diff fallback), classifies candidate patterns adopt/adapt/skip with defanged provenance, and writes one consolidated dated report to knowledge/currency/reports/repo/. Use when the user says "run the ecosystem watcher", "what changed in the watched repos", "repo watch", "check the mined repos", "add <owner/repo> to the watchlist", "retire <repo>", or when a scheduled report-only run fires. Report-only is the default and only schedulable mode; `full` (owner-typed) consumes marked lines and advances per-repo cursors.
+  Ecosystem currency watcher over the registered external repos. Computes each repo's delta since its cursor with fetch-only signals, classifies candidate patterns adopt, adapt or skip with defanged provenance, and writes one dated report to knowledge/currency/reports/repo/. Use for "run the ecosystem watcher", "repo watch", "add <owner/repo> to the watchlist", "retire <repo>", or a scheduled run. Report-only is the default and the only schedulable mode; `full` is owner-typed, consumes marked lines and advances cursors.
 argument-hint: "[report-only|full|add <owner/repo>|retire <owner/repo>]"
-generated_from: .claude/skills/repo-watch/SKILL.md
-source_sha256: 70365a5f2f7ef5e258d6260230b56fc86ca0c2267aa5fc94aaffc77b693fbb30
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/skills/repo-watch/SKILL.md"
+  source_sha256: "afd45e96865d30a5e7ff0864ce837dc0b012e64bd8280d6bea259c05c835d957"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Ecosystem Watcher (/repo-watch)

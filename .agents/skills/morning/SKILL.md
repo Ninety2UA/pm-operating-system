@@ -1,11 +1,12 @@
 ---
 name: morning
 description: |-
-  Run a 5-minute morning check-in that syncs meetings, reviews the top 5 tasks and any blocked work, advances one pipeline project, checks OKR alignment, and saves the plan to today's journal. Use this skill whenever the user says "good morning," asks what's on their plate today, wants to plan their day, runs `/morning`, asks for a standup, or mentions starting their work day — even if they don't explicitly ask for a "standup." Push toward this at the start of a work session when no plan has been saved yet for the current date.
+  Runs the five-minute morning check-in. Syncs meetings, reviews the top 5 tasks and blocked work, advances one pipeline project, checks OKRs and saves the plan to today's journal. Use for "good morning", "what's on my plate", planning the day or a standup, or at the start of a work session with no plan saved for today.
 argument-hint: "[quick | setup | check <tool>]"
-generated_from: .claude/skills/morning/SKILL.md
-source_sha256: 2b5ef70c0792d0a57c0e66c39098399752f068a19d8f01583239bcd2bb8a7c6c
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/skills/morning/SKILL.md"
+  source_sha256: "76f7d846357f6ccf8081646ba15481819a4eafe31ac98a2438b324eae73ede36"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Morning Standup
@@ -34,7 +35,7 @@ The standup can read four outside sources: **calendar**, **email**, **Slack** an
 - **`connected`:** confirm the named tool is in this session's tool list, or its CLI is on the path and signed in, without changing anything. If it is missing, print `<source>: <route> recorded but not available here` and carry on.
 - **`later` or `declined`:** read nothing and ask nothing. Print one line with the state and its date.
 
-A connected source is read-only here. The standup reads it and never sends, replies, accepts or deletes. It copies no sender, address, subject or message text into a repository file. Today's journal (Step 7) holds only counts and the tasks they led to, per `docs/data-handling.md`.
+A connected source is read-only here. The standup reads it and never sends, replies, accepts or deletes. What it reads from calendar, email and Slack (senders, addresses, subjects, message text) goes into no file: today's journal (Step 7) holds only counts and the tasks they led to, and a task made from a thread names the work, not the sender or the message, per `docs/data-handling.md`. Meeting notes and People pages are `/meeting-sync`'s to write, into the gitignored `knowledge/meetings/` and `knowledge/people/` under that note's rules.
 
 What each connected source adds:
 - **calendar:** today's meetings and free blocks feed the time-of-day plan at the end, and a meeting with someone in `knowledge/people/` gets a `/meeting-prep` suggestion.
@@ -65,10 +66,11 @@ If no Monday journal exists (e.g., holiday), check the most recent weekday journ
 
 ## Step 1: Sync meetings (if meeting notes are connected)
 
-When Step 0a recorded meeting notes as `connected` through Granola and found the Granola tools in this session, invoke the `/meeting-sync` skill to check for unsynced meetings; an unattended run skips this step (see Unattended runs). Otherwise print the Step 0a line for meeting notes and move on.
+When Step 0a recorded meeting notes as `connected` through Granola and found the Granola tools in this session, read the `meeting-sync` skill's SKILL.md and its `references/people-enrichment.md` (in the skills folder beside this one) and run its steps here as written, in this session rather than invoking the skill whole; an unattended run skips this step (see Unattended runs). Otherwise print the Step 0a line for meeting notes and move on.
 
-Fold the sync's result into the summary, including the count of people pages it reports leaving unreviewed: show "N people pages unreviewed" with a pointer to the people-review step in `/quarterly`. This standup never opens a people page itself; the count comes back from the sync. If the sync has not returned by the time the summary is written, print "people pages unreviewed: pending (sync still running)" instead of omitting the line, so a missing count never reads as zero. (RW-2026-09-12-25)
+Fold the sync's result into the summary, including the count of people pages it reports leaving unreviewed: show "N people pages unreviewed this run" with a pointer to the people-review step in `/quarterly`. This standup never opens a people page itself; the count comes back from the sync. (RW-2026-09-12-25)
 
+Run `/meeting-sync` Steps 0 to 7 here, in this session and before Step 2, writing its cursor (Step 5) last as that step says. The standup waits for the sync, so its people-page count is known when the summary is written.
 
 ## Step 1b: Currency check (read-only, silent-degrade)
 
@@ -123,16 +125,16 @@ If no tasks are blocked, skip this section.
 
 ## Step 3: Pipeline layer
 
-Call the `get_pipeline_status` tool (manager-ai MCP server) to see project distribution. Then call the `get_project_artifacts` tool (manager-ai MCP server) for the highest-priority project that needs advancement.
+Call the `get_pipeline_status` tool (manager-ai MCP server) to see project distribution. Then call the `list_projects` tool (manager-ai MCP server) with `project_status: "idea,evaluating,ready,active"` (paused and archived projects never come up; without the MCP server, read the `idea.md` frontmatter).
 
-Suggest **one project** to advance today (15 min):
+Suggest **one project** to advance today (15 min). A `ready` or `active` project whose `kill_check` date is today or earlier comes first: read its `idea.md` (the row's body is cut at 500 characters), name the kill condition from the latest `kill-or-continue check due` line in the Progress Log, and suggest `/launch <name>`, which asks the kill-or-continue call. Otherwise take the highest-`priority` row, call the `get_project_artifacts` tool (manager-ai MCP server) for it, and suggest:
 
 - `idea` with no validation → `/validate-project <name>`
 - `evaluating` with validation, no lean canvas → `/lean-canvas <name>`
 - `evaluating` with lean canvas, no GTM plan → `/gtm-plan <name>`
 - `evaluating` with GTM plan, no competitive analysis → `/competitive-analysis <name>` (optional)
 - `evaluating` with GTM plan, no pre-mortem → `/pre-mortem <name>`
-- `ready` with pre-mortem, no user stories → `/user-stories <name>`
+- `ready` with pre-mortem → `/launch <name>` (spec, the one-way door gate, then user stories and their tasks, keeping a `user-stories.md` already there; only `/launch` moves it to `active`)
 - `active` with no tasks → `/user-stories <name> --tasks`
 
 ## Step 4: OKR check

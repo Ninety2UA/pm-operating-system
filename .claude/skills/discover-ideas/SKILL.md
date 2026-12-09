@@ -2,17 +2,7 @@
 name: discover-ideas
 model: sonnet
 effort: medium
-description: >
-  Searches the web and social media for project ideas and trending opportunities
-  across the user's goal domains. Use this skill whenever the user says "find
-  ideas", "discover opportunities", "what should I build", "scan for trends",
-  "find trending topics", "I need new ideas", "give me project suggestions",
-  mentions feeling stuck for ideas, wants inspiration, asks about market
-  trends, or says they want to explore new directions — even if they don't use
-  the word "discover". Accepts optional topic argument to narrow focus.
-  Also use when the user brings one specific idea and asks whether to
-  capture it, scope it, or evaluate it — the skill opens with a spike /
-  bounded / architectural triage that lets small ideas skip the pipeline.
+description: Scans the web and social media for project ideas and trends across the user's goal domains, optionally on one topic. Use for "find ideas", "what should I build", "scan for trends", or when the user feels stuck; also when they bring one idea and ask whether to capture, scope or evaluate it (spike, bounded or architectural triage).
 allowed-tools: Read Write Edit Glob mcp__perplexity__*
 argument-hint: "[topic] [--model quick|search|deep|reason]"
 ---

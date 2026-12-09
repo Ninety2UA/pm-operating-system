@@ -1,11 +1,12 @@
 ---
 name: decision
 description: |-
-  Documents a decision with structured context, options considered, pros/cons, reversibility assessment, and rationale — saved to knowledge/decisions/ for future reference. Use this skill whenever the user says "I need to decide", "log this decision", "decision record", "ADR", "let's pick between X and Y", mentions a tough call, weighs options, frames a strategic/architectural choice they'll want to revisit, is about to commit to a path that's non-trivial to reverse, or wants to change an earlier recorded decision (a new record that amends the old one) — even if they don't explicitly ask to "log" it.
+  Records a decision in knowledge/decisions/ with context, options, pros and cons, reversibility and rationale, or a new record that amends an earlier one. Use when the user says "I need to decide", "log this decision" or "ADR", weighs options, or is about to commit to a choice that is hard to reverse.
 argument-hint: "<topic>"
-generated_from: .claude/skills/decision/SKILL.md
-source_sha256: b95f9a194167459a67f77ad92e30aa6169681d27e5a4f52ee5c01ab79bfd2387
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/skills/decision/SKILL.md"
+  source_sha256: "aae1ea95a853fe78e742e319a8f44516b8b2ed61eb156a71e3f04beca8617c55"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Decision Log
@@ -51,6 +52,8 @@ project: [project-name, if applicable]
 revisit_date: [YYYY-MM-DD, if applicable]
 amends: [knowledge/decisions/YYYY-MM-DD-topic-slug.md — optional, only when this record changes an earlier decision]
 amended_by: [knowledge/decisions/YYYY-MM-DD-topic-slug.md — optional, set on the older record when a later one amends it]
+unverified: [optional: the claim the rationale rests on that nobody has checked yet, in one line]
+unverified_since: [YYYY-MM-DD, set together with unverified]
 ---
 # Decision: [Topic]
 
@@ -86,6 +89,8 @@ amended_by: [knowledge/decisions/YYYY-MM-DD-topic-slug.md — optional, set on t
 ```
 
 **Amending an earlier decision.** When the new decision changes, narrows, or reverses a record that is already `decided`, do not edit the old record's body: write the new record with `amends:` pointing at the old file, and in the same session add the reciprocal `amended_by:` line to the old record's frontmatter (a one-line frontmatter append; its options and rationale stay as written). Both sides land before Step 5 confirms — a one-way pointer is the failure the pair exists to prevent. The newest record in an amends chain is the one in force; the old record's `## Review` section is for revisit notes that do not change the decision. (RW-2026-09-11-23)
+
+**Unverified premises.** When the rationale rests on a claim nobody has checked (a quoted price, a usage count, a vendor's promise), record it in `unverified:` with the date. Readers of the record (`/launch`'s door gate, `/pre-mortem`) still use the decision but show it with the label `Unverified: <claim> (since <date>)`: they neither skip it nor cite it as a settled constraint, because unchecked does not mean wrong. The mark clears once the claim is settled. Confirmed: delete both lines and note the check under `## Review`. Refuted: write a record that amends this one.
 
 ### Step 4: Link to Project
 

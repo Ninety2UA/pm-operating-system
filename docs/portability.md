@@ -3,7 +3,7 @@
 This system is authored for Claude Code, but it is built on three open standards, so it runs in **OpenAI Codex CLI**, **Cursor**, **Google Antigravity**, and other conformant tools with no per-tool rewrite:
 
 - **`AGENTS.md`** — the operating manual. Read natively by Codex, Cursor, and Antigravity. (In Claude Code, `CLAUDE.md` imports it via `@AGENTS.md`.)
-- **`.agents/skills/<name>/SKILL.md`** — the "Agent Skills" standard. Generated from the `.claude/` source by `core/scripts/build_adapters.py` and **committed** to the repo, so conformant tools auto-discover all skills (plus the 3 agents and the `analyze` command) with zero install step.
+- **`.agents/skills/<name>/SKILL.md`** — the "Agent Skills" standard. Generated from the `.claude/` source by `core/scripts/build_adapters.py` and **committed** to the repo, so conformant tools auto-discover all skills (plus the 3 agents and the `analyze` command) with zero install step. Every generated skill passes the spec's rules with one deliberate exception: a top-level `argument-hint` line, kept because VS Code reads it there; the strict reference validator rejects it, and `build_adapters.py --check` names it.
 - **MCP** — the `manager-ai` server (`core/mcp/server.py`) provides the 11 task/project tools. Wire it into each tool's MCP config (below).
 
 ## Capability matrix

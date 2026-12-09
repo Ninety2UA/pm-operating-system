@@ -1,11 +1,12 @@
 ---
 name: spec
 description: |-
-  Generate a technical design spec (spec.md) — the HOW-only build contract an AI coding agent (or engineer) implements from alone: pinned tech stack + package manifest, module/file tree, C4 architecture, components & interfaces, a test-first Test List, a dependency-ordered task→sub-task Work Breakdown Structure, a Build Toolkit (which AI agents/skills/MCPs to use), and a Design & UI-UX tooling pipeline. Synthesizes the PRD; it does NOT restate it — it references prd.md §N and adds only build-deltas. Use when creating a spec, writing technical design, deciding tech stack, defining APIs/schemas, decomposing build tasks, or when a project needs a spec.md. Triggers on: "write spec for", "technical design for", "design doc", "architecture for", "how should I build X", "spec out the implementation", "tech spec", "break the build into tasks", "pick a stack for". Also use proactively when a project moves from ready to active and lacks a spec.md, or before /user-stories decomposition. Even if the user doesn't say "spec" — if they're asking HOW to build something a PRD has already defined, this skill applies. Do not use for product requirements (/prd), risk analysis (/pre-mortem), or business-model work (/lean-canvas). This skill is how-to-build, not what-or-why-to-build. Runs non-interactively by default (safe for automated batch calls from /launch); pass `--ask` for guided clarification + live tool/skill discovery + diagram rendering via structured questions. If spec.md already exists, pass `--deepen` to extend or `--rebuild` to replace (old version auto-archived; an in-progress spec is refused unless `--ask` confirms).
+  Generates a project's spec.md, the build-only technical design a coding agent or engineer implements from (pinned stack, file tree, architecture, interfaces, tests, task breakdown); it references the PRD, never restates it. Use for "write spec for", "technical design", "design doc", "tech spec", "architecture for", "how should I build X", "pick a stack", "break the build into tasks", or when a project moving to active lacks a spec.md. Not for requirements (/prd), risks (/pre-mortem) or business model (/lean-canvas). Non-interactive unless `--ask`.
 argument-hint: "<project-name> [--ask] [--deepen|--rebuild]"
-generated_from: .claude/skills/spec/SKILL.md
-source_sha256: b27217be5fbc54b98eca4c327ccdef85b518e55aa1c2a01dcc11f2c5c5415a52
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/skills/spec/SKILL.md"
+  source_sha256: "6bd3d7fb26678f255b1e2817c6e5db2fc58dac6b167197512ef513178977b0da"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Generate a Technical Design Spec
@@ -69,6 +70,8 @@ Four design slots must be filled before drafting: **system shape**, **tech stack
 3. **Synchronicity** — Synchronous (<3s) · Async w/ ack · Batch/scheduled · Streaming.
 4. **Storage & state** — Files in workspace (markdown+YAML) *(Rec. — house pattern)* · SQLite/DuckDB · Managed cloud DB · Stateless.
 
+Sort each slot before asking, on the §23 reversibility scale. A slot whose answer would rate `easy` to reverse is not asked: infer it and list it under `Decided without asking` in the Step 10 summary. A `hard` or `irreversible` slot is asked with its best guess `(Recommended)`, and the answer carries that rating into its §23 ADR. When unsure between `easy` and `hard`, ask.
+
 Never skip the write — the skill always produces a spec, even if every slot is inferred.
 
 ### Step 5: Surface Assumptions (→ §4)
@@ -121,9 +124,9 @@ Read the template at `references/spec-template.md` and fill each of the **29 sec
 
 **One-way doors (§23 → §25):** every §23 ADR carries `**Reversibility:** easy | hard | irreversible — <rationale>`, and the rationale names the migration, contract, or dependent system that makes the undo expensive — "hard to change" is not a rationale, and unsure rates `easy`, because a spec that rates everything irreversible gates nothing. (RW-2026-09-12-15) The rating is on the decision the task implements, not on how hard the work is. For an `irreversible` rating the ADR's `**Confirmation:**` field names the gate that must clear before the dependent task starts, and the §25 milestone holding that task gains the acceptance line `one-way door ADR-n confirmed`. This skill records and places the door and never stops for one; the confirmation beat fires in `/launch`, where a human is present.
 
-**Failing direction (§19 → §25):** every automated §19 Test List row states in its `fails when` column the observable signal that shows the check did its work — a non-zero exit, a named string in the output, a missing line. (RW-2026-09-12-16) The authoring test is: if this command were silently doing nothing, what in its output would tell me? With no answer, fix the command instead of inventing a signal. Manual-lane rows carry `manual` instead, which is this system's own escape and never a licence to leave an automated row bare. Reject whole-value placeholders (`TBD`, `TODO`, `N/A`, `none`, `unknown`, `?`, `-`, any case) and bare restatements that carry no information (`the command fails`, `it errors`). Each §25 Acceptance & Verification command carries the same signal as `→ fails when: <signal>`, or is marked `manual:`.
+**Failing direction (§19 → §25):** every automated §19 Test List row states in its `fails when` column the observable signal that shows the check did its work: a non-zero exit, a named string in the output, a missing line. (RW-2026-09-12-16) The authoring test is: if this command were silently doing nothing, what in its output would tell me? With no answer, fix the command instead of inventing a signal. Manual-lane rows carry `manual` instead, which is this system's own escape and never a licence to leave an automated row bare. Reject whole-value placeholders (`TBD`, `TODO`, `N/A`, `none`, `unknown`, `?`, `-`, any case) and bare restatements that carry no information (`the command fails`, `it errors`). Each §25 Acceptance & Verification command carries the same signal as `→ fails when: <signal>`, or is marked `manual:`, then `→ today:` with where the check stands before the slice is built (`red`, `not runnable`, or `green (regression guard)`; a check green today for any other reason is tightened, per spec-template.md §25).
 
-Sections render `N/A — <justification>` when inapplicable (e.g., `§22: N/A — no user-facing UI; interface contracts in §11`). Never omit sections. Write for clarity — JSON blocks for payloads, Markdown tables for data, Mermaid for diagrams. Opinionated over vague.
+Sections render `N/A — <justification>` when inapplicable (e.g., `§22: N/A — no user-facing UI; interface contracts in §11`). Never omit sections. Write for clarity — JSON blocks for payloads, Markdown tables for data, Mermaid for diagrams. Opinionated over vague. Before saving, re-read the spec as the agent that will build from it with no access to this session: cut references to the conversation ("as discussed", "the option above"), spell out shorthand at first use, and state each decision as settled rather than narrating how it was reached.
 
 **Diagrams (§7/§8):** Mermaid by default (batch-safe). On the `--ask` path, OFFER to render the C4 + runtime diagrams as editable Excalidraw artifacts via `/excalidraw` into `projects/<project-name>/diagrams/` (requires the canvas server on :3000 — if it's not up, note that and keep Mermaid). Link any rendered artifacts in §28.
 
@@ -147,7 +150,7 @@ After saving, run these checks and print a structured review. **Do not block the
 
 **(6) One-way door placement:** flag every §23 ADR rated `irreversible` whose `**Confirmation:**` names no gate, or whose named gate has no matching acceptance line in the §25 milestone holding the dependent task. (RW-2026-09-12-15) Report the gap; never rewrite the rating.
 
-**(7) Failing-direction coverage:** count the automated §19 rows and §25 commands that state a failing direction, list the ids that state none, and flag any value that is a placeholder or a restatement. (RW-2026-09-12-16) Quote the row as written — never author the signal on the spec's behalf, because a prescribed one is copied verbatim and carries no information.
+**(7) Failing-direction coverage:** count the automated §19 rows and §25 commands that state a failing direction, list the ids that state none, list the §25 commands with no `→ today:`, and flag any value that is a placeholder or a restatement. (RW-2026-09-12-16) Quote the row as written; never author the signal on the spec's behalf, because a prescribed one is copied verbatim and carries no information.
 
 ```
 Spec Review: <project-name>
@@ -175,7 +178,7 @@ If 0 issues, render `Issues: none`. Always emit ≥1 Strength.
 
 ### Step 10: Present Summary
 
-Print: one-line project description · system shape (§0) · primary stack one-liner (frontmatter `primary_stack`) · P0 components (§10) · WBS task count + first milestone · INFERRED count + top 3 inferred slots · **Coverage + Readiness verdict (Step 9.5)** · any quality flags · over-scoped task count (Step 9.5) · the one-way doors: each irreversible §23 ADR as `ADR-n (title)` with the gate that confirms it, or `none` · failing-direction coverage (Step 9.5) · suggested next step:
+Print: one-line project description · system shape (§0) · primary stack one-liner (frontmatter `primary_stack`) · P0 components (§10) · WBS task count + first milestone · INFERRED count + top 3 inferred slots · **Coverage + Readiness verdict (Step 9.5)** · any quality flags · over-scoped task count (Step 9.5) · the one-way doors: each irreversible §23 ADR as `ADR-n (title)` with the gate that confirms it, or `none` · failing-direction coverage (Step 9.5) · on `--ask`, the slots decided without asking (Step 4), or `none` · suggested next step:
 - `project_status == ready`/`active` → `"Run /user-stories <name> --tasks — it will consume this spec's WBS T-IDs."`
 - 3+ INFERRED → `"Consider /spec <name> --ask to firm up the inferred choices (and run live skill/MCP discovery)."`
 - stories exist → `"Run /sprint-plan to pick this week's slice from the spec's WBS."`
@@ -208,7 +211,7 @@ Before saving, verify:
 - [ ] §7 C4 (Context + Container min) with protocol-labeled edges (or `N/A — single binary`)
 - [ ] §1 Build Constitution present; every deviation has a §1.1 row + §23 ADR
 - [ ] §19 Test List: every P0 acceptance criterion → ≥1 named test ordered before its impl task
-- [ ] §19 every automated row and §25 command states its failing direction or is marked manual
+- [ ] §19 every automated row and §25 command states its failing direction or is marked manual; every §25 command also states `→ today:`
 - [ ] §20 WBS ≥12 tasks (active stage) with stable T-IDs, file path + FR back-ref + paired test per impl task, `[P]` markers, per-milestone Checkpoints, dependency graph
 - [ ] §20 minimum-solution check run: over-scoped tasks tagged and reported; requested scope and locked decisions untouched
 - [ ] §21 Build Toolkit gate met (agent + in-repo skills + MCP `Server: tool` + find-skills pointers, all traceable)

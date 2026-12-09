@@ -2,7 +2,7 @@
 name: quarterly
 model: inherit
 effort: high
-description: Run a 45-minute quarterly review — score OKRs against completion data, purge stale projects, preview and archive done tasks, review auto-created people pages, refresh GOALS.md, set new OKRs informed by past calibration, update Claude memories, audit AGENTS.md against the quarter's learnings, and save a quarterly summary. Use this skill whenever the user mentions quarterly review, end of quarter, OKR scoring, planning the next quarter, runs `/quarterly`, or says anything like "how did Q2 go," "time to plan Q3," "score the OKRs," "strategic refresh," or "end-of-quarter reflection." Push toward this at quarter boundaries even if the user doesn't explicitly ask.
+description: Runs the 45-minute quarterly review. Scores OKRs, purges stale projects, previews and archives done tasks, reviews auto-created people pages, refreshes GOALS.md and OKRs, updates memories, audits AGENTS.md and saves a summary. Use for "quarterly review", "how did the quarter go", "score the OKRs", "plan next quarter", or at a quarter boundary.
 allowed-tools: Read Write Edit Glob Bash mcp__manager-ai__* mcp__plugin_slack_slack__*
 argument-hint: "[quick]"
 ---
@@ -75,7 +75,7 @@ Present candidates for archiving:
 | ...     | paused | 75        | Archive or resume |
 ```
 
-Ask the user to confirm archiving. For confirmed projects, update their `idea.md` `project_status` to `archived` and add a Progress Log entry with the reason.
+Ask the user to confirm archiving. For confirmed projects, update their `idea.md` `project_status` to `archived`, set `outcome_kind` (`built`, `dropped`, or `merged` with the absorbing project in `outcome_ref`) and a one-line `outcome:`, and add a Progress Log entry with the reason.
 
 That `idea.md` change is an edit and an append, never a rewrite. If a whole-file replacement ever looks necessary for a curated file here, apply the shrink rule `/refresh-goals` Step 4 states: compare line counts, and when the current file has 40 or more lines and the replacement has fewer than 40% of them, show both counts and ask first. (RW-2026-09-12-20)
 
@@ -117,11 +117,17 @@ Invoke `/plan-okrs` for the upcoming quarter, informed by:
 
 ## Step 7: Memory maintenance
 
-Review Claude Code memories:
+Review Claude Code memories. Claude Code keeps them under `~/.claude/projects/<encoded>/memory/MEMORY.md`, where `<encoded>` is the project path with every character that is not a letter or digit replaced by `-` (`/home/sam/my.project` becomes `-home-sam-my-project`):
 
-- Read `MEMORY.md` from this project's memory directory and every file it links to. Resolve the path from `CLAUDE_PROJECT_DIR`: Claude Code encodes the project path by replacing `/` with `-`, so the memory dir is `~/.claude/projects/${CLAUDE_PROJECT_DIR//\//-}/memory/MEMORY.md`. If `CLAUDE_PROJECT_DIR` is unavailable, compute from `pwd` (replace `/` with `-`). If the file does not exist, skip this step with a note — do not error.
+<!-- host:claude-code -->
+`~/.claude/projects/$(printf %s "$CLAUDE_PROJECT_DIR" | sed 's/[^A-Za-z0-9]/-/g')/memory/MEMORY.md`, or the same encoding of `pwd` when that variable is unset.
+<!-- host:fallback (portable hosts see only this section) -->
+`~/.claude/projects/$(pwd | sed 's/[^A-Za-z0-9]/-/g')/memory/MEMORY.md`, run from the project root.
+<!-- host:end -->
+
+- Read that `MEMORY.md` and every file it links to. If the file does not exist, skip this step with a note; do not error.
 - Flag memories that reference outdated information (old project statuses, completed goals)
-- Check every slash command, skill name, flag, or script a memory file names against what exists today: the skill catalog in `CLAUDE.md` (§Commands and §Skills), the scripts under `core/scripts/`, and for host CLI commands or flags the host CLI's own help output or the newest completed cli watcher report under `knowledge/currency/reports/cli/` (it lists removed commands and flags). Flag every memory that names something that no longer exists, and propose rewriting it in place so the preference survives and only the removed mechanism goes — never drop the preference with the mechanism. (RW-2026-09-11-34)
+- Check every slash command, skill name, flag, or script a memory file names against what exists today: the skill, command and agent names in the registry comment at the end of `CLAUDE.md` (validator checks 7 and 28 keep it matching what is on disk), the scripts under `core/scripts/`, and for host CLI commands or flags the host CLI's own help output or the newest completed cli watcher report under `knowledge/currency/reports/cli/` (it lists removed commands and flags). Flag every memory that names something that no longer exists, and propose rewriting it in place so the preference survives and only the removed mechanism goes; never drop the preference with the mechanism. (RW-2026-09-11-34)
 - Propose updates or deletions for stale memories
 - Save any new quarterly context as project memories
 
@@ -135,22 +141,27 @@ Skipped in `quick`.
 
 People pages that an agent created or filled from a transcript or an email stay quarantined until the owner clears them, and this is where that happens.
 
-- List every page under `knowledge/people/` whose frontmatter carries `auto_enriched: true` and whose `reviewed` is not true — a page with no `reviewed` key counts as unreviewed. Exclude `_template.md` and any group template by name.
-- Also list reviewed auto pages whose `last_interaction` falls inside this quarter, so a page that kept collecting inferences since its last review gets a second look.
-- Present each one with what in it was inferred rather than stated, and let the owner read it.
+**Enrichment-touched pages.** A People page is enrichment-touched when its frontmatter has `auto_enriched: true` or any `reviewed` key, or any line on it carries an "(inferred)" marker. On such a page only `## Owner Notes` counts as the owner's writing: readers ignore its old style sections (Communication Preferences, Decision-Making Style, Meeting Guidelines, How to Build Trust, What Damages Trust), and `/quarterly` Step 7b offers to delete them or move them under Owner Notes. On a page with none of these signs, written by hand, those sections and a free-form `## Notes` section count as owner notes.
+
+- List every page under `knowledge/people/` whose frontmatter carries `auto_enriched: true` or a `reviewed` key, and whose `reviewed` is not true; a page with `auto_enriched: true` and no `reviewed` key counts as unreviewed. Exclude `_template.md` by name; group files (`_team-<name>.md`) are listed like any page.
+- Also list reviewed auto pages whose `last_interaction` falls inside this quarter, so a page that kept collecting auto-filled facts since its last review gets a second look.
+- Also list every other enrichment-touched page (reviewed and last touched in an earlier quarter, or marked only by an "(inferred)" line) that still holds an old inferred section, an "(inferred)" marker or a group file's older member-interaction content (all named below), so the offer below reaches every such page, reviewed or not.
+- Present each one with its `purpose:` line and what enrichment wrote on it (role, employer and the topics taken from a transcript or an email), and let the owner read it.
+- People pages hold work facts only. When any enrichment-touched page, reviewed or not, still carries a section an older template had enrichment infer (Communication Preferences, Decision-Making Style, Meeting Guidelines, How to Build Trust, What Damages Trust), or a group file still holds member-interaction content from the older rule (how members interact, who defers to whom, communication patterns, how to facilitate alignment), name it and offer to delete it or move it under `## Owner Notes` as the owner's own; change it only on the owner's say-so.
+- On a page written by hand (no enrichment-touched sign) that still has an old free-form `## Notes` section, offer to rename it to `## Owner Notes`; rename it only on the owner's say-so.
 - On the owner's say-so, set `reviewed: true` by a targeted frontmatter edit and keep `auto_enriched: true` for the audit trail.
-- Nothing else ever sets `reviewed: true`. No step here or elsewhere flips it without the owner, and a later inferred section update sets it back to false so the new inferences stay labelled until the next review. (RW-2026-09-12-25)
+- Nothing else ever sets `reviewed: true`. No step here or elsewhere flips it without the owner, and a later write of a work fact (Quick Facts, Key Topics & Priorities, or the frontmatter `role:` or `company:`) sets it back to false, with `auto_enriched: true`, so the new facts stay labelled until the next review. (RW-2026-09-12-25)
 
 ## Step 8: AGENTS.md audit
 
 Review `AGENTS.md` against the quarter's learnings:
 
-- Are the daily guidance rules still accurate?
+- Does `/morning`'s daily plan still fit how the quarter's days went?
 - Are the categories still covering the work being done?
 - Are there workflow patterns from weekly reviews that should be codified?
 - Any rules that were added but haven't been useful?
 
-Propose 0–3 specific AGENTS.md changes. Present for user approval. Never auto-apply.
+Propose 0–3 specific changes (to AGENTS.md, or to `/morning` for the daily plan, which carries `/weekly` 8c's before-measurement). Present for user approval. Never auto-apply.
 
 ## Step 9: Quarterly summary
 
@@ -168,6 +179,8 @@ Include:
 - AGENTS.md changes accepted
 - Memory updates made
 - Key learnings from the quarter
+
+Open the summary with three lines, each naming every item or `none`: `Failed or skipped:` (steps skipped and why, such as `quick` or a missing memory directory), `Unverified:` (scores or figures taken on trust, such as a KR actual with no source), `Also changed:` (every file written besides this summary, such as `okr-history.md`, an archived `idea.md`, a people page's `reviewed` flag, or a memory). (gstack#4273, 2026-12-05 repo-mining)
 
 Segment the findings (recurring patterns, unaddressed proposals, skills suggested, stale memories) into two blocks and keep them apart in the file:
 

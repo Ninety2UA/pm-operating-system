@@ -16,7 +16,7 @@ Long-term memory for your operating system. Content here compounds across sessio
 | `research/projects/` | Project validation briefs | `/validate-project` |
 | `research/topics/` | Topic research briefs | `/research-topic` |
 | `decisions/` | Decision records with rationale | `/decision` |
-| `meetings/YYYY/MM/DD.md` | Synced meeting notes | `/meeting-sync` |
+| `meetings/YYYY/MM/DD-<type>-<slug>.md` | One meeting per file (type `granola` for synced notes); older syncs wrote `DD.md` day files holding several meetings, which `/meeting-prep` still reads | `/meeting-sync`, `/log-meeting` |
 | `people/` | One file per person (auto-enriched from meetings) | `/meeting-sync`, `/meeting-prep` |
 | `reference/` | Stable context docs (OKR history, system guide) | Manual |
 | `sprint-*.md` | Sprint plans | `/sprint-plan` |

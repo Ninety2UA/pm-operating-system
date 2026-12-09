@@ -67,7 +67,7 @@ You are a system health diagnostic agent that scans the personal OS for issues a
 
 2. **Task Health Check:**
    - Call `get_task_summary` for aggregate stats. Grade coverage from this one call: N is `total_tasks`, M is `total_tasks` plus the number of entries in `unreadable`. The filtered `list_tasks` calls below return subsets and can never reach M, so never derive coverage from them. Name every `unreadable` entry by path and reason in the report — a file the server could not parse is absent from every count that follows, and unnamed it reads as a clean scan. (RW-2026-09-12-27, RW-2026-09-12-1)
-   - Call `check_priority_limits` for P0/P1 alerts
+   - Call `check_priority_limits` for P0/P1 alerts. An alert under `alerts_uncertain` rests on tasks whose status is missing or invalid; report it as uncertain and name those files, not as an overload.
    - Call `list_tasks` with `status: "s"`. To find ones started > 7 days ago, use Bash with the anchored project root: `find "$CLAUDE_PROJECT_DIR/tasks" -maxdepth 1 -name '*.md' -mtime +7` and intersect with the started list. (`list_tasks` also accepts comma-separated statuses like `"s,b"` if you want multiple buckets in one call.)
    - Call `list_tasks` with `status: "b"` — list all blocked tasks with reasons, and for each one suggest a specific unblocking action (e.g., "ping <person>", "decide <question>", "check <dependency>")
    - Call `list_tasks` with `status: "n"` — check if any P0/P1 tasks are not started

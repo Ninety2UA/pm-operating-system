@@ -28,15 +28,25 @@ one entry per line, no timestamps, covering all three managed bases. It sits
 outside the managed bases, so drift accounting never sees it. Before a file
 under a managed base is overwritten or removed, the build proves the generator
 wrote it: its bytes hash to the manifest's value, or it carries the provenance
-marker (`generated_from:` in frontmatter, `# generated-from:` in a Codex
-header). Anything else is refused: every non-conflicting output is written
+marker of its own kind (`generated_from:` under `metadata:` in a
+`<name>/SKILL.md`, top-level frontmatter `generated_from:` in a Cursor agent
+`.md`, the `# generated-from:` first line of a Codex agent `.toml`; a
+`references/` copy carries none, so only the manifest proves it). A symlink
+on the path is never written through: it is refused, `--force` replaces a
+symlinked file with a regular one, and a path through a symlinked folder
+stays refused even then. Anything else is refused: every non-conflicting output is written
 first, the refused paths are listed on stderr, and the build exits 1 unless
 `--force` is passed. Unmanaged files are therefore never touched. With no
-manifest on disk (bootstrap, the July contract) every expected path counts
-as owned; an orphan still needs the marker or `--force`. The manifest is
-written after the write phase even when the build exits 1 — refused paths are
-simply omitted — so a refusal can never deadlock the next build. No backup
-directory: every generated file is git-tracked.
+manifest on disk (bootstrap) the name of a path proves nothing: a file
+whose bytes equal the expected output is left, and any other file needs its
+kind's marker or `--force`, so a hand-written file at an expected path
+survives. The manifest is
+written after the write phase even when the build exits 1 (refused paths are
+simply omitted), so a refusal can never deadlock the next build. The manifest
+itself is never written through a symlink: a symlinked folder on its path
+stops the build before any write, `--force` included, and a symlinked
+manifest file does too unless `--force` replaces the link with a regular
+file. No backup directory: every generated file is git-tracked.
 
 After a refusal, `--check` (and validator check 38) stays red — `orphan:` for
 a foreign file, `manifest: <path>` for a hand-edited generated one — until
@@ -99,8 +109,27 @@ DEFAULT_TRAITS = {"readonly": False, "background": False, "sandbox": None}
 
 # Frontmatter keys carried into the generated SKILL.md. Everything else
 # (allowed-tools, disallowed-tools, model, effort, color, tools) is
-# host-specific and dropped.
+# host-specific and dropped. `argument-hint` stays at the top level although
+# the Agent Skills spec does not define it: VS Code (GitHub Copilot), which
+# reads `.agents/skills/`, documents it there as the slash-command hint
+# (code.visualstudio.com/docs/agents/reference/agent-skills-reference, read
+# 2026-12-07); Codex, Cursor and Antigravity do not document it.
 KEEP_FIELDS = ("name", "description", "argument-hint")
+
+# The Agent Skills spec's top-level keys (agentskills.io; the reference
+# validator, skills-ref/src/skills_ref/validator.py), plus the one documented
+# host extension above. The generator's own provenance keys live under
+# `metadata:`, the spec's map for exactly such properties.
+SPEC_FIELDS = frozenset({"name", "description", "license", "allowed-tools",
+                         "metadata", "compatibility"})
+HOST_EXTENSION_FIELDS = frozenset({"argument-hint"})
+# Printed by `--check` on a clean run, so a green result never reads as full
+# conformance with the reference validator.
+SPEC_EXCEPTION_NOTE = ("spec gate allows one key the reference validator rejects: "
+                       "top-level `argument-hint` (VS Code's slash-command hint)")
+SPEC_NAME_MAX = 64
+SPEC_DESCRIPTION_MAX = 1024
+SPEC_COMPATIBILITY_MAX = 500
 
 # Server name → human-friendly label used when rewriting MCP tool references.
 SERVER_FRIENDLY = {"plugin_slack_slack": "Slack"}
@@ -187,11 +216,66 @@ def render_frontmatter(fm: dict, generated_from: str, sha: str) -> str:
         lines.append(f"  {dl}" if dl.strip() else "")
     if fm.get("argument-hint") is not None:
         lines.append(f"argument-hint: {_dq(fm['argument-hint'])}")
-    lines.append(f"generated_from: {generated_from}")
-    lines.append(f"source_sha256: {sha}")
-    lines.append(f"x_generated_note: {_dq(PROVENANCE_NOTE)}")
+    lines.append("metadata:")
+    lines.append(f"  generated_from: {_dq(generated_from)}")
+    lines.append(f"  source_sha256: {_dq(sha)}")
+    lines.append(f"  x_generated_note: {_dq(PROVENANCE_NOTE)}")
     lines.append("---")
     return "\n".join(lines) + "\n"
+
+
+def spec_conformance(rel: str, data: bytes) -> list[str]:
+    """Agent Skills spec problems in one generated SKILL.md, re-derived from
+    the reference validator: only the spec's top-level keys, a lowercase
+    letters-digits-hyphens `name` of at most 64 characters that matches its
+    folder, a non-empty `description` of at most 1,024 characters,
+    `compatibility` of at most 500, and `metadata` as a string-to-string map.
+
+    One deliberate exception (SPEC_EXCEPTION_NOTE): a top-level
+    `argument-hint` is allowed, though the reference validator rejects it,
+    because VS Code documents it there. A clean result therefore means
+    conformant apart from that key, not fully portable conformance."""
+    import unicodedata
+    text = data.decode("utf-8") if is_text(data) else ""
+    if not text.startswith("---"):
+        return [f"{rel}: no frontmatter"]
+    try:
+        fm, _ = split_frontmatter(text)
+    except yaml.YAMLError as e:
+        return [f"{rel}: frontmatter does not parse ({e.__class__.__name__})"]
+    if not isinstance(fm, dict):
+        return [f"{rel}: frontmatter is not a mapping"]
+    out = []
+    extra = sorted(set(fm) - SPEC_FIELDS - HOST_EXTENSION_FIELDS)
+    if extra:
+        out.append(f"{rel}: keys outside the Agent Skills spec: {', '.join(extra)}")
+    name = fm.get("name")
+    folder = rel.split("/")[-2] if rel.count("/") >= 1 else ""
+    if not isinstance(name, str) or not name.strip():
+        out.append(f"{rel}: `name` must be a non-empty string")
+    else:
+        n = unicodedata.normalize("NFKC", name.strip())
+        if (len(n) > SPEC_NAME_MAX or n != n.lower() or n[0] == "-" or n[-1] == "-"
+                or "--" in n or not all(c.isalnum() or c == "-" for c in n)):
+            out.append(f"{rel}: `name` {n!r} is not 1-{SPEC_NAME_MAX} lowercase "
+                       f"letters, digits and single inner hyphens")
+        if n != unicodedata.normalize("NFKC", folder):
+            out.append(f"{rel}: `name` {n!r} does not match its folder {folder!r}")
+    desc = fm.get("description")
+    if not isinstance(desc, str) or not desc.strip():
+        out.append(f"{rel}: `description` must be a non-empty string")
+    elif len(desc) > SPEC_DESCRIPTION_MAX:
+        out.append(f"{rel}: `description` is {len(desc)} characters, over "
+                   f"{SPEC_DESCRIPTION_MAX}")
+    if "compatibility" in fm and (not isinstance(fm["compatibility"], str)
+                                  or len(fm["compatibility"]) > SPEC_COMPATIBILITY_MAX):
+        out.append(f"{rel}: `compatibility` must be a string of at most "
+                   f"{SPEC_COMPATIBILITY_MAX} characters")
+    meta = fm.get("metadata")
+    if meta is not None and not (isinstance(meta, dict) and all(
+            isinstance(k, str) and isinstance(v, str) for k, v in meta.items())):
+        out.append(f"{rel}: `metadata` must map strings to strings")
+    return out
 
 
 def lead_description(description: str) -> str:
@@ -361,7 +445,11 @@ def _strip_tool_naming_note(body: str) -> str:
 def _sub_project_dir(body: str) -> str:
     # Portable shell equivalent in code, prose elsewhere. Specific
     # param-expansion first, then $VAR, then bare word.
-    body = body.replace("${CLAUDE_PROJECT_DIR//\\//-}", "$(pwd | tr / -)")
+    # `${CLAUDE_PROJECT_DIR//\//-}` is how a skill spells the project's
+    # folder under ~/.claude/projects/. Claude Code turns every character that
+    # is not a letter or a digit into `-` (validate_checks.encoded_home), not
+    # only `/`, so the portable form applies that rule.
+    body = body.replace("${CLAUDE_PROJECT_DIR//\\//-}", "$(pwd | sed 's/[^A-Za-z0-9]/-/g')")
     body = body.replace("`$CLAUDE_PROJECT_DIR`", "`$(pwd)`")
     body = body.replace("$CLAUDE_PROJECT_DIR", "$(pwd)")
     body = body.replace("`CLAUDE_PROJECT_DIR`", "`the project root`")
@@ -444,6 +532,12 @@ def build_outputs() -> dict[str, bytes]:
             fm["description"] = transform_body(str(fm["description"]))
         if fm.get("argument-hint"):
             fm["argument-hint"] = transform_body(str(fm["argument-hint"]))
+        # An agent's description carries <example> blocks for Claude Code's
+        # routing; the skill copy takes the lead text, as the native agents
+        # do, so it fits the spec's 1,024-character cap.
+        skill_fm = dict(fm)
+        if src.parent == SRC_AGENTS and fm.get("description"):
+            skill_fm["description"] = lead_description(fm["description"])
 
         generated_from = str(src.relative_to(ROOT))
         sha = _sha256(raw.encode("utf-8"))
@@ -456,7 +550,7 @@ def build_outputs() -> dict[str, bytes]:
             )
 
         # 1. Skill adapter — every source (skills, agents, command) → .agents/skills
-        skill_md = render_frontmatter(fm, generated_from, sha) + "\n" + new_body
+        skill_md = render_frontmatter(skill_fm, generated_from, sha) + "\n" + new_body
         if not skill_md.endswith("\n"):
             skill_md += "\n"
         outputs[f".agents/skills/{name}/SKILL.md"] = skill_md.encode("utf-8")
@@ -553,36 +647,75 @@ def write_manifest(entries: dict[str, bytes]) -> None:
     """Write the manifest temp-plus-rename (same directory, then os.replace),
     the pattern write_baseline_atomic uses for the currency files: another
     run reads this file to prove ownership, so it must never be observable
-    half-written. A byte-identical manifest is left untouched."""
+    half-written. A byte-identical manifest is left untouched; a symlink is
+    replaced by a regular file (cmd_build allows that only under --force)."""
     p = manifest_path()
     p.parent.mkdir(parents=True, exist_ok=True)
     data = render_manifest(entries).encode("utf-8")
-    if p.exists() and p.read_bytes() == data:
+    if not p.is_symlink() and p.is_file() and p.read_bytes() == data:
         return
     tmp = p.with_name(p.name + f".tmp{os.getpid()}")
     tmp.write_bytes(data)
     os.replace(tmp, p)
 
 
-def has_provenance_marker(data: bytes) -> bool:
-    """True when the file carries the generator's provenance: a
-    `generated_from:` line inside YAML frontmatter, or the `# generated-from:`
-    first line of a Codex TOML file. A mention in a body does not count."""
-    if not is_text(data):
+_MARKER_KINDS = (
+    ("toml", re.compile(r"\.codex/agents/[^/]+\.toml")),
+    ("cursor", re.compile(r"\.cursor/agents/[^/]+\.md")),
+    ("skill", re.compile(r"\.agents/skills/[^/]+/SKILL\.md")),
+)
+
+
+def marker_kind(rel: str) -> str | None:
+    """Which provenance marker can prove ownership of the managed path `rel`,
+    named by the generated file kind that carries it: `toml` for a native
+    Codex agent (`.codex/agents/<name>.toml`), `cursor` for a native Cursor
+    agent (`.cursor/agents/<name>.md`), `skill` for a skill adapter
+    (`.agents/skills/<name>/SKILL.md`). Every other path (a `references/`
+    copy, a nested file, a foreign extension) carries no marker the
+    generator wrote, so only the manifest can prove it (RW-2026-12-07-54)."""
+    for kind, pattern in _MARKER_KINDS:
+        if pattern.fullmatch(rel):
+            return kind
+    return None
+
+
+def has_provenance_marker(rel: str, data: bytes) -> bool:
+    """True when the file at managed path `rel` carries the provenance its
+    generated kind is written with (`marker_kind`): the `# generated-from:`
+    first line of a Codex TOML agent; a non-empty top-level `generated_from`
+    in a Cursor agent's YAML frontmatter; for a SKILL.md, the same key under
+    its top-level `metadata:` map or, written before the provenance moved
+    there, at the top level. The frontmatter is parsed, so the key text
+    inside a block scalar (an indented `description: |` line) or under any
+    other map does not count, nor does a mention in a body. Frontmatter that
+    does not parse proves nothing, and neither does a marker in a file of
+    another kind (a Markdown heading reading `# generated-from:`)."""
+    kind = marker_kind(rel)
+    if kind is None or not is_text(data):
         return False
     lines = data.decode("utf-8").splitlines()
     if not lines:
         return False
-    if lines[0].startswith("# generated-from:"):
-        return True
-    if lines[0].strip() != "---":
+    if kind == "toml":
+        return lines[0].startswith("# generated-from:")
+    if lines[0].rstrip() != "---":
         return False
-    for line in lines[1:]:
-        if line.strip() == "---":
-            return False
-        if line.startswith("generated_from:"):
-            return True
-    return False
+    end = next((i for i in range(1, len(lines)) if lines[i].rstrip() == "---"), None)
+    if end is None:
+        return False
+    try:
+        fm = yaml.safe_load("\n".join(lines[1:end]))
+    except yaml.YAMLError:
+        return False
+    if not isinstance(fm, dict):
+        return False
+
+    def marked(m: object) -> bool:
+        return isinstance(m, dict) and isinstance(m.get("generated_from"), str) \
+            and bool(m["generated_from"].strip())
+
+    return marked(fm) or (kind == "skill" and marked(fm.get("metadata")))
 
 
 def classify(rel: str, on_disk: bytes | None, expected: bytes | None,
@@ -591,20 +724,31 @@ def classify(rel: str, on_disk: bytes | None, expected: bytes | None,
     create | leave | overwrite | remove | refuse.
 
     Owned = bytes hash to the manifest's value OR the file carries the
-    provenance marker. Bootstrap (no manifest): every expected path is owned,
-    orphans still need the marker."""
+    provenance marker of its kind (`has_provenance_marker`). Bootstrap (no
+    manifest) has only the marker: being at an expected path proves nothing,
+    so a differing unmarked file there is refused like an orphan. A symlink
+    on the path is decided before this, by `symlink_on_path` in `cmd_build`."""
     if on_disk is None:
         return "create"
     if expected is not None and on_disk == expected:
         return "leave"
-    if manifest is None:
-        owned = expected is not None or has_provenance_marker(on_disk)
-    else:
-        owned = (manifest.get(rel) == _sha256(on_disk)
-                 or has_provenance_marker(on_disk))
+    owned = ((manifest is not None and manifest.get(rel) == _sha256(on_disk))
+             or has_provenance_marker(rel, on_disk))
     if not owned:
         return "refuse"
     return "overwrite" if expected is not None else "remove"
+
+
+def symlink_on_path(rel: str) -> str | None:
+    """`leaf` when the managed path itself is a symlink, `dir` when a folder
+    on the way to it (the managed base included) is one, else None. A write
+    or delete through either would land outside the tree, so neither counts
+    as a generated file whatever the bytes behind it say."""
+    parts = rel.split("/")
+    for i in range(1, len(parts) + 1):
+        if (ROOT.joinpath(*parts[:i])).is_symlink():
+            return "leaf" if i == len(parts) else "dir"
+    return None
 
 
 # ── Commands ───────────────────────────────────────────────────────────────────
@@ -614,7 +758,8 @@ def disk_files() -> set[str]:
     for base in MANAGED_BASES:
         bp = ROOT / base
         if bp.is_dir():
-            found |= {p.relative_to(ROOT).as_posix() for p in bp.rglob("*") if p.is_file()}
+            found |= {p.relative_to(ROOT).as_posix() for p in bp.rglob("*")
+                      if p.is_file() or (p.is_symlink() and not p.is_dir())}
     return found
 
 
@@ -627,7 +772,13 @@ def check_adapters() -> list[str]:
     bytes); `manifest: <path>` is a hand-edited generated file (disk differs
     from both the expected bytes and the manifest); `manifest: <path> (out of
     date)` means the manifest disagrees with the expected bytes or carries
-    extra keys; `manifest: absent` / `(unreadable: …)` name the file itself."""
+    extra keys; `manifest: absent` / `(unreadable: …)` name the file itself.
+    `symlink: <path>` is an expected output that is (or sits under) a
+    symlink, which the build refuses to write through; the manifest's own
+    path is reported the same way and its contents are not trusted.
+    `spec: <path>: …` is a generated SKILL.md the Agent Skills spec rejects
+    (`spec_conformance`), checked on the expected bytes, so a source change
+    that breaks conformance is reported before any build writes it."""
     try:
         outputs = build_outputs()
     except (Exception, SystemExit) as e:
@@ -638,15 +789,21 @@ def check_adapters() -> list[str]:
         return [f"generator error: {e}"]
     expected = set(outputs)
     on_disk = disk_files()
-    try:
-        manifest = read_manifest()
-        manifest_problem = None if manifest is not None else "manifest: absent"
-    except ManifestError as e:
-        manifest, manifest_problem = None, f"manifest: {e}"
+    if symlink_on_path(MANIFEST_REL):
+        manifest, manifest_problem = None, f"symlink: {MANIFEST_REL}"
+    else:
+        try:
+            manifest = read_manifest()
+            manifest_problem = None if manifest is not None else "manifest: absent"
+        except ManifestError as e:
+            manifest, manifest_problem = None, f"manifest: {e}"
     problems: list[str] = []
     problems += [f"missing: {r}" for r in sorted(expected - on_disk)]
     problems += [f"orphan: {r}" for r in sorted(on_disk - expected)]
     for r in sorted(expected & on_disk):
+        if symlink_on_path(r):
+            problems.append(f"symlink: {r}")
+            continue
         disk = (ROOT / r).read_bytes()
         if disk == outputs[r]:
             continue
@@ -659,6 +816,10 @@ def check_adapters() -> list[str]:
     elif manifest != manifest_hashes(outputs):
         problems.append(f"manifest: {MANIFEST_REL} (out of date)")
     problems += [f"leftover: {p}" for p in scan_residual(outputs)]
+    problems += [f"spec: {p}" for rel, data in sorted(outputs.items())
+                 if rel.startswith(".agents/skills/") and rel.endswith("/SKILL.md")
+                 and rel.count("/") == 3
+                 for p in spec_conformance(rel, data)]
     return problems
 
 
@@ -675,8 +836,23 @@ def cmd_build(dry_run: bool, verbose: bool, force: bool = False) -> int:
             print(f"   {p}", file=sys.stderr)
         return 1
 
+    # The manifest is written after every build, so a symlink on its path
+    # stops the build before any write (RW-2026-12-07-70): a linked folder
+    # always, a linked file unless --force, which replaces the link.
+    mlink = symlink_on_path(MANIFEST_REL)
+    if mlink == "dir" or (mlink == "leaf" and not force):
+        print(f"✗ {MANIFEST_REL} is "
+              + ("reached through a symlinked folder; never written, --force included"
+                 if mlink == "dir" else
+                 "a symlink; never written through, --force replaces the link")
+              + ". Nothing was written.", file=sys.stderr)
+        return 1
+
     try:
-        manifest = read_manifest()
+        # A forced build over a linked manifest reads it as absent: the
+        # link's target proves no ownership and is never parsed, and the
+        # final write replaces the link with a regular file.
+        manifest = None if mlink == "leaf" else read_manifest()
     except ManifestError as e:
         # Fail closed: an unreadable manifest is its own state, never "absent".
         print(f"✗ manifest: {e}", file=sys.stderr)
@@ -685,9 +861,17 @@ def cmd_build(dry_run: bool, verbose: bool, force: bool = False) -> int:
               file=sys.stderr)
         return 1
 
-    # Classify every path under the managed bases (KTD4 diagram).
+    # Classify every path under the managed bases (KTD4 diagram). A symlink
+    # on the path is refused before any byte comparison: its target is not a
+    # generated file, whatever it contains, and writing would follow the link.
     actions: dict[str, str] = {}
+    linked: dict[str, str] = {}
     for rel in sorted(expected | on_disk):
+        link = symlink_on_path(rel)
+        if link:
+            linked[rel] = link
+            actions[rel] = "refuse"
+            continue
         disk = (ROOT / rel).read_bytes() if rel in on_disk else None
         actions[rel] = classify(rel, disk, outputs.get(rel), manifest)
     created = [r for r, a in actions.items() if a == "create"]
@@ -695,10 +879,13 @@ def cmd_build(dry_run: bool, verbose: bool, force: bool = False) -> int:
     removed = [r for r, a in actions.items() if a == "remove"]
     refused = [r for r, a in actions.items() if a == "refuse"]
     if force:
-        # --force turns each refusal into the action ownership would have allowed.
+        # --force turns each refusal into the action ownership would have
+        # allowed, except a path through a symlinked folder: forcing it would
+        # write or delete outside the managed tree, so it stays refused.
         for r in refused:
-            (updated if r in expected else removed).append(r)
-        refused = []
+            if linked.get(r) != "dir":
+                (updated if r in expected else removed).append(r)
+        refused = [r for r in refused if linked.get(r) == "dir"]
     updated.sort()
     removed.sort()
 
@@ -712,24 +899,31 @@ def cmd_build(dry_run: bool, verbose: bool, force: bool = False) -> int:
         for r in removed:
             print(f"   - {r}")
         for r in refused:
-            print(f"   ! {r} (not proven generated; --force would "
-                  f"{'overwrite' if r in expected else 'remove'} it)")
+            if linked.get(r) == "dir":
+                print(f"   ! {r} (reached through a symlinked folder; never written)")
+            else:
+                print(f"   ! {r} (not proven generated; --force would "
+                      f"{'overwrite' if r in expected else 'remove'} it)")
         return 0
 
-    # Write phase: every non-conflicting output first.
+    # Write phase: every non-conflicting output first. A forced symlink is
+    # replaced by a regular file, never written through.
     for rel in created + updated:
         dest = ROOT / rel
         dest.parent.mkdir(parents=True, exist_ok=True)
+        if dest.is_symlink():
+            dest.unlink()
         dest.write_bytes(outputs[rel])
     for rel in removed:
         (ROOT / rel).unlink()
-    # Prune now-empty directories within each managed base (bottom-up).
-    for base in MANAGED_BASES:
-        bp = ROOT / base
-        if bp.is_dir():
-            for d in sorted((p for p in bp.rglob("*") if p.is_dir()), reverse=True):
-                if not any(d.iterdir()):
-                    d.rmdir()
+    # Prune the folders this build emptied (bottom-up, never a managed base
+    # itself); an owner's own empty folder is left alone.
+    bases = {ROOT / b for b in MANAGED_BASES}
+    emptied = {p for rel in removed for p in (ROOT / rel).parents
+               if any(b in p.parents for b in bases)}
+    for d in sorted(emptied, key=lambda p: len(p.parts), reverse=True):
+        if d.is_dir() and not d.is_symlink() and not any(d.iterdir()):
+            d.rmdir()
 
     # The manifest records what this build actually left in place: refused
     # paths are omitted, so the next build cannot deadlock on them.
@@ -754,7 +948,9 @@ def cmd_build(dry_run: bool, verbose: bool, force: bool = False) -> int:
               "generated (no manifest match, no provenance marker), left untouched:",
               file=sys.stderr)
         for r in refused:
-            print(f"   ! {r}", file=sys.stderr)
+            note = {"leaf": " (a symlink)",
+                    "dir": " (reached through a symlinked folder; --force keeps it refused)"}
+            print(f"   ! {r}{note.get(linked.get(r), '')}", file=sys.stderr)
         print("   move each file out of " + ", ".join(MANAGED_BASES)
               + ", or rerun with --force to overwrite/remove it", file=sys.stderr)
         return 1
@@ -765,6 +961,7 @@ def cmd_check(verbose: bool) -> int:
     problems = check_adapters()
     if not problems:
         print("✓ adapters in sync — no drift, no leftover Claude-isms")
+        print(f"  note: {SPEC_EXCEPTION_NOTE}")
         return 0
     print("✗ adapter drift detected — run: uv run core/scripts/build_adapters.py", file=sys.stderr)
     for p in problems:

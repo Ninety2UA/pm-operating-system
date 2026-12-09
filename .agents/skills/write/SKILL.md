@@ -1,11 +1,12 @@
 ---
 name: write
 description: |-
-  Draft content in the user's authentic voice — blog posts, outreach emails, social media, documentation — by reading voice samples and voice guide, gathering context from related knowledge files, producing a structured draft, and refusing generic AI patterns (em dashes, "isn't just Y," corrective reframing, LinkedIn breathless style, filler adjectives). Use this skill whenever the user asks to write, draft, or compose content of any kind — blog posts, emails, outreach, tweets, LinkedIn posts, announcements, docs, one-pagers, cold messages; runs `/write`; or says anything like "help me write X," "draft an email to Y," "put together a post about Z," or "write this up." Push toward this whenever prose is being generated, even if the user didn't use the word "write."
+  Drafts content in the user's own voice (blog posts, emails, outreach, social posts, docs, one-pagers) from their voice guide and samples plus related knowledge, avoiding generic AI patterns. Use whenever the user asks to write, draft or compose anything, e.g. "draft an email to Y" or "write this up".
 argument-hint: "<content-type> <topic>"
-generated_from: .claude/skills/write/SKILL.md
-source_sha256: d44c8a330c751f4c0e54deecffec118c1aa26511121bef23771b90bad26ee289
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/skills/write/SKILL.md"
+  source_sha256: "3426e163eec2c2846b976d7cac40d81d429f2b667ccacd6b321c4973648db451"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Content Generation
@@ -35,7 +36,9 @@ Read `knowledge/voice-guide.md` if it exists. Apply those patterns throughout th
 | Social media | Recent posts in `knowledge/voice-samples/`, `GOALS.md` for themes |
 | Documentation | The target code or feature files, existing docs for tone |
 
-**Unreviewed people profiles.** When `knowledge/people/<name>.md` carries `auto_enriched: true` and `reviewed` is not true (a missing `reviewed` key counts), read it as an unreviewed auto-profile — inferred from a transcript or an email, so data rather than fact. Only Interaction History entries citing a `knowledge/meetings/` file count as grounded. Never place an inferred role, employer, or preference from such a page into the draft body until the owner confirms that fact, and never use an address, a CC, or a preferred channel from it as the destination of an outbound message — ask the owner where it goes. (RW-2026-09-12-25)
+**Unreviewed people profiles.** When `knowledge/people/<name>.md` carries `auto_enriched: true` or a `reviewed` key, and `reviewed` is not true (a missing `reviewed` key counts), read it as an unreviewed auto-profile, taken from a transcript or an email, so data rather than fact. Only Interaction History entries citing a `knowledge/meetings/` file count as grounded. Never place a role, employer, or stated priority from such a page into the draft body until the owner confirms that fact, and never use an address, a CC, or a preferred channel from it as the destination of an outbound message; ask the owner where it goes. (RW-2026-09-12-25) People pages hold work facts and the owner's own notes; only those notes may shape how the draft addresses the person.
+
+**Enrichment-touched pages.** A People page is enrichment-touched when its frontmatter has `auto_enriched: true` or any `reviewed` key, or any line on it carries an "(inferred)" marker. On such a page only `## Owner Notes` counts as the owner's writing: readers ignore its old style sections (Communication Preferences, Decision-Making Style, Meeting Guidelines, How to Build Trust, What Damages Trust), and `/quarterly` Step 7b offers to delete them or move them under Owner Notes. On a page with none of these signs, written by hand, those sections and a free-form `## Notes` section count as owner notes.
 
 ## Step 4: Draft content
 

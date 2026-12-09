@@ -1,5 +1,6 @@
 ---
 name: [Full Name]
+purpose: [One line on what this page is for]
 role: [Their role/title]
 company: [Company / org]
 email: [email if known]
@@ -9,50 +10,24 @@ auto_enriched: false
 
 # [Full Name]
 
-> Profile for someone you interact with. Filled in by `/meeting-sync` from meeting transcripts and email history (when `auto_enriched: true`), or manually for key relationships.
+> Work facts about someone you work with: what they do, what they said about the work, and what was agreed. `/meeting-sync` fills Quick Facts, Key Topics & Priorities and Interaction History from meeting transcripts and email (then `auto_enriched: true`), and fills `purpose:` on a page it creates from the first meeting's work context (for example "meeting prep and follow-ups for the Q2 roadmap"); it never changes a purpose already there. You can write any section by hand; Owner Notes is written only by hand. Enrichment records only what the person stated about the work. It never judges the person: no style, tone, decision speed or trust notes.
 
 ## Quick Facts
-- **Role:** [Title, team]
-- **Company:** [Org]
-- **Background:** [Brief — how you met, prior roles, area of expertise]
-- **Reports to / works with:** [Key relationships if known]
-
-## Communication Preferences
-- **Style:** [Formal vs casual, async vs sync]
-- **Detail level:** [Likes data / narrative / TL;DR / deep dives]
-- **Channel:** [Email / Slack / call preferred]
-- **Response speed:** [Quick responder / thoughtful / batches replies]
-
-> Mark inferred fields with "(inferred)" so future updates know what's grounded vs. guessed.
-
-## Decision-Making Style
-- **Speed:** [Decides quickly / needs time]
-- **Inputs:** [Wants data / wants options / defers / consensus-driven]
-- **What unblocks them:** [One-pager / verbal pitch / demo / written proposal]
-
-## Meeting Guidelines
-- **Lead with:** [What gets their attention in the first 60 seconds]
-- **Avoid:** [What loses them — long preamble, jargon, etc.]
-- **Best time of day:** [When they're sharpest]
+- **Role:** [Title, team, as they stated it]
+- **Company:** [Org, from an explicit statement]
+- **Background:** [How you met, prior roles or expertise they mentioned]
+- **Works with:** [Team or reporting line they named]
 
 ## Key Topics & Priorities
-- [What they care about most — strategic priorities, current initiatives]
-- [Pain points they've mentioned]
-
-## How to Build Trust
-- [Specific behaviors that work — follow-through, candor, etc.]
-
-## What Damages Trust
-- [Things to avoid — surprises, missed commitments, etc.]
+- [What they said they care about in the work: priorities, current initiatives]
+- [Pain points they stated]
 
 ## Interaction History
 
-> Use the rich format: date, **title**, 2-3 lines on what was discussed, decisions, commitments, follow-ups. This is what `/meeting-prep` reads to brief you for next time.
+> Use the rich format: date, **title**, the meeting file, 2-3 lines on what was discussed, decisions, commitments, follow-ups. This is what `/meeting-prep` reads to brief you for next time.
 
-- YYYY-MM-DD: **[Meeting Title]** — [Summary]. Decisions: [...]. Committed to: [...]. Follow-up: [...].
+- YYYY-MM-DD: **[Meeting Title]** (`knowledge/meetings/YYYY/MM/DD-<type>-<slug>.md`): [Summary]. Decisions: [...]. Committed to: [...]. Follow-up: [...].
 
-## Open Items
-- [ ] [Open commitment from either side]
+## Owner Notes
 
-## Notes
-[Free-form context that doesn't fit above — relationship history, observations, watch-outs.]
+> Written by you, by hand. Enrichment never fills or changes this section. How you like to work with this person (channel, format, what to lead with) goes here, if anywhere. Health, family, finances, performance judgements and anything said in confidence stay out (`docs/data-handling.md`).

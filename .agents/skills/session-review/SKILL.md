@@ -1,11 +1,12 @@
 ---
 name: session-review
 description: |-
-  Captures a structured review of the current Claude Code session — user prompts verbatim, tools used, workflow chains, what worked, missing capabilities — and saves it to knowledge/session-reviews/ for weekly pattern analysis. Use this skill whenever the user says "review this session", "save session learnings", "what did we do", "capture what we learned", "session review", at the end of long or significant sessions, when the session-end reflection rule in AGENTS.md fires, or after a substantial work session — even if the user doesn't use the word "review."
+  Saves a structured review of the current session (user prompts verbatim, tools, workflow chains, what worked, missing capabilities) to knowledge/session-reviews/ for weekly pattern analysis. Use for "review this session", "save session learnings", "what did we do", when the session-end reflection rule fires, after substantial work, or after any session, however short, in which something was corrected (a failed approach replaced, a skill that misled).
 argument-hint: "(no arguments — uses the current session)"
-generated_from: .claude/skills/session-review/SKILL.md
-source_sha256: ca920a8c531a6490af86112bd556c419adaf06eae811fd1ec07dfaf6c91dde70
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/skills/session-review/SKILL.md"
+  source_sha256: "99290e43de6226599e766cc9df98008b94886dcbc0a6073bea484e22a97926e2"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Session Review
@@ -17,6 +18,7 @@ Capture a structured review of the current Claude Code session for pattern analy
 - End of significant work sessions (backlog processing, project evaluation, sprint planning)
 - When the user asks: "review this session", "what did we do?", "save session learnings"
 - When prompted by the session-end reflection rule in AGENTS.md
+- After any session, however short, in which something was corrected: an approach that failed and was replaced, a skill whose guidance misled, a first diagnosis that proved wrong. A session whose only corrections were renames, wording, or preferences does not count. A caller (the session-end reflection, the pre-compact hook, another skill) offers this skill on that signal and does not first judge whether anything is worth recording; Steps 1 and 2 make that call. (compound-engineering#2052, 2026-12-05 repo-mining)
 
 ## Instructions
 
@@ -32,7 +34,7 @@ Review the full conversation context. Extract:
 6. **What didn't work** — friction points, retries, confusion, dead ends
 7. **Patterns noticed** — repeated questions, missing capabilities, workflow bottlenecks
 8. **Missing capabilities** — things the user asked for that required workarounds or manual steps. These are candidates for new commands, skills, or MCP tools.
-9. **Skill gaps** — any skill whose guidance was wrong, outdated, or missing for this session's context (it assumed a host, a project shape, or a tool that was not there): the skill's name, the excerpt that misled quoted from the skill, and what was done instead. These are rewrite candidates, distinct from missing capabilities.
+9. **Skill gaps** — any skill whose guidance was wrong, outdated, or missing for this session's context (it assumed a host, a project shape, or a tool that was not there): the skill's name, the excerpt that misled quoted from the skill, and what was done instead. These are rewrite candidates, distinct from missing capabilities. Record a gap only while the skill's current text still carries the excerpt; when it no longer does, the lesson is already held there.
 
 ### Step 2: Determine Session Type and Judgement
 

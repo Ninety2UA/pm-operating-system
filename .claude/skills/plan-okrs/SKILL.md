@@ -2,14 +2,7 @@
 name: plan-okrs
 model: inherit
 effort: high
-description: >
-  Creates or refreshes measurable OKRs (Objectives and Key Results) aligned
-  with GOALS.md — converts informal objectives into structured OKRs with
-  baselines, targets, and owners, informed by past OKR calibration history.
-  Use this skill whenever the user mentions OKRs, quarterly goals, "make my
-  goals measurable", "set quarterly goals", "plan OKRs", "create OKRs", when
-  GOALS.md has objectives without key results, or during quarterly planning —
-  even if they don't use the word "OKR."
+description: Creates or refreshes measurable OKRs aligned with GOALS.md, with baselines, targets and owners calibrated on past OKR history. Use when the user mentions OKRs or quarterly goals, asks to make goals measurable, or GOALS.md has objectives without key results.
 allowed-tools: Read Write Edit Glob
 argument-hint: "[quarter, e.g. Q2-2026]"
 ---

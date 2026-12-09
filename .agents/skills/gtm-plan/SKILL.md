@@ -1,11 +1,12 @@
 ---
 name: gtm-plan
 description: |-
-  Creates a Go-to-Market plan for a project — ICP, beachhead segment, positioning, channels, launch timeline, and growth loops. Use this skill whenever the user mentions launching, selling, positioning, distribution, channels, pricing strategy, "go to market plan", "how do I launch this", "who should I sell to", "GTM strategy", "plan launch for", or whenever a project has a validated business model and needs a launch strategy — even if they don't say "GTM" explicitly.
+  Creates a project's go-to-market plan with ICP, beachhead segment, positioning, channels, launch timeline and growth loops. Use for "GTM" or when the user asks how to launch, sell, position or distribute a project, or a validated business model needs a launch strategy.
 argument-hint: "<project-name> [--model quick|search|deep|reason]"
-generated_from: .claude/skills/gtm-plan/SKILL.md
-source_sha256: 882479a3820408100ee867f3c9c4381956c593652fa4de3c8bfa6a34b9c4b7cc
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/skills/gtm-plan/SKILL.md"
+  source_sha256: "d2836e2ac8e44c4af400e2156ec082beb0a803d1917790dba41917ee39abc930"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Go-to-Market Plan

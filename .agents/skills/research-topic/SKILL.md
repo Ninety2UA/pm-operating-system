@@ -1,11 +1,12 @@
 ---
 name: research-topic
 description: |-
-  Performs deep research on any topic with web and social media signals, saving a structured brief to knowledge/. Use when the user asks to "research", "look into", "find out about", "investigate", "deep dive into", or wants to understand a topic, technology, or market before making decisions.
+  Researches a topic with web and social signals and saves a structured brief to knowledge/. Use when the user asks to research, look into, investigate or deep-dive a topic, technology or market before deciding.
 argument-hint: "<topic> [--model quick|search|deep|reason]"
-generated_from: .claude/skills/research-topic/SKILL.md
-source_sha256: 1c4fb2b703802fa7127c061b341c915597f440f473efc4f2ed3f0de265f62193
-x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
+metadata:
+  generated_from: ".claude/skills/research-topic/SKILL.md"
+  source_sha256: "a2ce09da191b0c65859fc4775200174ea15b05c4b9005fdf3c697f4f11f9d083"
+  x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
 # Research Topic

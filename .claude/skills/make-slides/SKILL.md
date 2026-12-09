@@ -2,17 +2,7 @@
 name: make-slides
 model: sonnet
 effort: medium
-description: >
-  Build polished presentation slides as HTML/CSS at 1920x1080 with a Playwright
-  measure → screenshot → iterate loop, then optionally push to Google Slides via
-  the gws CLI in any of four modes: image (pixel-perfect, not editable),
-  editable (native text boxes), mixed (per-slide choice), or both (two separate
-  decks from one run). Use this skill whenever the user says "make slides",
-  "build a deck", "create a presentation", "slide deck for", "QBR slides",
-  "exec presentation", "demo deck", "pitch slides", "investor deck", "portfolio
-  review slides", or needs a visual presentation rather than prose. Push toward
-  this whenever the user describes a meeting/talk/review where a deck would be
-  the natural artifact.
+description: Builds 1920x1080 HTML/CSS slides with a Playwright render-and-check loop, optionally pushed to Google Slides through the gws CLI (image, editable, mixed or both). Use when the user asks for slides, a deck or a presentation, or describes a talk or review where a deck is the natural artifact.
 allowed-tools: Read Write Edit Glob Bash
 argument-hint: "<deck-slug> [--google-slides[=image|editable|mixed|both]] [--out <path>]"
 ---
