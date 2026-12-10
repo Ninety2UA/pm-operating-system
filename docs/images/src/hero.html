@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PM Operating System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --paper: #ffffff; --paper-2: #f6f8fb; --ink: #12141c; --muted: #5d6280; --soft: #676c8a;
+      --rule: #e3e6ef; --accent: #2563eb; --accent-tint: #e8f0fe; --link: #7c3aed;
+      --sans: 'Geist', system-ui, sans-serif; --serif: 'Instrument Serif', serif;
+      --mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+    .frame { width: 100%; max-width: 1200px; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { margin-bottom: 0.5rem; color: var(--muted); font: 500 0.66rem var(--mono); letter-spacing: 0.18em; text-transform: uppercase; }
+    h1 { margin-bottom: 1.5rem; color: var(--ink); font: 400 clamp(1.5rem, 2.4vw + 0.75rem, 2rem)/1.15 var(--serif); letter-spacing: -0.02em; }
+    svg { display: block; width: 100%; min-width: 960px; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+    .hero-title { fill: var(--ink); font: 400 40px var(--serif); letter-spacing: -0.01em; }
+    .hero-eyebrow { fill: var(--muted); font: 500 12px var(--mono); letter-spacing: 0.14em; }
+    .hero-sub { fill: var(--muted); font: 400 16px var(--sans); }
+    .ring { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+    .spoke { fill: none; stroke: var(--soft); stroke-width: 1; stroke-dasharray: 5 4; }
+    .station { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
+    .hub { fill: var(--accent); stroke: var(--accent); stroke-width: 1; }
+    .node-name { fill: var(--ink); font: 600 16px var(--sans); text-anchor: middle; }
+    .sublabel { fill: var(--soft); font: 400 12px var(--mono); text-anchor: middle; }
+    .hub-name { fill: var(--paper); font: 600 16px var(--sans); text-anchor: middle; }
+    .hub-sub { fill: var(--paper); font: 400 12px var(--mono); text-anchor: middle; }
+    .legend { fill: var(--muted); font: 400 12px var(--mono); }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <p class="eyebrow">Loop · PM Operating System</p>
+    <h1>PM Operating System</h1>
+
+    <div class="diagram-container">
+    <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hero-title hero-desc">
+      <title id="hero-title">PM Operating System</title>
+      <desc id="hero-desc">PM Operating System's compounding loop: capture into BACKLOG.md, /process-backlog, /morning, the work with /session-review, /weekly and /quarterly run clockwise and back to capture, and every pass after capture writes back to one record of knowledge/ and GOALS.md.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5d6280"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2563eb"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#7c3aed"/></marker>
+        <marker id="arrow-soft" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#676c8a"/></marker>
+      </defs>
+
+      <rect width="960" height="600" fill="#ffffff"/>
+
+      <!-- Product name and subtitle, drawn in the SVG so the PNG export keeps them. -->
+      <text x="40" y="256" class="hero-eyebrow">THE COMPOUNDING LOOP</text>
+      <text x="40" y="304" class="hero-title">PM Operating System</text>
+      <text x="40" y="336" class="hero-sub">Claude Code, organized around your goals</text>
+
+      <!-- Solid clockwise ring: six arcs on the same r=216 station circle. -->
+      <path class="ring" d="M732.000 120.542 A216 216 0 0 1 795.707 171.088" marker-end="url(#arrow)"/>
+      <path class="ring" d="M834.188 236.000 A216 216 0 0 1 834.607 386.876" marker-end="url(#arrow)"/>
+      <path class="ring" d="M796.487 452.000 A216 216 0 0 1 733.062 502.899" marker-end="url(#arrow)"/>
+      <path class="ring" d="M532.000 503.458 A216 216 0 0 1 468.293 452.912" marker-end="url(#arrow)"/>
+      <path class="ring" d="M429.812 388.000 A216 216 0 0 1 429.393 237.124" marker-end="url(#arrow)"/>
+      <path class="ring" d="M467.513 172.000 A216 216 0 0 1 530.938 121.101" marker-end="url(#arrow)"/>
+
+      <!-- Dashed write-backs: station inner edge to 6px before the hub. Capture writes none. -->
+      <path class="spoke" d="M764.574 236.000 L713.406 265.000" marker-end="url(#arrow-soft)"/>
+      <path class="spoke" d="M764.574 388.000 L713.406 359.000" marker-end="url(#arrow-soft)"/>
+      <path class="spoke" d="M632 496 V362" marker-end="url(#arrow-soft)"/>
+      <path class="spoke" d="M499.426 388.000 L550.594 359.000" marker-end="url(#arrow-soft)"/>
+      <path class="spoke" d="M499.426 236.000 L550.594 265.000" marker-end="url(#arrow-soft)"/>
+
+      <!-- Legend: bottom-left strip, clear of the ring. -->
+      <line x1="40" y1="524.5" x2="480" y2="524.5" stroke="#e3e6ef" stroke-width="1"/>
+      <path class="ring" d="M40 548 H72" marker-end="url(#arrow)"/>
+      <text x="84" y="552" class="legend">the cadence you run</text>
+      <path class="spoke" d="M244 548 H276" marker-end="url(#arrow-soft)"/>
+      <text x="288" y="552" class="legend">what each pass writes back</text>
+
+      <!-- Stations, clockwise from the top. -->
+      <rect class="station" x="532" y="64" width="200" height="64" rx="6"/>
+      <text x="632" y="93" class="node-name">Capture</text><text x="632" y="113" class="sublabel">brain dump to BACKLOG.md</text>
+      <rect class="station" x="720" y="172" width="200" height="64" rx="6"/>
+      <text x="820" y="201" class="node-name">/process-backlog</text><text x="820" y="221" class="sublabel">to tasks/ and projects/</text>
+      <rect class="station" x="720" y="388" width="200" height="64" rx="6"/>
+      <text x="820" y="417" class="node-name">/morning</text><text x="820" y="437" class="sublabel">plans the day</text>
+      <rect class="station" x="532" y="496" width="200" height="64" rx="6"/>
+      <text x="632" y="525" class="node-name">Do the work</text><text x="632" y="545" class="sublabel">then /session-review</text>
+      <rect class="station" x="344" y="388" width="200" height="64" rx="6"/>
+      <text x="444" y="417" class="node-name">/weekly</text><text x="444" y="437" class="sublabel">reviews the week</text>
+      <rect class="station" x="344" y="172" width="200" height="64" rx="6"/>
+      <text x="444" y="201" class="node-name">/quarterly</text><text x="444" y="221" class="sublabel">scores OKRs, sets goals</text>
+
+      <!-- The one hub: the record every pass leaves behind (accent). -->
+      <rect class="hub" x="512" y="268" width="240" height="88" rx="8"/>
+      <text x="632" y="310" class="hub-name">knowledge/ + GOALS.md</text>
+      <text x="632" y="332" class="hub-sub">decisions · journals · lessons</text>
+    </svg>
+    </div>
+  </main>
+</body>
+</html>

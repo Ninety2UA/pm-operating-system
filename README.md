@@ -1,8 +1,10 @@
-<div align="center">
+<p align="center">
+  <img src="docs/images/hero.png" alt="PM Operating System: the compounding loop. Notes captured in BACKLOG.md pass through /process-backlog, the daily /morning, the day's work and /session-review, then /weekly and /quarterly, all around knowledge/ and GOALS.md at the center." width="100%">
+</p>
 
-![PM Operating System](docs/images/hero-banner.svg)
-
-</div>
+<p align="center">
+  <strong>A personal operating system for product managers, built from Claude Code skills, agents and a local MCP server over plain markdown files.</strong>
+</p>
 
 <p align="center">
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-green" alt="License: MIT"></a>&nbsp;
@@ -11,108 +13,55 @@
 </p>
 
 <p align="center">
-  <a href="#overview">Overview</a> &middot;
-  <a href="#philosophy">Philosophy</a> &middot;
-  <a href="#architecture">Architecture</a> &middot;
-  <a href="#features">Features</a> &middot;
-  <a href="#quick-start">Quick Start</a> &middot;
-  <a href="#what-you-get">What You Get</a> &middot;
-  <a href="#usage-examples">Usage</a> &middot;
-  <a href="#configuration">Configuration</a>
+  <a href="https://ninety2ua.github.io/pm-operating-system/">Website</a> ·
+  <a href="#whats-new">What's new</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="#release-history">Release history</a> ·
+  <a href="#faq">FAQ</a>
 </p>
 
 ---
 
-## Overview
+## Why PM Operating System
 
-PM Operating System is a Claude Code configuration that gives your AI assistant a structured productivity layer. Instead of starting every session from scratch, your assistant knows your goals, tracks your tasks, evaluates your project ideas through a rigorous pipeline, and learns from each session to make the next one better. It's authored for Claude Code but runs in OpenAI Codex CLI, Cursor, and Google Antigravity via the open Agent Skills standard.
+PM Operating System (PM OS) turns a git clone into a working system for one product manager. Your goals live in `GOALS.md`, raw notes in `BACKLOG.md`, and tasks, projects, journals and research in markdown files beside them. The assistant reads those files, so a session starts from your goals and open work instead of from nothing. It is written for Claude Code and also runs in OpenAI Codex CLI, Cursor and Google Antigravity through the Agent Skills standard.
 
-**The workflow is simple:**
+Andrej Karpathy describes a large language model as the kernel of a new kind of operating system ([Intro to Large Language Models](https://www.youtube.com/watch?v=zjkBMFhNj_g)). PM OS builds on that idea: `GOALS.md` is strategic memory, skills are the programs, the `manager-ai` MCP server is the tool layer and `knowledge/` is long-term memory.
 
-1. **Brain dump** into `BACKLOG.md` (no structure needed)
-2. **Process** with `/process-backlog` to classify and deduplicate
-3. **Evaluate** project ideas through a multi-stage pipeline (`/launch`)
-4. **Execute** with daily standups, sprint plans, and weekly reviews
-5. **Compound** knowledge across sessions, weeks, and quarters
+- 32 skills cover ideation, validation, build-ready specs, sprint planning, writing in your own voice and slide decks.
+- 7 slash commands: the six workflow skills (/morning, /weekly, /quarterly, /process-backlog, /launch and /write) and /analyze, which checks an outside repository against this one.
+- 3 agents (`deep-research`, `batch-evaluator` and `system-health`) run research, batch evaluation and diagnostics in their own context.
+- 11 MCP tools query tasks and projects, warn when you hold more than 3 P0 or 7 P1 tasks, archive done tasks and deduplicate the backlog.
 
----
+The daily /morning writes a journal, /weekly reads a week of journals and session reviews, and /quarterly scores OKRs and refreshes the goals that the next /morning reads.
 
-## Philosophy
+> *Each session should leave the next one better informed.*
 
-This project is built on a core insight from Andrej Karpathy's thinking about LLMs: that large language models are best understood not as chatbots, but as the **kernel of a new kind of operating system**.
+<a name="whats-new"></a>
+## What's new in v2.3.0
 
-> *"Think about it more like an operating system."*
->
-> -- Andrej Karpathy, [Intro to Large Language Models (2023)](https://www.youtube.com/watch?v=zjkBMFhNj_g)
+v2.3.0 is the first release since v2.2.1. It carries two December waves, the lean currency wave and the mining wave, and a rewritten README with its detail moved to [docs/](docs/). The install and the daily commands are unchanged.
 
-In his [Stanford talk](https://www.youtube.com/watch?v=c3b-JASoPi0) and subsequent writing, Karpathy describes a future where the LLM sits at the center, orchestrating tools, managing memory, and maintaining context across interactions. The model reads your files, understands your goals, uses tools to take action, and gets better over time.
+- **Every session loads less standing text.** `AGENTS.md` and `CLAUDE.md` were cut down with every behavior rule kept, and the 32 skill descriptions now say only what each skill does, when it triggers and which gates it applies. With the MCP tool descriptions, the text loaded at every session start fell from about 49.0 KB to 22.8 KB. A skill's full body still loads only when it runs.
+- **/morning asks once which tools you use.** It records calendar, email, Slack and meeting notes in `knowledge/connections.md` and does not ask again until you run `/morning setup`. An unattended run asks nothing. Items carried forward from an earlier plan are checked against the task list first.
+- **/meeting-sync writes one file per meeting, and People pages keep work facts only.** The sync skips a meeting it already wrote and lets you dismiss one for good. A People page holds name, email, role and employer from an explicit statement, what the person raised about the work, and the meeting history. Enrichment no longer infers communication style, decision-making style or trust. The Owner Notes section is yours alone to write.
+- **A /launch confirmation expires when its decision changes.** A one-way door confirmation records the decision it confirmed and is asked again once that decision changes. A No-Go writes `shelved.md` before a project is archived or paused, and a pre-mortem Go sets a dated kill-or-continue check that /morning lists first once it is due.
+- **MCP results are strict JSON.** Non-finite numbers become null and dates are ISO text. Project rows gain `outcome_kind`, `outcome_ref` and `outcome`, and every key that existed before is still there.
+- **The adapter build keeps files it did not write.** `build_adapters.py` overwrites a file only when its manifest or a generated-file marker proves the build wrote it; `--force` overrides. The validator now has 57 checks, rejects an unknown option with exit code 2, and reports the tool-grant check (check 57) as a warning only.
 
-**PM Operating System implements this vision literally:**
-
-| LLM OS Concept | How It Works Here |
-|---|---|
-| **Strategic memory** | `GOALS.md` is read every session to prioritize your work |
-| **Specialized capabilities** | 32 skills the LLM can invoke (validation, risk analysis, build-ready technical specs, sprint planning, slide generation) plus 1 standalone command (`/analyze`) |
-| **Recurring workflows** | Workflow skills (`/morning`, `/weekly`, `/quarterly`, `/process-backlog`, `/launch`, `/write`) for daily, weekly, and quarterly cycles, plus currency watchers (`/cli-watch`, `/repo-watch`) that keep the framework itself current |
-| **Autonomous sub-processes** | 3 agents that run in the background (research, evaluation, diagnostics) |
-| **Structured tool use** | MCP server with 11 tools for task and project management |
-| **Long-term memory** | `knowledge/` compounds from daily journals to quarterly assessments |
-
-The result: each session makes the next one more effective. Your assistant does not start from zero; it starts from everything it has learned about you, your goals, and your work.
+The two ledgers list every change with its source and proof: [lean currency wave ledger](docs/ledger/2026-12-05-lean-currency-wave.md) and [mining wave ledger](docs/ledger/2026-12-07-mining-wave.md).
 
 ---
 
-## Architecture
+## Install
 
-### System Overview
+<p align="center">
+  <img src="docs/images/install-routes.png" alt="Install routes: clone the repository and run setup.sh, then start Claude Code in the clone; for Codex CLI, Cursor or Antigravity, wire the manager-ai MCP server with install_for.py." width="90%">
+</p>
 
-<div align="center">
-
-![System Overview — BACKLOG.md flows through /process-backlog into Tasks and Projects, managed by the MCP server](docs/images/system-overview.svg)
-
-</div>
-
-### Project Pipeline
-
-When a project enters the pipeline via `/launch`, it passes through seven stages — five evaluation stages (four end at a Go/No-Go gate; competitive analysis is optional), a non-blocking technical-spec stage, and a final story-decomposition stage that promotes the project to active:
-
-<div align="center">
-
-![Project Pipeline — Validate, Lean Canvas, GTM Plan, Competitive, Pre-Mortem, Spec, User Stories](docs/images/project-pipeline.svg)
-
-</div>
-
-> Each stage produces a markdown artifact saved to the project folder. Skip ahead with `/launch my-project --from gtm` (valid stages, in order: `validate`, `lean-canvas`, `gtm`, `competitive`, `pre-mortem`, `spec`, `user-stories`).
-
-### The Compounding Loop
-
-The system learns through three nested feedback loops. Each layer feeds the next.
-
-<div align="center">
-
-![The Compounding Loop — Daily feeds Weekly feeds Quarterly feeds back to Daily](docs/images/compounding-loop.svg)
-
-</div>
-
----
-
-## Features
-
-| Category | What You Get |
-|---|---|
-| **Skills** | 32 skills covering ideation, validation, technical spec, planning, execution, communication, and recurring workflows |
-| **Commands** | 1 standalone command (`/analyze`); workflow slash-invocations are skills |
-| **Agents** | 3 autonomous agents for deep research, batch evaluation, and system diagnostics |
-| **MCP Server** | 11 tools with fuzzy deduplication for tasks and projects |
-| **Prioritization** | Goal-driven P0-P3 levels tied to your strategic objectives |
-| **Pipeline** | Project evaluation with Go/No-Go gates after stages 1, 2, 3 and 5 |
-| **Knowledge** | Compounding loops from daily journals to quarterly OKR scoring |
-| **Integrations** | Optional: Granola (meetings), Slack (messaging), Perplexity (research) |
-| **Portability** | Runs in Codex CLI, Cursor, Antigravity & other Agent-Skills tools — manifest-guarded generated `.agents/skills/`, native subagents, one-command MCP install |
-
----
-
-## Quick Start
+You need Python 3.11+, uv, git and Claude Code; Node.js 18+ is needed only for /make-slides ([Prerequisites](docs/installation.md#prerequisites)). Then clone the repository and run the setup script:
 
 ```bash
 git clone https://github.com/Ninety2UA/pm-operating-system.git
@@ -120,542 +69,171 @@ cd pm-operating-system
 ./setup.sh
 ```
 
-`setup.sh` creates your workspace directories (`tasks/`, `projects/`, `knowledge/`, `library/`), walks you through an interactive goals setup, optionally installs Playwright for `/make-slides`, and ends with an explicit automation choice — schedule the currency watchers' report-only runs locally (launchd/Desktop), in the cloud (claude.ai routines, with a disclosure checklist), or skip entirely (the default: nothing runs unattended unless you choose it). MCP server dependencies install automatically on first `uv run`.
+`setup.sh` creates the workspace folders, asks five questions and writes `GOALS.md` from your answers, offers to install Playwright for /make-slides, and asks whether to schedule the currency watchers (the default is to schedule nothing). It does not install the MCP server's Python dependencies: `uv` installs them the first time Claude Code starts the `manager-ai` server through `uv run`.
 
-Next, populate your goals through a guided conversation:
+To run PM OS in Codex CLI, Cursor or Antigravity, `uv run core/scripts/install_for.py --tool <codex|cursor|antigravity|all>` previews the MCP config change, and `--apply` makes it (for Antigravity it prints a block to paste); [Using PM OS with other AI tools](docs/portability.md) covers each host. [Install and setup](docs/installation.md) covers manual setup without the script and the MCP server configuration.
 
-```
-/refresh-goals
-```
+## Getting started
 
-Then start your first standup:
+From a fresh machine to your first morning check-in:
 
-```
-/morning
-```
+1. Install Python 3.11+, uv, git and Claude Code ([Prerequisites](docs/installation.md#prerequisites)).
+2. Clone the repository and run `./setup.sh` as shown under [Install](#install). Answer the five goal questions; you can refine every answer later.
+3. Start `claude` in the clone. The session-start hook creates any workspace folder that is missing, and `BACKLOG.md` and `GOALS.md` if they are absent. If Claude Code asks whether to use the servers in the project's `.mcp.json`, approve `manager-ai`.
+4. Run /refresh-goals. It reads `GOALS.md` with you and fills the gaps: this quarter's focus, your top three priorities and what would make the next twelve months a success.
+5. Run /morning. On the first run it asks which calendar, email, Slack and meeting-notes tools you use, then shows your top tasks and blocked work and saves the plan to today's journal.
 
-### Manual Setup
+### Typical session flow
+
+Run /refresh-goals once after setup. After that, a day and a week look like this:
 
 ```bash
-git clone https://github.com/Ninety2UA/pm-operating-system.git
-cd pm-operating-system
-
-# Install MCP server dependencies
-cd core/mcp && uv sync && cd ../..
-
-# Create workspace
-mkdir -p tasks projects knowledge/{research/projects,research/topics,meetings,journals,session-reviews,decisions,people,reference,updates,decks,voice-samples}
-
-# Set your goals
-./setup.sh
+claude
+> /refresh-goals                # once, after setup: fill the gaps in GOALS.md
+> /morning                      # each day: top 5 tasks, blocked work, one project to advance
+                                # during the day: drop raw notes into BACKLOG.md
+> /process-backlog              # turn the notes into tasks and projects, deduplicated
+> /launch my-project            # run an idea through the seven-stage pipeline
+> /session-review               # after substantial work, or a session where you corrected something
+> /weekly                       # end of the week: plan vs actual, shipping summary, next week
+> /quarterly                    # end of the quarter: score OKRs, purge stale projects, refresh goals
 ```
 
-### Prerequisites
+/launch stops for a Go or No-Go after validation, the lean canvas, the go-to-market plan and the pre-mortem, and resumes at the first stage not yet passed. The stages and their outputs are in [Workflows](docs/workflows.md).
 
-| Tool | Version | Required | Install |
-|------|---------|----------|---------|
-| Python | 3.11+ | Yes | `brew install python@3.13` |
-| uv | latest | Yes | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
-| git | any | Yes | `brew install git` |
-| Claude Code | latest | Yes | [claude.ai/download](https://claude.ai/download) |
-| Node.js / npm | 18+ | For `/make-slides` (Playwright slide rendering) | `brew install node` |
-| [gh](https://cli.github.com) | latest | For `/analyze` on GitHub URLs | `brew install gh` |
-| [gws](https://github.com/googleworkspace/cli) | latest | For Google Workspace | `brew install googleworkspace-cli` |
+## Documentation
 
----
-
-## What You Get
-
-<details>
-<summary><strong>Skills Reference (32 skills — 26 specialized below + 6 daily-workflow commands in the next section)</strong></summary>
-
-<br>
-
-**Ideation and Discovery**
-
-| Skill | Description |
-|-------|-------------|
-| `/discover-ideas` | Search the web for project ideas and trending opportunities |
-| `/research-topic` | Deep research on any topic with web and social media signals |
-
-**Project Evaluation Pipeline**
-
-| Skill | Description |
-|-------|-------------|
-| `/validate-project` | Research and validate a project idea against market reality |
-| `/lean-canvas` | Create a Lean Canvas business model for a project idea |
-| `/gtm-plan` | Go-to-market plan with ICP, beachhead segment, and channels |
-| `/competitive-analysis` | Map competitor landscape with strengths, gaps, and positioning |
-| `/pre-mortem` | Risk analysis that imagines the project has failed and works backward |
-
-**Execution and Planning**
-
-| Skill | Description |
-|-------|-------------|
-| `/prd` | Generate a Product Requirements Document for a project |
-| `/spec` | Synthesize PRD + artifacts into a 29-section build-ready technical spec (pinned tech stack/manifest, file tree, C4 architecture, data model, API, test-first Test List, task→sub-task WBS, AI build-toolkit + design-tooling) — references the PRD, never restates it |
-| `/user-stories` | Decompose a PRD into structured user stories with acceptance criteria |
-| `/sprint-plan` | Create a weekly sprint plan from current tasks and user stories |
-| `/plan-okrs` | Create or refresh measurable OKRs aligned to your goals |
-| `/outcome-roadmap` | Generate an outcome-focused roadmap from active projects |
-| `/prioritize` | Rank projects or tasks using ICE/RICE frameworks |
-| `/spin-up` | Scaffold a project's CLAUDE.md with artifact links, stage, and recommended next skills |
-
-**Analysis and Review**
-
-| Skill | Description |
-|-------|-------------|
-| `/ab-test` | Analyze A/B test results with statistical rigor |
-| `/decision` | Document a decision with structured context, options, and rationale |
-| `/session-review` | Capture session learnings, prompts, and patterns for weekly analysis |
-| `/refresh-goals` | Review and fill gaps in GOALS.md through conversation |
-
-**Content and Output**
-
-| Skill | Description |
-|-------|-------------|
-| `/make-slides` | Build 1920x1080 HTML/CSS slide decks with a Playwright render loop (optional push to Google Slides) |
-| `/weekly-update` | Draft an outbound stakeholder weekly memo (status, progress, blockers, asks) |
-
-**Integrations**
-
-| Skill | Description |
-|-------|-------------|
-| `/meeting-sync` | Sync Granola meetings to local knowledge folder |
-| `/meeting-prep` | Prepare context for an upcoming meeting from People, transcripts, and tasks |
-| `/log-meeting` | Capture a meeting not synced by Granola (1-on-1, interview, one-off, standup) |
-
-**Currency (framework self-maintenance)**
-
-| Skill | Description |
-|-------|-------------|
-| `/cli-watch` | Platform watcher — classify Claude Code / Anthropic changes since the last baseline into a dated decision report (report-only is schedulable; `full` is owner-run) |
-| `/repo-watch` | Ecosystem watcher — per-repo adopt/adapt/skip candidate lines over the registered external repos (seeded with the six from the ecosystem-mining pass) |
-
-</details>
-
-<details>
-<summary><strong>Slash Commands (7 total — 6 skills + 1 standalone)</strong></summary>
-
-<br>
-
-| Command | Description | Usage |
-|---------|-------------|-------|
-| `/morning` | Daily standup with meeting sync, top tasks, pipeline, OKRs, and journal save | `/morning` or `/morning quick` |
-| `/weekly` | Weekly review with plan-vs-actual analysis, session patterns, and learning extraction | `/weekly` or `/weekly quick` |
-| `/quarterly` | Quarterly review: OKR scoring, project purge, done-task archive (previewed, applied on your confirmation), people-page review, goals refresh, system audit | `/quarterly` or `/quarterly quick` |
-| `/process-backlog` | Process BACKLOG.md with duplicate detection against existing tasks and projects | `/process-backlog` |
-| `/launch` | Full evaluation pipeline with Go/No-Go gates after stages 1, 2, 3 and 5 | `/launch my-project` or `/launch my-project --from gtm` |
-| `/write` | Generate content (blog posts, emails, social) in your authentic voice | `/write blog-post AI trends` |
-| `/analyze` | Deep compatibility analysis of an external repo/resource against our system | `/analyze https://github.com/owner/repo` or `/analyze ./local/path` |
-
-</details>
-
-<details>
-<summary><strong>Agents Reference (3 agents)</strong></summary>
-
-<br>
-
-| Agent | Description | When to Use |
-|-------|-------------|-------------|
-| **deep-research** | Multi-source background research using Perplexity. Saves briefs to knowledge/research/. | When you need thorough investigation of a topic, market, or technology |
-| **batch-evaluator** | Parallel project evaluation with comparative ranking across 5 criteria. | When you have multiple project ideas to evaluate at once |
-| **system-health** | Diagnostic scan of tasks, projects, goals, and backlog for issues. | When things feel off and you want a system-wide health check |
-
-</details>
-
----
-
-## Project Structure
-
-```
-pm-operating-system/
-|
-|-- .claude/
-|   |-- skills/                  32 skills
-|   |   |-- morning/SKILL.md
-|   |   |-- weekly/SKILL.md
-|   |   |-- launch/SKILL.md
-|   |   |-- prd/SKILL.md
-|   |   |-- spec/SKILL.md
-|   |   |-- validate-project/SKILL.md
-|   |   +-- ...                  (24 more)
-|   |
-|   |-- commands/                1 standalone slash command
-|   |   +-- analyze.md
-|   |
-|   |-- agents/                  3 autonomous agents
-|   |   |-- deep-research.md
-|   |   |-- batch-evaluator.md
-|   |   +-- system-health.md
-|   |
-|   |-- hooks/
-|   |   |-- init-workspace.sh    SessionStart bootstrap (wired in settings.json)
-|   |   +-- report-only-guard.sh PreToolUse backstop for scheduled watcher runs (wired by hand, local only)
-|   |
-|   |-- settings.json            Hook wiring (committed)
-|   +-- settings.local.json      Per-user permissions + plugin enablement (gitignored)
-|
-|-- core/
-|   |-- mcp/                     manager-ai MCP server (11 tools + dedup)
-|   +-- CODING_STANDARDS.md      Review criteria for core/ (validator-check contract, guard floors, tests must be able to fail)
-|
-|-- library/                     Reusable artifact catalog
-|-- AGENTS.md                    AI assistant instructions
-|-- CLAUDE.md                    Project context
-|-- .mcp.json                    MCP server manifest
-|
-|-- knowledge/                   Long-term memory (per-user, gitignored)
-|-- tasks/                       Active tasks (per-user, gitignored)
-|-- projects/                    Project pipeline (per-user, gitignored)
-|-- GOALS.md                     Your personal goals (per-user, gitignored)
-|-- BACKLOG.md                   Raw capture inbox (per-user, gitignored)
-|
-|-- README.md                    This file
-|-- CONTRIBUTING.md              The three PR gates + the docs/ PR rule
-|-- LICENSE
-|-- docs/                        GitHub Pages site + capabilities.md, data-handling.md, ledger/
-+-- setup.sh                     Interactive goals setup
-```
-
----
-
-## Usage Examples
-
-### Morning Standup
-
-```
-/morning
-```
-
-Your assistant will:
-1. Sync any new meetings from Granola (if configured)
-2. Show your top 5 tasks sorted by priority
-3. Flag blocked tasks and suggest unblocking actions
-4. Recommend one project to advance through the pipeline today
-5. Note which OKRs today's work advances
-6. Save the daily plan to `knowledge/journals/YYYY/MM/DD.md`
-
-### Processing Your Backlog
-
-```
-/process-backlog
-```
-
-The processor reads every item in `BACKLOG.md`, checks for duplicates against existing tasks and projects, classifies each item (task vs. project), and asks for clarification on anything ambiguous.
-
-### Launching a Project Through the Pipeline
-
-```
-/launch my-project-name
-```
-
-Runs the full pipeline with a Go/No-Go gate after each gated stage (1, 2, 3, 5), an optional competitive analysis (4), a non-blocking technical-spec stage (6), and a final decomposition stage that promotes the project to `active`:
-
-| Stage | Skill | Output | Gate |
-|-------|-------|--------|------|
-| 1 | `/validate-project` | Market research and validation brief | Go / No-Go |
-| 2 | `/lean-canvas` | Business model viability | Go / No-Go |
-| 3 | `/gtm-plan` | Go-to-market strategy | Go / No-Go |
-| 4 | `/competitive-analysis` | Competitor landscape | Optional, no gate |
-| 5 | `/pre-mortem` | Risk analysis | Go / No-Go |
-| 6 | `/spec` | 29-section build-ready spec (WBS + test-first + build/design toolkit) | Build contract (non-blocking) |
-| 7 | `/user-stories` | Decomposed buildable stories | Promote to `active` |
-
-Skip ahead: `/launch my-project --from spec`
-
-### Weekly Review
-
-```
-/weekly
-```
-
-Compiles a shipping summary, reads journals for plan-vs-actual patterns, reviews session learnings, and proposes improvements to your workflow.
-
----
-
-## Configuration
-
-### MCP Server (Required)
-
-The manager-ai MCP server provides 11 tools for task and project management. It is wired up in the committed `.mcp.json` at the repo root — `setup.sh` installs the dependencies and you are good to go:
-
-```json
-{
-  "mcpServers": {
-    "manager-ai": {
-      "command": "uv",
-      "args": ["--directory", "./core/mcp", "run", "server.py"],
-      "env": {
-        "MANAGER_AI_BASE_DIR": "."
-      }
-    }
-  }
-}
-```
-
-<details>
-<summary><strong>MCP Tools Reference (11 tools)</strong></summary>
-
-<br>
-
-| Tool | Description |
-|------|-------------|
-| `list_tasks` | Query tasks with filters (priority, status, category) — flags clipped bodies, lists files it could not parse |
-| `get_task_summary` | Priority/category/status counts with time estimates |
-| `check_priority_limits` | Alerts if P0 > 3 or P1 > 7 |
-| `prune_completed_tasks` | Preview the done tasks older than 30 days that would be archived; moves them only on an explicit `confirm: true` |
-| `list_projects` | Query projects with filters (status, priority, category) — flags clipped bodies, lists files it could not parse |
-| `get_pipeline_status` | Count of projects at each pipeline stage |
-| `get_project_artifacts` | Check which evaluation artifacts exist |
-| `get_project_summary` | Aggregate project stats and artifact coverage |
-| `get_system_status` | Full dashboard (tasks + projects + backlog) |
-| `get_watcher_status` | Currency watcher status — last report, days since, undecided candidates |
-| `process_backlog_with_dedup` | Deduplicate backlog items against existing work |
-
-</details>
-
-### Use with Other AI Tools (Codex CLI, Cursor, Antigravity)
-
-This system isn't Claude-only. It's built on three open standards, so it runs in **OpenAI Codex CLI**, **Cursor**, **Google Antigravity**, and other conformant tools with no rewrite:
-
-- **Skills** — all 32 skills (plus the 3 agents and the `analyze` command) generate to a committed `.agents/skills/` tree these tools read natively.
-- **Instructions** — `AGENTS.md` is the shared, tool-neutral operating manual; `CLAUDE.md` is just the thin Claude-specific overlay.
-- **Tools** — the `manager-ai` MCP server works in every host.
-
-The 3 agents also emit as **native subagents** for Cursor (`.cursor/agents/`) and Codex (`.codex/agents/`). Wire the MCP server into any tool with one command (dry-run by default, backs up first):
-
-```bash
-uv run core/scripts/install_for.py --tool cursor --apply   # or codex / antigravity / all
-```
-
-Adapters are regenerated with `uv run core/scripts/build_adapters.py`. Every build writes `.agents/skills.lock.json` — a manifest of generated paths and content hashes — and refuses to overwrite or remove any file it cannot prove it generated (`--force` overrides). The validator's check 38 runs the same `--check`, which stays red on drift, an orphan, or a stale manifest until the file is moved or the build is forced. Full per-tool setup: **[docs/portability.md](docs/portability.md)**.
-
-### Optional Integrations
-
-These integrations are optional but unlock powerful capabilities. Install whichever ones you need.
-
-<details>
-<summary><strong>Perplexity (AI-Powered Research)</strong></summary>
-
-<br>
-
-Powers the research capabilities of `/validate-project`, `/competitive-analysis`, `/research-topic`, `/discover-ideas`, and `/gtm-plan`. Without Perplexity, these skills will not have access to live web data.
-
-Uses the [official Perplexity MCP server](https://github.com/perplexityai/modelcontextprotocol) (`@perplexity-ai/mcp-server`).
-
-**1. Get your API key** from the [Perplexity API Portal](https://www.perplexity.ai/account/api/group).
-
-**2. Install** using the official [Claude Code install command](https://github.com/perplexityai/modelcontextprotocol#claude-code):
-
-```bash
-claude mcp add perplexity --env PERPLEXITY_API_KEY="your_key_here" -- npx -y @perplexity-ai/mcp-server
-```
-
-Add `-s user` before `--env` to register at user scope (available in every Claude Code project, not just the directory where you ran the command).
-
-**Available tools:**
-
-| Tool | Purpose | Cost | Speed |
-|------|---------|------|-------|
-| `perplexity_search` | Finding URLs, facts, recent news | ~$0.04 | Fast |
-| `perplexity_ask` | Quick AI-answered questions with citations | ~$0.03 | Fast |
-| `perplexity_research` | In-depth multi-source investigation | ~$0.40 | 30s+ |
-| `perplexity_reason` | Complex analysis with step-by-step logic | ~$0.40 | 30s+ |
-
-</details>
-
-<details>
-<summary><strong>Slack (Team Messaging)</strong></summary>
-
-<br>
-
-Post standups to channels, read message history, search across workspaces, and draft announcements. Used by `/morning`, `/weekly`, and `/write` commands.
-
-**Install** — use the Claude Code plugin (recommended):
-
-```
-/plugin install slack
-```
-
-This installs the Slack MCP server **and** high-level skills like `/slack:summarize-channel`, `/slack:find-discussions`, and `/slack:standup`.
-
-You will be prompted to authenticate via OAuth on first use.
-
-**Available tools:** `slack_send_message`, `slack_read_channel`, `slack_search_public`, `slack_search_channels`, `slack_read_thread`, and more.
-
-</details>
-
-<details>
-<summary><strong>Granola (Meeting Sync)</strong></summary>
-
-<br>
-
-Syncs meeting notes and transcripts from [Granola](https://granola.ai) into `knowledge/meetings/`. Used by the `/meeting-sync` skill during your morning standup.
-
-**Prerequisites:**
-- Granola desktop app installed
-- Granola paid plan (required for MCP access)
-
-**Configure** — the Granola entry is already wired up in `.mcp.json` (HTTP MCP at `https://mcp.granola.ai/mcp`). You will be prompted to authenticate on first use. See [Granola MCP setup guide](https://www.granola.ai/blog/granola-mcp) for details.
-
-**Usage:** Run `/meeting-sync` during your morning standup or anytime to pull in recent meetings.
-
-**Available tools (post-authentication):** `list_meetings`, `get_meetings`, `get_meeting_transcript` (paid plans), `list_meeting_folders` (paid plans), `query_granola_meetings`. Auth tools (`authenticate`, `complete_authentication`) are exposed only until first successful auth.
-
-</details>
-
-<details>
-<summary><strong>Google Workspace (gws CLI)</strong></summary>
-
-<br>
-
-Gmail and Calendar integration for enriching `/meeting-prep` with email history, checking your calendar in `/morning`, and searching past correspondence.
-
-Source: [github.com/googleworkspace/cli](https://github.com/googleworkspace/cli) (official Google Workspace CLI).
-
-**Install:**
-
-```bash
-# macOS (Homebrew)
-brew install googleworkspace-cli
-
-# npm
-npm install -g @googleworkspace/cli
-
-# From source (Cargo)
-cargo install --git https://github.com/googleworkspace/cli --locked
-```
-
-**Authenticate:**
-
-Requires the [`gcloud` CLI](https://cloud.google.com/sdk/docs/install) for the initial setup.
-
-```bash
-gws auth setup   # walks through Google Cloud project config (one-time)
-gws auth login   # subsequent logins
-```
-
-Credentials are encrypted at rest (AES-256-GCM) and stored under `~/.config/gws/`.
-
-**Example commands:**
-
-```bash
-# List recent emails
-gws gmail users messages list --params '{"userId": "me", "maxResults": 10}'
-
-# Check today's calendar
-gws calendar events list --params '{"calendarId": "primary", "timeMin": "2026-04-06T00:00:00Z", "timeMax": "2026-04-06T23:59:59Z"}'
-```
-
-> **Note:** `gws` is a CLI tool, not an MCP server. The AI assistant calls it via shell commands.
-
-</details>
-
-### Customization
-
-| What | How |
-|------|-----|
-| Add a skill | Create `.claude/skills/<name>/SKILL.md` with frontmatter (`name`, `description`). Descriptions should enumerate explicit trigger phrases so Claude auto-invokes reliably. Then run `uv run core/scripts/build_adapters.py` and commit the regenerated `.agents/` tree and `.agents/skills.lock.json` together with the source. |
-| Add an agent | Create `.claude/agents/<name>.md` with frontmatter (`name`, `description`, `model`, `tools`) |
-| Change behavior | Edit `AGENTS.md` to modify prioritization rules, categories, or interaction style |
-| Add MCP server | Edit `.mcp.json` at the repo root |
-
----
-
-## Framework Self-Audit
-
-The framework validates itself. After any change to skills, agents, hooks, MCP tools, or the workspace contract, run:
-
-```bash
-uv run core/scripts/validate.py
-```
-
-Inline `# /// script` metadata auto-installs `pyyaml`, so no venv setup is needed.
-
-**57 deterministic checks** span the entire framework:
-
-| Category | What it catches |
+| Page | What it covers |
 |---|---|
-| **Frontmatter** | Missing/malformed `name`, `description`, `tools`, `model`, `status`, `priority`, `category` on skills, agents, commands, projects, tasks, and memory files; a skill or command `description` over the Agent Skills cap of 1,024 characters; a skill named like a Claude Code command or bundled skill |
-| **Cross-references** | Broken markdown links and `#heading` anchors that name no heading in their target, orphan `references/` files, skill references to missing skills, tool references to tools that don't exist, tools an agent or skill names but is not granted (a warning), and a template two skills share by copy that has drifted apart |
-| **Ledger contract** | Every verdict in a ledger table is one the same ledger declares in its row contract |
-| **Registry parity** | Bidirectional: every skill/command/agent on disk must appear in `CLAUDE.md`, and every entry in `CLAUDE.md` must exist on disk |
-| **MCP integrity** | `.mcp.json` servers reachable, declared tools match `server.py` registrations, each tool has a dispatch branch wired up |
-| **Workspace shape** | `AGENTS.md` workspace tree matches reality; `init-workspace.sh` scaffolds the documented paths |
-| **Pipeline conformance** | Projects at `evaluating`/`ready`/`active` have the expected artifacts (validation brief, pre-mortem, PRD, user stories) — reported as warnings, not failures |
-| **External deps** | Skills that need `npm`, `gh`, `gws`, etc. flag missing CLIs as warnings |
-| **Hygiene** | Tracked `.DS_Store` / `node_modules`, `TODO`/`FIXME` markers in shipped docs, stale lock files outside `.gitignore`, a UTF-8 BOM at the top of any framework markdown or doc file (Claude Code silently ignores such files), hardcoded user paths in the validator itself |
-| **Tracked-tree hygiene** | Files the repository's own ignore rules cover but git still tracks — an ignore rule has no effect on a file already in the index, so the rule reads as enforced while the file ships to every clone — plus tracked symlinks and pairs of tracked paths that collide under case folding. Both checks read the git index rather than the filesystem, and both evaluate only the repository's own rules, never the user's global exclude file, so the answer is the same on every machine |
-| **Model currency** | No framework file references a retired model ID; every skill, agent, and command carries a deliberate `model:` assignment (a pin or explicit `inherit`) |
-| **Degradation coverage** | Every adopted Claude-native capability that lands in a generated body ships a degradation rule (a fenced fallback or a renderer mapping), so the portable `.agents/skills/` tree stays free of Claude-only tokens |
-| **Secret hygiene** | Blocking scan of tracked, portfolio-public artifacts (`docs/ledger/`, `docs/capabilities.md`, `core/watchers/`) for credential-shaped strings, plus a warn-class lint over the skill, agent, and command catalog for prose that tells an agent to read a credential-shaped path — a read the report-only guard would deny — both with an inline `# secret-scan: allow` escape |
-| **Automation guard** | The committed-but-unwired report-only guard hook never trips the orphan-hook scan; local `settings.local.json` wiring is validated only when present, and a wired guard that declares a `timeout` below 600 s draws a warning — a timed-out `PreToolUse` hook is cancelled and the tool call proceeds, so the guard's own stall budget must be what denies |
-| **Runtime** | `setup.sh` + hooks pass `bash -n`; MCP server imports cleanly and actually starts |
-| **Backup coverage** | Warns when the framework cannot be recreated from its remote — no `origin`, or `main` ahead of its upstream — so a local-only copy never passes as backed up |
-| **Adapter manifest** | Generated `.agents/skills/`, `.codex/agents/`, and `.cursor/agents/` trees match the `.claude/` source, and `.agents/skills.lock.json` matches the generated bytes, reported as `missing`, `orphan`, `stale`, `leftover`, `manifest`, `symlink` (a generated path that is or runs through a symlink, which the build never writes through), or `spec` (a generated skill the Agent Skills spec rejects; the one key kept on purpose is top-level `argument-hint`, VS Code's slash-command hint, which the reference validator does not list) verdicts |
+| [Install and setup](docs/installation.md) | Prerequisites, what `setup.sh` does, manual setup, the `manager-ai` MCP server configuration, updating a clone |
+| [Workflows](docs/workflows.md) | The daily, weekly and quarterly cycle, backlog processing, and the /launch pipeline with its gates |
+| [Skills reference](docs/skills.md) | The 32 skills, 7 slash commands, 3 agents and 11 MCP tools, with what each one does |
+| [How it works](docs/how-it-works.md) | The LLM operating system mapping, the system overview and the compounding loop |
+| [Project layout and customization](docs/project-layout.md) | The repository tree, the hooks, and how to add a skill, an agent or an MCP server |
+| [Integrations](docs/integrations.md) | Granola, Slack, Perplexity and Google Workspace (`gws`): what each adds and how to set it up |
+| [Framework self-audit](docs/self-audit.md) | The validator's 57 checks, exit codes, warning classes, the staleness report and the three gates |
+| [Staying current](docs/staying-current.md) | Model and effort tiers, the two currency watchers, the automation homes and the hardened automation path |
+| [Using PM OS with other AI tools](docs/portability.md) | Codex CLI, Cursor and Antigravity: the capability matrix, MCP wiring, native subagents, regenerating adapters, known limits |
+| [Data handling](docs/data-handling.md) | The personal-data tiers, where personal data lands, and how long it stays |
+| [Capability manifest](docs/capabilities.md) | The verified Claude Code capability baseline (models, effort, scheduling, hooks) the watchers compare against |
+| [Ledgers](docs/ledger/) | One file per wave of adopted changes, each row with its source and proof |
 
-**Exit codes:** `0` clean, `1` findings, `2` missing `pyyaml` (should not happen thanks to inline deps) or an option the validator does not know (a typo never runs as a clean pass). Warnings (non-blocking) are reported separately and never affect the exit code. The documented warn classes are listed once, in `CLAUDE.md` §Framework Self-Audit (`tool-grant`, for one, is a skill whose `allowed-tools` leaves out a tool its body uses, which costs a permission prompt; on an agent the tool cannot run at all, so grant it or reword the mention); green means zero failures with warnings only in those classes; a warning in any other class is drift to fix. Pass `--staleness-report` for a local-only, warn-only pass over gitignored data, in seven sections: project specs that name retired model IDs, watcher reports older than 14 days, projects whose Progress Log never records their status, archived or paused projects with no `shelved.md` write-up, decision records whose `amends:`/`amended_by:` pointer is one-way or dangling or whose revisit date has passed, unfilled template placeholders under `projects/` and `tasks/` (code spans and fenced blocks are masked first, so a template shown as an example is not a finding), and synthesized artifacts (session reviews, weekly and quarterly summaries) whose `sources:` pointer is missing or names a file that no longer exists.
+## When not to use PM OS
 
-Run it before any PR. The validator is also the canonical answer to "is my framework healthy?" — drift accumulates, and the earlier you catch it the cheaper it is to fix.
+| Situation | What to do instead |
+|---|---|
+| A team wants one shared workspace | PM OS is built for one person: one `GOALS.md`, one backlog, and personal files kept out of git. Give each person their own clone and keep shared plans in the team's tracker. |
+| Your AI tool cannot run MCP servers | Task and project queries, priority limits, the prune and backlog deduplication all go through `manager-ai`. Use a host that runs it; [Using PM OS with other AI tools](docs/portability.md) lists the supported ones. |
+| The work needs sensitive details about people (health, family, finances, performance judgements, anything said in confidence) | Keep those in a system built for them. [Data handling](docs/data-handling.md) says not to store them here; record only the decision or action they led to. |
+| A one-off task with no goals or backlog behind it | Ask your assistant directly. The goals, journals and reviews pay off only after weeks of use. |
 
-The validator is one of three deterministic gates. The other two are the pytest suite — `uv run --with pytest --with pyyaml pytest core/scripts/tests/ -q`, covering the validator checks, the adapter build, the currency helpers, and the guard drill — and `uv run core/scripts/build_adapters.py --check`. [CONTRIBUTING.md](CONTRIBUTING.md) lists all three with their pass conditions; [core/CODING_STANDARDS.md](core/CODING_STANDARDS.md) holds the criteria a review of `core/` cites, including the rule that every framework test must be able to fail. Claude Code's own `claude plugin validate .` is a complementary frontmatter check the validator does not run.
+<a name="release-history"></a>
+## Release history
 
-## Staying current
+Every publish to `main` gets a GitHub release. The notes of v2.1.0 to v2.2.1 describe a `/plugin` install the current tree no longer has; install by cloning as shown above. Between v2.2.1 and v2.3.0, changes reached `main` as dated waves without a version number; each wave's ledger in [docs/ledger/](docs/ledger/) lists its changes.
 
-The framework keeps itself at the current Anthropic state of the art rather than drifting a generation behind between manual catch-ups.
+<details>
+<summary>All releases</summary>
 
-<div align="center">
+| Version | Date | Summary |
+|---|---|---|
+| [v2.3.0](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.3.0) | 2026-12-10 | First release since v2.2.1: the lean currency and mining waves below, and the README rewritten with eight docs pages and redrawn diagrams |
+| [unversioned](docs/ledger/2026-12-07-mining-wave.md) | 2026-12-07 (published 2026-12-09) | Mining wave: 46 candidates adopted, standing text cut from about 49.0 KB to 22.8 KB, strict JSON from the MCP server, one meeting file per meeting, People pages with work facts only |
+| [unversioned](docs/ledger/2026-12-05-lean-currency-wave.md) | 2026-12-05 (published 2026-12-07) | Lean currency wave: Claude roster refresh, Codex tiers off retired models, ask-once connections for /morning, safer frontmatter writes |
+| [unversioned](docs/ledger/2026-09-12-recovered-windows-wave.md) | 2026-09-12 | Recovered windows wave: the three repository windows the 2026-09-11 run could not see, 30 candidates landed and 2 documented |
+| [unversioned](docs/ledger/2026-09-11-currency-wave.md) | 2026-09-11 | Currency wave: first full run of both watchers, over Claude Code 2.1.216 to 2.1.268 and six external repositories |
+| [unversioned](docs/ledger/2026-07-20-ecosystem-mining.md) | 2026-07-20 | Ecosystem mining: adopt, adapt or skip verdicts for six agent frameworks, and the seeds for both watchers |
+| [v2.2.1](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.2.1) | 2026-04-14 | The session-start hook creates `BACKLOG.md`, `GOALS.md` and the layout READMEs on a fresh install |
+| [v2.2.0](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.2.0) | 2026-04-14 | Plugin restructure; the six commands became skills, and every skill description was rewritten |
+| [v2.1.1](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.1.1) | 2026-04-14 | Hotfix: marketplace manifest and HTTPS install |
+| [v2.1.0](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.1.0) | 2026-04-14 | Plugin install fix: `.mcp.json` committed so the MCP tools ship |
 
-![Staying Current — releases and external repos flow through the watchers into a dated decision report, an owner adopt/adapt/skip decision, and a transactional baseline advance](docs/images/staying-current.svg)
+</details>
 
-</div>
+## FAQ
 
-- **Model and effort tiers.** Every skill, agent, and command carries a deliberate `model:` assignment (and `effort:` where supported) — mechanical work runs on cheaper models, judgment work inherits the session model or pins higher. The adapter generator maps or omits these per host (Codex tiers, Cursor's verified model set), so the portable tree never leaks a raw model ID.
-- **Two currency watchers.** `/cli-watch` tracks Claude Code / Anthropic releases; `/repo-watch` tracks a registry of external agent frameworks (seeded with the six analyzed in [`docs/ledger/`](docs/ledger/)). Both read a baseline, fetch only the delta, and write a dated report classifying each change — adopting anything is always a separate, owner-gated step. Every report carries a self-attested egress-receipts table (one row per fetch: defanged URL, purpose, outcome, size) that reconciles against the guard's local log, and a recovery table that covers a wave whose PR closed unmerged. The baseline advances transactionally only after adopted work is committed.
-- **Least-privilege automation.** Scheduled watcher runs are report-only by construction: a restricted tool profile (deny Bash and mutating MCP, fence writes to `knowledge/currency/`, pin fetch egress) plus a defense-in-depth `PreToolUse` guard that narrows writes further to the run lock and today's report. `setup.sh` offers automation as an explicit first-run choice — local, cloud, hybrid, or skip — with each home's true enforcement guarantee disclosed, including what the cloud home loses (a stateless clone, no local MCP servers, no guard unless wired there). A non-interactive run selects skip. Nothing runs unattended unless you choose it.
-- **Currency visibility.** The `get_watcher_status` MCP tool and a step in `/morning` and `/weekly` surface how current the framework is — days since each watcher last ran, undecided candidates awaiting your decision.
-- **Verified capability baseline.** [`docs/capabilities.md`](docs/capabilities.md) records the current Claude Code capability surface (models, effort, workflows, scheduling, hooks) verified against live documentation — last re-verified 2026-09-11 at Claude Code v2.1.268, with Opus 5 and Fable 5.1 on the roster — and is the platform watcher's baseline. Each full-mode wave re-verifies it.
+<details>
+<summary><strong>What does setup.sh do, and what does it leave out?</strong></summary>
 
-### Hardened automation path
+It creates the workspace folders (`tasks/`, `projects/`, `knowledge/` and `library/`), copies a `.gitignore` if you have none, creates `BACKLOG.md` if it is missing, asks five questions and writes `GOALS.md` from the answers, offers `npm install` for /make-slides, and asks whether to schedule the currency watchers. It does not install the MCP server's dependencies; `uv` does that on the first `uv run`. Running it again writes `GOALS.md` afresh from the new answers.
+</details>
 
-The unattended path is wrapped in five independent layers — a restricted tool profile, a write fence, an egress pin, a fail-closed `PreToolUse` guard, and defang on ingestion — so every fetched byte is neutralized before it can reach a report:
+<details>
+<summary><strong>Do I need every integration?</strong></summary>
 
-<div align="center">
+No. The core runs on local markdown files and the `manager-ai` MCP server. Granola is already registered in `.mcp.json` for meeting notes; Slack, Perplexity and Google Workspace (`gws`) are optional and you set them up yourself. /morning asks once which of them you use. Setup steps are in [Integrations](docs/integrations.md).
+</details>
 
-![Defense in depth — restricted tool profile, write fence, egress pin, fail-closed PreToolUse guard, and a report-only watcher run at the center; defang, validator enforcement, and adversarial hardening alongside](docs/images/automation-guard.svg)
+<details>
+<summary><strong>Which AI tools does it run in?</strong></summary>
 
-</div>
+Claude Code is the main host. Codex CLI, Cursor and Antigravity read the generated `.agents/skills/` tree and `AGENTS.md`, and Codex and Cursor also get the three agents as native subagents. `uv run core/scripts/install_for.py` previews the MCP config for each host; with `--apply` it writes the Codex and Cursor config and prints the block to paste for Antigravity. See [Using PM OS with other AI tools](docs/portability.md).
+</details>
 
-- **Fail-closed guard.** The `PreToolUse` guard parses tool calls with a real JSON parser and denies on any doubt — schemeless URLs, path traversal, credential-store reads (matched case-insensitively), a tool field carrying a line break, path-less or out-of-project `Read`/`Grep`/`Glob`, any write that is not the run lock or today's report, unexpected exits — rather than allowing on error. Every external step runs under a 10-second stall budget and `TERM`/`HUP`/`INT` are trapped into the same deny path, so a hung or killed guard blocks the call instead of being skipped. Allowed fetches are logged by full URL with secret-shaped query and fragment parameters redacted.
-- **Defang on ingestion.** Web content fetched by the watchers is neutralized before it lands in a report: links, autolinks, code-fence info strings, reference definitions, and HTML blocks are all defused so a malicious changelog can't smuggle instructions to the next session that reads the report.
-- **Adversarially reviewed.** The guard and defang layers went through nine rounds of adversarial review — each round attempting fresh bypasses (GFM tables, block interrupters, balanced-bracket links, control-character escapes) until a full round produced no new findings.
-- **Validator-enforced.** Checks 39–57 keep the roster current and tiered, every framework file BOM-free, the guard wired without a fail-open timeout, the secret scan green, the degradation rules present, the catalog free of secret-bypass instructions, the tracked tree free of ignored files, symlinks and case collisions, and the remote a full backup — the hardening can't silently rot. Every subprocess the validator spawns is time-bounded and reports its own timeout by name, so a hung binary can never read as a check that passed.
+<details>
+<summary><strong>How does the assistant decide what matters most?</strong></summary>
 
----
+Every task and project names a goal from `GOALS.md` in its Context section, and /process-backlog asks you when no goal fits. /morning notes which OKR today's tasks advance and flags a day where nothing maps to one. Priorities run from P0 to P3, and the `check_priority_limits` tool warns when more than 3 P0 or 7 P1 tasks are open.
+</details>
+
+<details>
+<summary><strong>Where is my data kept?</strong></summary>
+
+In your clone, as markdown files with YAML frontmatter. The `.gitignore` keeps tasks, projects, `BACKLOG.md`, `GOALS.md`, journals, meetings, people pages and research out of git, so a commit carries the framework and not your work. What may be stored about other people, and when to delete it, is in [Data handling](docs/data-handling.md).
+</details>
+
+<details>
+<summary><strong>Can I change the skills and agents?</strong></summary>
+
+Yes. A skill is `.claude/skills/<name>/SKILL.md` and an agent is `.claude/agents/<name>.md`, each with YAML frontmatter. List a new one in the registry in `CLAUDE.md`, which the validator checks, and run `uv run core/scripts/build_adapters.py` to regenerate the copies other hosts read. The build keeps any file it cannot prove it generated unless you pass `--force`. See [Project layout and customization](docs/project-layout.md).
+</details>
+
+<details>
+<summary><strong>How do I check that the framework is healthy?</strong></summary>
+
+Run `uv run core/scripts/validate.py`. Its 57 checks cover frontmatter, links and anchors, registry parity, MCP wiring, workspace shape, model currency, the secret scan, the automation guard and adapter parity, among others. Exit code 0 means clean, 1 means findings, and 2 means a missing `pyyaml` or an option it does not know. Warnings print separately and never change the exit code. See [Framework self-audit](docs/self-audit.md).
+</details>
+
+<details>
+<summary><strong>Is the scheduled automation safe to leave running?</strong></summary>
+
+Nothing is scheduled unless you choose it in `setup.sh`, and a non-interactive run chooses to schedule nothing. The only runs you can schedule are report-only runs of /cli-watch and /repo-watch. Under the local wrapper they run with Bash and every tool off the allow list denied. The write fence (the run lock and today's report only) and the egress pin (allowed hosts only) come from a fail-closed `PreToolUse` guard, which `setup.sh` does not wire: you wire it by hand into `.claude/settings.local.json`, as `.claude/hooks/report-only-guard.md` shows. Fetched web text is defanged before it reaches a report. The Desktop and cloud homes enforce less, and `setup.sh` says what each one loses before you choose. See [Staying current](docs/staying-current.md).
+</details>
+
+<details>
+<summary><strong>How do I update?</strong></summary>
+
+Run `git pull` in your clone. Your tasks, projects, goals, journals and people pages are gitignored, so a pull leaves them alone. A framework file you edited yourself, such as `AGENTS.md` or a skill, can conflict and is merged like any other git change. See [Install and setup](docs/installation.md).
+</details>
 
 ## Contributing
 
-Contributions are welcome. Please:
+Pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) lists what a pull request needs: the three gates below with their output quoted, the security and agent disclosure lines, proof, reversibility and blast radius. Changes under `core/` follow [core/CODING_STANDARDS.md](core/CODING_STANDARDS.md). After editing anything under `.claude/skills`, `.claude/agents` or `.claude/commands`, run `uv run core/scripts/build_adapters.py` and commit the regenerated trees in the same commit. Keep personal information out of commits; [Data handling](docs/data-handling.md) says what counts. Report a vulnerability privately as [SECURITY.md](SECURITY.md) describes, not in a public issue.
 
-- Do not include personal information in commits — what counts, and where personal data may live, is in [docs/data-handling.md](docs/data-handling.md)
-- Keep additions generic and configurable
-- Follow the existing patterns for skills, commands, and agents; changes under `core/` follow [core/CODING_STANDARDS.md](core/CODING_STANDARDS.md)
-- After editing anything under `.claude/skills`, `.claude/agents`, or `.claude/commands`, run `uv run core/scripts/build_adapters.py` and commit the regenerated `.agents/`, `.codex/`, `.cursor/` trees and `.agents/skills.lock.json` in the same commit
-- Include documentation for new features
-- Test that `setup.sh` still works after your changes
-- Give every PR its two disclosure lines — whether the change touches a security-relevant surface, and whether an AI agent wrote any of it (named by its tool and any subagent, never by model). Report a vulnerability privately through the Security tab instead of a public issue; the reporting path, the checks that run, and the trust model behind installed skills are in [SECURITY.md](SECURITY.md)
-- **Run all three gates before opening a PR:** `uv run core/scripts/validate.py` must end `✓ ALL CHECKS PASS`, `uv run core/scripts/build_adapters.py --check` must exit 0, and `uv run --with pytest --with pyyaml pytest core/scripts/tests/ -q` must pass — quote their output in the PR. The full gate list, and the intent-paragraph plus screenshot rule for `docs/`-facing PRs, is in [CONTRIBUTING.md](CONTRIBUTING.md)
-
----
+```bash
+uv run core/scripts/validate.py                                   # must end with ✓ ALL CHECKS PASS
+uv run core/scripts/build_adapters.py --check                     # must exit 0
+uv run --with pytest --with pyyaml pytest core/scripts/tests/ -q  # must pass
+```
 
 ## License
 
-MIT — open source, free to use for any purpose. See [LICENSE](LICENSE) for details.
-
----
+MIT. See [LICENSE](LICENSE).
 
 ## Acknowledgments
 
-- **[Andrej Karpathy](https://karpathy.ai/)** for the "LLM OS" vision that inspired this project's architecture. His [Intro to Large Language Models](https://www.youtube.com/watch?v=zjkBMFhNj_g) talk and [Stanford CS229](https://www.youtube.com/watch?v=c3b-JASoPi0) lectures articulate the idea that LLMs are best understood as operating system kernels, not chatbots.
-- **[Aman Khan](https://github.com/amanaiproduct)** for the original personal-os framework that this project builds upon.
+- **[Andrej Karpathy](https://karpathy.ai/)** for the "LLM OS" vision behind this project's architecture. His [Intro to Large Language Models](https://www.youtube.com/watch?v=zjkBMFhNj_g) talk and [Stanford CS229](https://www.youtube.com/watch?v=c3b-JASoPi0) lectures describe large language models as operating system kernels rather than chatbots.
+- **[Aman Khan](https://github.com/amanaiproduct)** for the original personal-os framework that this project builds on.
+
+---
+
+<p align="center">
+  <sub>Built for product managers who want each week of work to make the next one easier.</sub>
+</p>
+
+<p align="center">
+  <a href="https://ninety2ua.github.io/pm-operating-system/">Website</a> ·
+  <a href="AGENTS.md">Operating manual (AGENTS.md)</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="https://github.com/Ninety2UA/pm-operating-system/issues">Issues</a>
+</p>

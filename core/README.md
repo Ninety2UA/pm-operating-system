@@ -124,13 +124,13 @@ The system automatically:
 
 ## Integrations
 
-Integrations are wired up in the committed `.mcp.json` at the repo root — no manual edits required. Each still needs its own auth or install step (API key, CLI, desktop app). See the main [README](../README.md#optional-integrations) for those.
+The committed `.mcp.json` at the repo root registers manager-ai and one integration, Granola. Perplexity and Slack each have their own install command, and Google Workspace is a CLI. Each integration needs its own sign-in or install step (API key, plugin, CLI, desktop app); see [Optional Integrations](../docs/integrations.md).
 
 | Integration | Description | Setup |
 |-------------|-------------|--------|
-| Perplexity | AI-powered web research | `PERPLEXITY_API_KEY` env var; official [`@perplexity-ai/mcp-server`](https://github.com/perplexityai/modelcontextprotocol) auto-runs via `npx` (wired in `.mcp.json`) |
+| Perplexity | AI-powered web research | `claude mcp add perplexity` with your `PERPLEXITY_API_KEY`; the official [`@perplexity-ai/mcp-server`](https://github.com/perplexityai/modelcontextprotocol) runs via `npx` (not in `.mcp.json`) |
 | Slack | Team messaging | Claude Code plugin (`/plugin install slack`) |
-| Granola | Meeting sync | Granola desktop app + OAuth on first use |
+| Granola | Meeting sync | Granola desktop app + OAuth on first use (registered in `.mcp.json`) |
 | Google Workspace | Gmail & Calendar | `gws` CLI (not MCP) |
 
 ## Customization
@@ -140,7 +140,7 @@ The system is designed to be extended:
 - **Categories**: Add your own in config.yaml
 - **Priorities**: Define what's urgent for you
 - **Workflows**: Modify AGENTS.md instructions
-- **Integrations**: Add external tools via the repo-root [`.mcp.json`](../.mcp.json) and the optional integrations described in the top-level [README](../README.md#optional-integrations)
+- **Integrations**: Add external tools via the repo-root [`.mcp.json`](../.mcp.json) and the [optional integrations](../docs/integrations.md)
 
 ## Example Workflow
 

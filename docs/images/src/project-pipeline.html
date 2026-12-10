@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The /launch project pipeline</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #ffffff;
+      --color-ink:     #12141c;
+      --color-muted:   #5d6280;
+      --color-accent:  #2563eb;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', 'Noto Serif KR', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Steps · PM Operating System</p>
+    <h1>The /launch project pipeline</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="project-pipeline-title project-pipeline-desc">
+        <title id="project-pipeline-title">The /launch project pipeline</title>
+        <desc id="project-pipeline-desc">The /launch pipeline takes a project through seven stages in order: validate, lean canvas, GTM plan, an optional competitive analysis, pre-mortem, a non-blocking spec and user stories, with a Go/No-Go gate after validate, lean canvas, GTM plan and pre-mortem, a one-way door check before user stories, and the project's status moving from idea to evaluating, ready and finally active; --from resumes the run at any named stage.</desc>
+        <rect width="100%" height="100%" fill="#ffffff"/>
+        <text x="40" y="56" fill="#5d6280" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">PROJECT PIPELINE · /LAUNCH</text>
+        <text x="40" y="88" fill="#12141c" font-size="28" font-family="'Instrument Serif', serif">From idea to active project</text>
+        <text x="40" y="112" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace">/launch &lt;project&gt; [--from &lt;stage&gt;]</text>
+        <g aria-hidden="true">
+          <rect x="60" y="224" width="120" height="48" fill="rgba(18,20,28,0.05)" data-role="rail" data-step="validate" data-index="1"/>
+          <rect x="180" y="224" width="120" height="48" fill="rgba(18,20,28,0.09)" data-role="rail" data-step="lean-canvas" data-index="2"/>
+          <rect x="300" y="224" width="120" height="48" fill="rgba(18,20,28,0.05)" data-role="rail" data-step="gtm" data-index="3"/>
+          <rect x="420" y="224" width="120" height="48" fill="rgba(18,20,28,0.09)" data-role="rail" data-step="competitive" data-index="4"/>
+          <rect x="540" y="224" width="120" height="48" fill="rgba(18,20,28,0.05)" data-role="rail" data-step="pre-mortem" data-index="5"/>
+          <rect x="660" y="224" width="120" height="48" fill="rgba(18,20,28,0.09)" data-role="rail" data-step="spec" data-index="6"/>
+          <rect x="780" y="224" width="120" height="48" fill="#e8f0fe" data-role="rail" data-step="user-stories" data-index="7" data-focal="true"/>
+          <line x1="780" y1="224" x2="900" y2="224" stroke="#2563eb" stroke-width="1"/>
+          <line x1="780" y1="272" x2="900" y2="272" stroke="#2563eb" stroke-width="1"/>
+        </g>
+        <g font-family="'Geist Mono', monospace" font-size="8" font-weight="600" letter-spacing="0.14em" text-anchor="middle">
+          <text x="120" y="168" fill="#5d6280" data-role="number" data-step="validate">01</text><line x1="120" y1="180" x2="120" y2="208" stroke="#c9cdd9" stroke-width="1"/>
+          <text x="240" y="168" fill="#5d6280" data-role="number" data-step="lean-canvas">02</text><line x1="240" y1="180" x2="240" y2="208" stroke="#c9cdd9" stroke-width="1"/>
+          <text x="360" y="168" fill="#5d6280" data-role="number" data-step="gtm">03</text><line x1="360" y1="180" x2="360" y2="208" stroke="#c9cdd9" stroke-width="1"/>
+          <text x="480" y="168" fill="#5d6280" data-role="number" data-step="competitive">04</text><line x1="480" y1="180" x2="480" y2="208" stroke="#c9cdd9" stroke-width="1"/>
+          <text x="600" y="168" fill="#5d6280" data-role="number" data-step="pre-mortem">05</text><line x1="600" y1="180" x2="600" y2="208" stroke="#c9cdd9" stroke-width="1"/>
+          <text x="720" y="168" fill="#5d6280" data-role="number" data-step="spec">06</text><line x1="720" y1="180" x2="720" y2="208" stroke="#c9cdd9" stroke-width="1"/>
+          <text x="840" y="168" fill="#2563eb" data-role="number" data-step="user-stories">07</text><line x1="840" y1="180" x2="840" y2="208" stroke="#2563eb" stroke-width="1"/>
+        </g>
+        <g aria-hidden="true">
+          <polygon points="180,240 188,248 180,256 172,248" fill="#12141c"/>
+          <polygon points="300,240 308,248 300,256 292,248" fill="#12141c"/>
+          <polygon points="420,240 428,248 420,256 412,248" fill="#12141c"/>
+          <polygon points="660,240 668,248 660,256 652,248" fill="#12141c"/>
+          <polygon points="780,240 788,248 780,256 772,248" fill="#ffffff" stroke="#12141c" stroke-width="1.2"/>
+        </g>
+        <g aria-hidden="true" fill="#ffffff" stroke-width="1">
+          <circle cx="120" cy="248" r="36" stroke="#12141c" data-role="medallion" data-step="validate"/>
+          <circle cx="240" cy="248" r="36" stroke="#12141c" data-role="medallion" data-step="lean-canvas"/>
+          <circle cx="360" cy="248" r="36" stroke="#12141c" data-role="medallion" data-step="gtm"/>
+          <circle cx="480" cy="248" r="36" stroke="#676c8a" stroke-dasharray="4,3" data-role="medallion" data-step="competitive"/>
+          <circle cx="600" cy="248" r="36" stroke="#12141c" data-role="medallion" data-step="pre-mortem"/>
+          <circle cx="720" cy="248" r="36" stroke="#12141c" data-role="medallion" data-step="spec"/>
+          <circle cx="840" cy="248" r="36" fill="#ffffff" stroke="none"/>
+          <circle cx="840" cy="248" r="36" fill="#e8f0fe" stroke="#2563eb" data-role="medallion" data-step="user-stories" data-focal="true"/>
+        </g>
+        <g aria-hidden="true" fill="none" stroke="#12141c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <g transform="translate(108 236)"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></g>
+          <g transform="translate(228 236)"><path d="M4 19l16 0"/><path d="M4 15l4 -6l4 2l4 -5l4 4"/></g>
+          <g transform="translate(348 236)"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></g>
+          <g transform="translate(468 236)" stroke="#676c8a"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0 -3 -3.85"/></g>
+          <g transform="translate(588 236)"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0"/><path d="M12 16h.01"/></g>
+          <g transform="translate(708 236)"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M9 9l1 0"/><path d="M9 13l6 0"/><path d="M9 17l6 0"/></g>
+          <g transform="translate(828 236)" stroke="#2563eb"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"/><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"/></g>
+        </g>
+        <text x="120" y="316" fill="#12141c" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Validate</text>
+        <rect x="90" y="328" width="60" height="16" rx="2" fill="#f6f8fb" stroke="rgba(18,20,28,0.20)" stroke-width="0.8"/>
+        <text x="120" y="339" fill="#12141c" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">validate</text>
+        <text x="120" y="372" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">market research</text>
+        <text x="120" y="388" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">validation brief</text>
+        <text x="240" y="316" fill="#12141c" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Lean canvas</text>
+        <rect x="202" y="328" width="76" height="16" rx="2" fill="#f6f8fb" stroke="rgba(18,20,28,0.20)" stroke-width="0.8"/>
+        <text x="240" y="339" fill="#12141c" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">lean-canvas</text>
+        <text x="240" y="372" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">business model</text>
+        <text x="240" y="388" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">viability</text>
+        <text x="360" y="316" fill="#12141c" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">GTM plan</text>
+        <rect x="344" y="328" width="32" height="16" rx="2" fill="#f6f8fb" stroke="rgba(18,20,28,0.20)" stroke-width="0.8"/>
+        <text x="360" y="339" fill="#12141c" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">gtm</text>
+        <text x="360" y="372" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">go-to-market</text>
+        <text x="360" y="388" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">channels, pricing</text>
+        <text x="480" y="316" fill="#12141c" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Competitive</text>
+        <rect x="442" y="328" width="76" height="16" rx="2" fill="#f6f8fb" stroke="rgba(18,20,28,0.20)" stroke-width="0.8"/>
+        <text x="480" y="339" fill="#12141c" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">competitive</text>
+        <text x="480" y="372" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">competitor map</text>
+        <text x="480" y="388" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">optional, no gate</text>
+        <text x="600" y="316" fill="#12141c" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Pre-mortem</text>
+        <rect x="566" y="328" width="68" height="16" rx="2" fill="#f6f8fb" stroke="rgba(18,20,28,0.20)" stroke-width="0.8"/>
+        <text x="600" y="339" fill="#12141c" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">pre-mortem</text>
+        <text x="600" y="372" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">risk analysis</text>
+        <text x="600" y="388" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">dated kill check</text>
+        <text x="720" y="316" fill="#12141c" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">Spec</text>
+        <rect x="702" y="328" width="36" height="16" rx="2" fill="#f6f8fb" stroke="rgba(18,20,28,0.20)" stroke-width="0.8"/>
+        <text x="720" y="339" fill="#12141c" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">spec</text>
+        <text x="720" y="372" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">build contract</text>
+        <text x="720" y="388" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">non-blocking</text>
+        <text x="840" y="316" fill="#2563eb" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">User stories</text>
+        <rect x="800" y="328" width="80" height="16" rx="2" fill="#f6f8fb" stroke="rgba(18,20,28,0.20)" stroke-width="0.8"/>
+        <text x="840" y="339" fill="#12141c" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">user-stories</text>
+        <text x="840" y="372" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">stories + tasks</text>
+        <text x="840" y="388" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">moves to active</text>
+        <text x="60" y="428" fill="#5d6280" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">PROJECT_STATUS</text>
+        <line x1="60" y1="444" x2="900" y2="444" stroke="rgba(18,20,28,0.30)" stroke-width="1"/>
+        <line x1="60" y1="438" x2="60" y2="450" stroke="#5d6280" stroke-width="1"/>
+        <line x1="180" y1="438" x2="180" y2="450" stroke="#5d6280" stroke-width="1"/>
+        <line x1="660" y1="438" x2="660" y2="450" stroke="#5d6280" stroke-width="1"/>
+        <line x1="900" y1="438" x2="900" y2="450" stroke="#2563eb" stroke-width="1.4"/>
+        <text x="60" y="468" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace">idea</text>
+        <text x="180" y="468" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">evaluating</text>
+        <text x="660" y="468" fill="#5d6280" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">ready</text>
+        <text x="900" y="468" fill="#2563eb" font-size="9" font-weight="600" font-family="'Geist Mono', monospace" text-anchor="end">active</text>
+        <line x1="40" y1="508" x2="920" y2="508" stroke="rgba(18,20,28,0.10)" stroke-width="0.8"/>
+        <text x="40" y="528" fill="#5d6280" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.18em">LEGEND</text>
+        <polygon points="48,537 56,545 48,553 40,545" fill="#12141c"/>
+        <text x="64" y="548" fill="#5d6280" font-size="9" font-family="'Geist', sans-serif">Go / No-Go gate</text>
+        <polygon points="176,537 184,545 176,553 168,545" fill="#ffffff" stroke="#12141c" stroke-width="1.2"/>
+        <text x="192" y="548" fill="#5d6280" font-size="9" font-family="'Geist', sans-serif">One-way door check</text>
+        <circle cx="320" cy="545" r="8" fill="#ffffff" stroke="#676c8a" stroke-dasharray="4,3"/>
+        <text x="336" y="548" fill="#5d6280" font-size="9" font-family="'Geist', sans-serif">Optional stage</text>
+        <rect x="432" y="537" width="32" height="16" rx="2" fill="#f6f8fb" stroke="rgba(18,20,28,0.20)" stroke-width="0.8"/>
+        <text x="448" y="548" fill="#12141c" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">gtm</text>
+        <text x="472" y="548" fill="#5d6280" font-size="9" font-family="'Geist', sans-serif">Stage name for --from</text>
+        <text x="640" y="548" fill="#5d6280" font-size="9" font-family="'Geist', sans-serif">Each stage saves a markdown artifact</text>
+
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

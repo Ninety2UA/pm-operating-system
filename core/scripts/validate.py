@@ -610,7 +610,7 @@ try:
 except FileNotFoundError:
     # The same verdict check 13 gives a server command missing from PATH.
     fail("mcp-boot", "core/mcp/server.py import not attempted: `uv` is not on "
-                     "PATH; install uv (README, Prerequisites) and re-run")
+                     "PATH; install uv (docs/installation.md, Prerequisites) and re-run")
 except subprocess.TimeoutExpired:
     fail("mcp-boot", f"core/mcp/server.py import timed out after "
                      f"{MCP_IMPORT_TIMEOUT}s — `uv run` did not finish, so the "

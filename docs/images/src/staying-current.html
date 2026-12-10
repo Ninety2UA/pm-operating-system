@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staying current</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #ffffff;
+      --color-paper-2: #f6f8fb;
+      --color-ink:     #12141c;
+      --color-muted:   #5d6280;
+      --color-accent:  #2563eb;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Data flow · PM Operating System</p>
+    <h1>Staying current</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="staying-current-title staying-current-desc">
+        <title id="staying-current-title">Staying current</title>
+        <desc id="staying-current-desc">Claude Code releases and a registry of external agent repositories feed /cli-watch and /repo-watch, which fetch only the delta since their baseline and write a dated report; the owner decides what to adopt, and the baseline advances only after the adopted work is committed.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5d6280"/></marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2563eb"/></marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#7c3aed"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#ffffff"/>
+
+        <rect x="40" y="340" width="880" height="128" fill="#f6f8fb"/>
+        <line x1="40" y1="84" x2="920" y2="84" stroke="#e3e6ef" stroke-width="1"/>
+        <line x1="40" y1="212" x2="920" y2="212" stroke="#e3e6ef" stroke-width="1"/>
+        <line x1="40" y1="340" x2="920" y2="340" stroke="#e3e6ef" stroke-width="1"/>
+        <line x1="40" y1="468" x2="920" y2="468" stroke="#e3e6ef" stroke-width="1"/>
+        <line x1="104" y1="84" x2="104" y2="468" stroke="#e3e6ef" stroke-width="1"/>
+        <rect x="156" y="40" width="32" height="16" rx="8" fill="#ececed"/>
+        <text x="172" y="51.5" fill="#12141c" font-size="8" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">01</text>
+        <text x="172" y="72" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">SOURCES</text>
+        <rect x="292" y="40" width="32" height="16" rx="8" fill="#ececed"/>
+        <text x="308" y="51.5" fill="#12141c" font-size="8" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">02</text>
+        <text x="308" y="72" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">DELTA</text>
+        <rect x="428" y="40" width="32" height="16" rx="8" fill="#ececed"/>
+        <text x="444" y="51.5" fill="#12141c" font-size="8" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">03</text>
+        <text x="444" y="72" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">REPORT</text>
+        <rect x="564" y="40" width="32" height="16" rx="8" fill="#2563eb"/>
+        <text x="580" y="51.5" fill="#ffffff" font-size="8" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">04</text>
+        <text x="580" y="72" fill="#2563eb" font-size="8" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">DECIDE</text>
+        <rect x="700" y="40" width="32" height="16" rx="8" fill="#ececed"/>
+        <text x="716" y="51.5" fill="#12141c" font-size="8" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">05</text>
+        <text x="716" y="72" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">COMMIT</text>
+        <rect x="836" y="40" width="32" height="16" rx="8" fill="#ececed"/>
+        <text x="852" y="51.5" fill="#12141c" font-size="8" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">06</text>
+        <text x="852" y="72" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">ADVANCE</text>
+        <text x="72" y="151" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em">PLATFORM</text>
+        <text x="72" y="279" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em">ECOSYSTEM</text>
+        <text x="72" y="407" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.1em">OWNER</text>
+        <path d="M228,148 H252" fill="none" stroke="#5d6280" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M364,148 H388" fill="none" stroke="#5d6280" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M228,276 H252" fill="none" stroke="#5d6280" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M364,276 H388" fill="none" stroke="#5d6280" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M500,148 H592 Q600,148 600,156 V364" fill="none" stroke="#5d6280" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M500,276 H552 Q560,276 560,284 V364" fill="none" stroke="#5d6280" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M636,404 H660" fill="none" stroke="#5d6280" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M772,404 H796" fill="none" stroke="#5d6280" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <path d="M852,364 V100 Q852,92 844,92 H316 Q308,92 308,100 V108" fill="none" stroke="#5d6280" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <path d="M852,444 V448 Q852,456 844,456 H316 Q308,456 308,448 V316" fill="none" stroke="#5d6280" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="116" y="108" width="112" height="80" rx="6" fill="#ffffff"/>
+        <rect x="116" y="108" width="112" height="80" rx="6" fill="#ffffff" stroke="rgba(18,20,28,0.28)" stroke-width="1"/>
+        <text x="172" y="139" fill="#12141c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Claude Code</text>
+        <text x="172" y="157" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">releases, docs</text>
+        <text x="172" y="171" fill="#676c8a" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Anthropic hosts</text>
+        <rect x="252" y="108" width="112" height="80" rx="6" fill="#ffffff"/>
+        <rect x="252" y="108" width="112" height="80" rx="6" fill="#ffffff" stroke="rgba(18,20,28,0.28)" stroke-width="1"/>
+        <text x="308" y="139" fill="#12141c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">/cli-watch</text>
+        <text x="308" y="157" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">fetch delta only</text>
+        <text x="308" y="171" fill="#676c8a" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">since its cursor</text>
+        <rect x="388" y="108" width="112" height="80" rx="6" fill="#ffffff"/>
+        <rect x="388" y="108" width="112" height="80" rx="6" fill="#ffffff" stroke="rgba(18,20,28,0.28)" stroke-width="1"/>
+        <text x="444" y="139" fill="#12141c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">CLI report</text>
+        <text x="444" y="157" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">reports/cli/</text>
+        <text x="444" y="171" fill="#676c8a" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">YYYY-MM-DD.md</text>
+        <rect x="116" y="236" width="112" height="80" rx="6" fill="#ffffff"/>
+        <rect x="116" y="236" width="112" height="80" rx="6" fill="#ffffff" stroke="rgba(18,20,28,0.28)" stroke-width="1"/>
+        <text x="172" y="267" fill="#12141c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Agent repos</text>
+        <text x="172" y="285" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">watch registry</text>
+        <text x="172" y="299" fill="#676c8a" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">6 seeded repos</text>
+        <rect x="252" y="236" width="112" height="80" rx="6" fill="#ffffff"/>
+        <rect x="252" y="236" width="112" height="80" rx="6" fill="#ffffff" stroke="rgba(18,20,28,0.28)" stroke-width="1"/>
+        <text x="308" y="267" fill="#12141c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">/repo-watch</text>
+        <text x="308" y="285" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">fetch delta only</text>
+        <text x="308" y="299" fill="#676c8a" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">per-repo cursor</text>
+        <rect x="388" y="236" width="112" height="80" rx="6" fill="#ffffff"/>
+        <rect x="388" y="236" width="112" height="80" rx="6" fill="#ffffff" stroke="rgba(18,20,28,0.28)" stroke-width="1"/>
+        <text x="444" y="267" fill="#12141c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Repo report</text>
+        <text x="444" y="285" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">reports/repo/</text>
+        <text x="444" y="299" fill="#676c8a" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">YYYY-MM-DD.md</text>
+        <rect x="524" y="364" width="112" height="80" rx="6" fill="#ffffff"/>
+        <rect x="524" y="364" width="112" height="80" rx="6" fill="#e8f0fe" stroke="#2563eb" stroke-width="1.4"/>
+        <text x="580" y="395" fill="#12141c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Owner decides</text>
+        <text x="580" y="413" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ticks [x] adopt</text>
+        <text x="580" y="427" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">on report lines</text>
+        <rect x="660" y="364" width="112" height="80" rx="6" fill="#ffffff"/>
+        <rect x="660" y="364" width="112" height="80" rx="6" fill="#ffffff" stroke="rgba(18,20,28,0.28)" stroke-width="1"/>
+        <text x="716" y="395" fill="#12141c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Adopted work</text>
+        <text x="716" y="413" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">checks green,</text>
+        <text x="716" y="427" fill="#676c8a" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">then committed</text>
+        <rect x="796" y="364" width="112" height="80" rx="6" fill="#ffffff"/>
+        <rect x="796" y="364" width="112" height="80" rx="6" fill="#ffffff" stroke="rgba(18,20,28,0.28)" stroke-width="1"/>
+        <text x="852" y="395" fill="#12141c" font-size="12" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">New baseline</text>
+        <text x="852" y="413" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">advances only</text>
+        <text x="852" y="427" fill="#676c8a" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">after the commit</text>
+        <line x1="40" y1="484" x2="920" y2="484" stroke="#e3e6ef" stroke-width="1"/>
+        <text x="40" y="507" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">FLOW</text>
+        <text x="40" y="527" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">RUNS</text>
+        <text x="40" y="547" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">VERDICTS</text>
+        <line x1="120" y1="504" x2="148" y2="504" stroke="#5d6280" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="160" y="507" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">hand-off</text>
+        <line x1="248" y1="504" x2="276" y2="504" stroke="#5d6280" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <text x="288" y="507" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">the next run diffs from the new baseline</text>
+        <text x="120" y="527" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">01 to 03 report-only: scheduled or typed, writes one dated report and stops · 04 to 06 owner-typed full mode</text>
+        <text x="120" y="547" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">platform items: adopt-candidate, document, not-applicable · repo candidates: adopt, adapt, skip</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -1166,7 +1166,7 @@
     <p class="section-desc reveal">Two currency watchers track the Anthropic platform and the wider agent ecosystem, write dated decision reports, and leave every adoption decision to you — so the framework never drifts a generation behind between manual catch-ups.</p>
 
     <div class="diagram-card reveal">
-      <img src="images/staying-current.svg" alt="Staying Current architecture — Anthropic releases and external agent frameworks flow through /cli-watch and /repo-watch into a dated decision report, an owner adopt/adapt/skip decision, and a transactional baseline advance, with currency visibility surfaced in /morning and /weekly" loading="lazy">
+      <img src="images/staying-current.png" alt="Claude Code releases and a registry of external agent repositories feed /cli-watch and /repo-watch, which fetch only what changed since their baseline and write a dated report; the owner ticks what to adopt, the adopted work is checked and committed, and only then does the baseline advance for the next run." loading="lazy">
     </div>
     <p class="diagram-caption reveal">Watchers fetch only the delta since the last baseline. Adopting anything is a separate, owner-gated step — the baseline advances only after adopted work is committed.</p>
 
@@ -1178,10 +1178,10 @@
     </div>
 
     <div class="section-title reveal" style="margin-top:72px;font-size:clamp(1.3rem,2.5vw,1.7rem);">Least-Privilege by Construction</div>
-    <p class="section-desc reveal">Scheduled watcher runs are report-only behind five independent layers — restricted tool profile, write fence, egress pin, fail-closed guard, and defang on ingestion — adversarially reviewed through nine rounds of bypass attempts. The guard runs every external step under a stall budget, so a hung guard denies instead of being skipped.</p>
+    <p class="section-desc reveal">Scheduled watcher runs are report-only behind six layers: a restricted tool profile, a fail-closed guard, an egress pin and a write fence that the guard enforces, defang on ingestion, and your own adoption gate. The automated layers were adversarially reviewed through nine rounds of bypass attempts. The guard runs every external step under a stall budget, so a hung guard denies instead of being skipped.</p>
 
     <div class="diagram-card reveal">
-      <img src="images/automation-guard.svg" alt="Defense-in-depth automation guard — nested layers: restricted tool profile, write fence to knowledge/currency/, egress pin to allowlisted hosts, fail-closed PreToolUse guard, and the report-only watcher run at the center; defang, validator enforcement, and adversarial hardening annotated alongside" loading="lazy">
+      <img src="images/automation-guard.png" alt="An unattended watcher run passes six layers before anything reaches your repository: a restricted tool profile, a fail-closed PreToolUse guard, an egress pin, a write fence, defang on ingestion and the owner&#39;s adoption gate, each shown with what it stops." loading="lazy">
     </div>
     <p class="diagram-caption reveal">The fail-closed guard denies on any parse doubt or stall and writes only the run lock and today's report, fetched web content is defanged before it can reach a report, and validator checks 39&ndash;57 keep the whole path enforced.</p>
   </div>

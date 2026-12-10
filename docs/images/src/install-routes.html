@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>From clone to first morning</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --paper: #ffffff; --paper-2: #f6f8fb; --ink: #12141c; --muted: #5d6280; --soft: #676c8a;
+      --rule: #e3e6ef; --accent: #2563eb; --accent-tint: #e8f0fe; --link: #7c3aed;
+      --sans: 'Geist', system-ui, sans-serif; --serif: 'Instrument Serif', serif;
+      --mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 3rem 2rem; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+    .frame { width: 100%; max-width: 1200px; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow { margin-bottom: 0.5rem; color: var(--muted); font: 500 0.66rem var(--mono); letter-spacing: 0.18em; text-transform: uppercase; }
+    h1 { margin-bottom: 1.5rem; color: var(--ink); font: 400 clamp(1.5rem, 2.4vw + 0.75rem, 2rem)/1.15 var(--serif); letter-spacing: -0.02em; }
+    svg { display: block; width: 100%; min-width: 960px; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+    .flow { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+    .step { fill: var(--paper); stroke: var(--ink); stroke-width: 1; }
+    .step.focal { fill: var(--accent-tint); stroke: var(--accent); stroke-width: 1.4; }
+    .note { fill: var(--paper-2); stroke: var(--soft); stroke-width: 1; stroke-dasharray: 5 4; }
+    .node-name { fill: var(--ink); font: 600 16px var(--sans); text-anchor: middle; }
+    .sublabel { fill: var(--soft); font: 400 12px var(--mono); text-anchor: middle; }
+    .focal-sub { fill: var(--muted); }
+    .arrow-label { fill: var(--muted); font: 400 12px var(--mono); letter-spacing: 0.06em; text-anchor: middle; }
+    .note-eyebrow { fill: var(--muted); font: 500 12px var(--mono); letter-spacing: 0.14em; text-anchor: middle; }
+    .note-text { fill: var(--ink); font: 400 12px var(--mono); text-anchor: middle; }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <p class="eyebrow">Flowchart · PM Operating System</p>
+    <h1>From clone to first morning</h1>
+
+    <div class="diagram-container">
+    <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="install-routes-title install-routes-desc">
+      <title id="install-routes-title">From clone to first morning</title>
+      <desc id="install-routes-desc">Install route for PM Operating System: clone the repository, run setup.sh, then in Claude Code open the folder, run /refresh-goals once and /morning every day; other hosts instead run install_for.py to wire the manager-ai MCP server.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#5d6280"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2563eb"/></marker>
+        <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#7c3aed"/></marker>
+      </defs>
+
+      <rect width="960" height="600" fill="#ffffff"/>
+
+      <!-- Connectors first, so nodes paint over their ends. -->
+      <line class="flow" x1="240" y1="96" x2="240" y2="115" marker-end="url(#arrow)"/>
+      <line class="flow" x1="240" y1="220" x2="240" y2="239" marker-end="url(#arrow)"/>
+      <line class="flow" x1="240" y1="304" x2="240" y2="335" marker-end="url(#arrow)"/>
+      <line class="flow" x1="240" y1="408" x2="240" y2="427" marker-end="url(#arrow)"/>
+      <line class="flow" x1="240" y1="484" x2="240" y2="503" marker-end="url(#arrow)"/>
+      <line class="flow" x1="320" y1="272" x2="559" y2="272" marker-end="url(#arrow)"/>
+      <line class="flow" x1="720" y1="320" x2="720" y2="343" marker-end="url(#arrow)"/>
+
+      <!-- Decision exit labels on masks, 8px clear of their strokes. -->
+      <rect x="248" y="312" width="96" height="16" rx="2" fill="#ffffff"/>
+      <text x="296" y="324" class="arrow-label">CLAUDE CODE</text>
+      <rect x="392" y="248" width="96" height="16" rx="2" fill="#ffffff"/>
+      <text x="440" y="260" class="arrow-label">OTHER HOSTS</text>
+
+      <!-- Prerequisites: a note, not a step. -->
+      <rect class="note" x="560" y="40" width="320" height="72" rx="6"/>
+      <text x="720" y="64" class="note-eyebrow">BEFORE YOU START</text>
+      <text x="720" y="84" class="note-text">Python 3.11+ · uv · git</text>
+      <text x="720" y="100" class="note-text">Claude Code or another host</text>
+
+      <!-- Start: clone. -->
+      <rect class="step" x="80" y="40" width="320" height="56" rx="20"/>
+      <text x="240" y="64" class="node-name">git clone</text>
+      <text x="240" y="84" class="sublabel">github.com/Ninety2UA/pm-operating-system</text>
+
+      <!-- setup.sh: the accent step. -->
+      <rect class="step focal" x="80" y="116" width="320" height="104" rx="6"/>
+      <text x="240" y="140" class="node-name">./setup.sh</text>
+      <text x="240" y="160" class="sublabel focal-sub">creates the workspace folders</text>
+      <text x="240" y="176" class="sublabel focal-sub">asks 5 goal questions, writes GOALS.md</text>
+      <text x="240" y="192" class="sublabel focal-sub">offers npm install for /make-slides</text>
+      <text x="240" y="208" class="sublabel focal-sub">automation choice, default: skip</text>
+
+      <!-- Decision. -->
+      <polygon class="step" points="240,240 320,272 240,304 160,272"/>
+      <text x="240" y="277" class="node-name">Which host?</text>
+
+      <!-- Claude Code route: the main path. -->
+      <rect class="step" x="80" y="336" width="320" height="72" rx="6"/>
+      <text x="240" y="360" class="node-name">Open Claude Code in the folder</text>
+      <text x="240" y="380" class="sublabel">SessionStart hook adds missing files</text>
+      <text x="240" y="396" class="sublabel">manager-ai deps install on first uv run</text>
+
+      <rect class="step" x="80" y="428" width="320" height="56" rx="6"/>
+      <text x="240" y="452" class="node-name">/refresh-goals</text>
+      <text x="240" y="472" class="sublabel">once, fills the gaps in GOALS.md</text>
+
+      <rect class="step" x="80" y="504" width="320" height="56" rx="20"/>
+      <text x="240" y="528" class="node-name">/morning</text>
+      <text x="240" y="548" class="sublabel">every day, a five-minute check-in</text>
+
+      <!-- Other hosts: the side route. -->
+      <rect class="step" x="560" y="224" width="320" height="96" rx="6"/>
+      <text x="720" y="250" class="node-name">Wire the MCP server</text>
+      <text x="720" y="272" class="sublabel">uv run core/scripts/install_for.py</text>
+      <text x="720" y="288" class="sublabel">--tool &lt;codex|cursor|antigravity|all&gt;</text>
+      <text x="720" y="304" class="sublabel">--apply</text>
+
+      <rect class="step" x="560" y="344" width="320" height="56" rx="20"/>
+      <text x="720" y="368" class="node-name">Open the other host</text>
+      <text x="720" y="388" class="sublabel">skills load from .agents/skills/</text>
+    </svg>
+    </div>
+  </main>
+</body>
+</html>

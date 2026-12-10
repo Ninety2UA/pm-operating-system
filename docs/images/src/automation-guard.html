@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hardened automation path</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&family=Noto+Serif:ital@0;1&family=Noto+Sans+KR:wght@400;500;600&family=Noto+Serif+KR:wght@400&family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #ffffff;
+      --color-paper-2: #f6f8fb;
+      --color-ink:     #12141c;
+      --color-muted:   #5d6280;
+      --color-accent:  #2563eb;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', 'Noto Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Layer stack · PM Operating System</p>
+    <h1>Hardened automation path</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="automation-guard-title automation-guard-desc">
+        <title id="automation-guard-title">Hardened automation path</title>
+        <desc id="automation-guard-desc">An unattended watcher run passes six layers before anything reaches your repository: a restricted tool profile, a fail-closed PreToolUse guard, an egress pin, a write fence, defang on ingestion and the owner&#x27;s adoption gate, each listed with what it stops.</desc>
+
+        <rect width="100%" height="100%" fill="#ffffff"/>
+
+        <text x="196" y="60" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LAYER</text>
+        <text x="456" y="60" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">WHAT IT STOPS</text>
+        <text x="80" y="84" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">UNATTENDED</text>
+        <text x="80" y="96" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">RUN</text>
+        <line x1="80" y1="108" x2="80" y2="468" stroke="rgba(93,98,128,0.55)" stroke-width="1"/>
+        <polygon points="76,468 84,468 80,476" fill="#5d6280"/>
+        <text x="80" y="492" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">YOUR</text>
+        <text x="80" y="504" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">REPO</text>
+        <rect x="136" y="72" width="784" height="72" fill="#ffffff"/>
+        <text x="152" y="105" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">01</text>
+        <text x="196" y="105" fill="#12141c" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif">Restricted tool profile</text>
+        <text x="196" y="122" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">claude -p · dontAsk · no Bash</text>
+        <text x="456" y="104" fill="#12141c" font-size="11" font-family="'Geist', system-ui, sans-serif">Bash and every tool off the allow list, mutating MCP tools included.</text>
+        <text x="456" y="120" fill="#12141c" font-size="11" font-family="'Geist', system-ui, sans-serif">Without Bash the watchers cannot leave report-only mode.</text>
+        <rect x="136" y="144" width="784" height="72" fill="#e8f0fe"/>
+        <line x1="136" y1="144" x2="920" y2="144" stroke="#e3e6ef" stroke-width="1"/>
+        <text x="152" y="177" fill="#2563eb" font-size="8" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">02</text>
+        <text x="196" y="177" fill="#12141c" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif">Fail-closed guard</text>
+        <text x="196" y="194" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">PreToolUse · report-only-guard.sh</text>
+        <text x="456" y="176" fill="#12141c" font-size="11" font-family="'Geist', system-ui, sans-serif">Any call it cannot judge: unparseable input, a 10 s stall, a signal,</text>
+        <text x="456" y="192" fill="#12141c" font-size="11" font-family="'Geist', system-ui, sans-serif">an unknown tool, or a credential-shaped or out-of-project read.</text>
+        <rect x="136" y="216" width="784" height="72" fill="#ffffff"/>
+        <line x1="136" y1="216" x2="920" y2="216" stroke="#e3e6ef" stroke-width="1"/>
+        <text x="152" y="249" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">03</text>
+        <text x="196" y="249" fill="#12141c" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif">Egress pin</text>
+        <text x="196" y="266" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">guard host allowlist</text>
+        <text x="456" y="248" fill="#12141c" font-size="11" font-family="'Geist', system-ui, sans-serif">WebFetch to any host outside the Anthropic and GitHub allowlist,</text>
+        <text x="456" y="264" fill="#12141c" font-size="11" font-family="'Geist', system-ui, sans-serif">and every WebSearch: a query string is an open channel.</text>
+        <rect x="136" y="288" width="784" height="72" fill="#ffffff"/>
+        <line x1="136" y1="288" x2="920" y2="288" stroke="#e3e6ef" stroke-width="1"/>
+        <text x="152" y="321" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">04</text>
+        <text x="196" y="321" fill="#12141c" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif">Write fence</text>
+        <text x="196" y="338" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">guard write allowlist</text>
+        <text x="456" y="320" fill="#12141c" font-size="11" font-family="'Geist', system-ui, sans-serif">Every write except the run lock and today&#x27;s dated report:</text>
+        <text x="456" y="336" fill="#12141c" font-size="11" font-family="'Geist', system-ui, sans-serif">baselines, the live registry and guard.log stay untouched.</text>
+        <rect x="136" y="360" width="784" height="72" fill="#ffffff"/>
+        <line x1="136" y1="360" x2="920" y2="360" stroke="#e3e6ef" stroke-width="1"/>
+        <text x="152" y="393" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">05</text>
+        <text x="196" y="393" fill="#12141c" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif">Defang on ingestion</text>
+        <text x="196" y="410" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">core/scripts/defang.py rules</text>
+        <text x="456" y="392" fill="#12141c" font-size="11" font-family="'Geist', system-ui, sans-serif">Live links, images, raw HTML and URLs in fetched text: each lands</text>
+        <text x="456" y="408" fill="#12141c" font-size="11" font-family="'Geist', system-ui, sans-serif">in an inert code span, with http turned into hxxp.</text>
+        <rect x="136" y="432" width="784" height="72" fill="#ffffff"/>
+        <line x1="136" y1="432" x2="920" y2="432" stroke="#e3e6ef" stroke-width="1"/>
+        <text x="152" y="465" fill="#5d6280" font-size="8" font-weight="500" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">06</text>
+        <text x="196" y="465" fill="#12141c" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif">Owner gate</text>
+        <text x="196" y="482" fill="#5d6280" font-size="9" font-family="'Geist Mono', ui-monospace, monospace">[x] adopt · full mode</text>
+        <text x="456" y="464" fill="#12141c" font-size="11" font-family="'Geist', system-ui, sans-serif">Any adoption you did not mark: a report changes nothing until you</text>
+        <text x="456" y="480" fill="#12141c" font-size="11" font-family="'Geist', system-ui, sans-serif">tick its line, and the baseline advances only after the commit.</text>
+        <rect x="136" y="72" width="784" height="432" fill="none" stroke="rgba(93,98,128,0.55)" stroke-width="1"/>
+        <rect x="136" y="144" width="784" height="72" fill="none" stroke="#2563eb" stroke-width="1.4"/>
+        <text x="136" y="548" fill="#12141c" font-size="14" font-style="italic" font-family="'Instrument Serif', 'Noto Serif', serif">Shown as the local wrapper home wires it. Desktop and cloud homes enforce less; docs/capabilities.md says what each keeps.</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>
