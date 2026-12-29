@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/images/hero.png" alt="PM Operating System: the compounding loop. Notes captured in BACKLOG.md pass through /process-backlog, the daily /morning, the day's work and /session-review, then /weekly and /quarterly, all around knowledge/ and GOALS.md at the center." width="100%">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/hero.png">
+    <img src="docs/images/hero-loop.png" alt="PM Operating System: the compounding loop. Notes captured in BACKLOG.md pass through /process-backlog, the daily /morning, the day's work and /session-review, then /weekly and /quarterly, all around knowledge/ and GOALS.md at the center. A dot travels the loop clockwise, once every eight seconds." width="100%">
+  </picture>
 </p>
 
 <p align="center">
@@ -40,18 +43,11 @@ The daily /morning writes a journal, /weekly reads a week of journals and sessio
 > *Each session should leave the next one better informed.*
 
 <a name="whats-new"></a>
-## What's new in v2.3.0
+## What's new in v2.3.1
 
-v2.3.0 is the first release since v2.2.1. It carries two December waves, the lean currency wave and the mining wave, and a rewritten README with its detail moved to [docs/](docs/). The install and the daily commands are unchanged.
+The diagram at the top of the README now moves: a dot travels the compounding loop clockwise once every eight seconds and passes under each station. If your system asks for reduced motion, you see the still image instead. The install, the commands and the docs are the same as in v2.3.0, whose notes cover the December lean currency and mining waves and the rewritten docs: see [the v2.3.0 release](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.3.0).
 
-- **Every session loads less standing text.** `AGENTS.md` and `CLAUDE.md` were cut down with every behavior rule kept, and the 32 skill descriptions now say only what each skill does, when it triggers and which gates it applies. With the MCP tool descriptions, the text loaded at every session start fell from about 49.0 KB to 22.8 KB. A skill's full body still loads only when it runs.
-- **/morning asks once which tools you use.** It records calendar, email, Slack and meeting notes in `knowledge/connections.md` and does not ask again until you run `/morning setup`. An unattended run asks nothing. Items carried forward from an earlier plan are checked against the task list first.
-- **/meeting-sync writes one file per meeting, and People pages keep work facts only.** The sync skips a meeting it already wrote and lets you dismiss one for good. A People page holds name, email, role and employer from an explicit statement, what the person raised about the work, and the meeting history. Enrichment no longer infers communication style, decision-making style or trust. The Owner Notes section is yours alone to write.
-- **A /launch confirmation expires when its decision changes.** A one-way door confirmation records the decision it confirmed and is asked again once that decision changes. A No-Go writes `shelved.md` before a project is archived or paused, and a pre-mortem Go sets a dated kill-or-continue check that /morning lists first once it is due.
-- **MCP results are strict JSON.** Non-finite numbers become null and dates are ISO text. Project rows gain `outcome_kind`, `outcome_ref` and `outcome`, and every key that existed before is still there.
-- **The adapter build keeps files it did not write.** `build_adapters.py` overwrites a file only when its manifest or a generated-file marker proves the build wrote it; `--force` overrides. The validator now has 57 checks, rejects an unknown option with exit code 2, and reports the tool-grant check (check 57) as a warning only.
-
-The two ledgers list every change with its source and proof: [lean currency wave ledger](docs/ledger/2026-12-05-lean-currency-wave.md) and [mining wave ledger](docs/ledger/2026-12-07-mining-wave.md).
+From this version on, a GitHub workflow publishes the release after each push to `main`, with this section as the release notes.
 
 ---
 
@@ -130,13 +126,14 @@ claude
 <a name="release-history"></a>
 ## Release history
 
-Every publish to `main` gets a GitHub release. The notes of v2.1.0 to v2.2.1 describe a `/plugin` install the current tree no longer has; install by cloning as shown above. Between v2.2.1 and v2.3.0, changes reached `main` as dated waves without a version number; each wave's ledger in [docs/ledger/](docs/ledger/) lists its changes.
+Every publish to `main` gets a GitHub release, published by `.github/workflows/release.yml` with the What's new section above as its notes. The notes of v2.1.0 to v2.2.1 describe a `/plugin` install the current tree no longer has; install by cloning as shown above. Between v2.2.1 and v2.3.0, changes reached `main` as dated waves without a version number; each wave's ledger in [docs/ledger/](docs/ledger/) lists its changes.
 
 <details>
 <summary>All releases</summary>
 
 | Version | Date | Summary |
 |---|---|---|
+| [v2.3.1](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.3.1) | 2026-12-29 | The README diagram animates, and a workflow publishes each release |
 | [v2.3.0](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.3.0) | 2026-12-10 | First release since v2.2.1: the lean currency and mining waves below, and the README rewritten with eight docs pages and redrawn diagrams |
 | [unversioned](docs/ledger/2026-12-07-mining-wave.md) | 2026-12-07 (published 2026-12-09) | Mining wave: 46 candidates adopted, standing text cut from about 49.0 KB to 22.8 KB, strict JSON from the MCP server, one meeting file per meeting, People pages with work facts only |
 | [unversioned](docs/ledger/2026-12-05-lean-currency-wave.md) | 2026-12-05 (published 2026-12-07) | Lean currency wave: Claude roster refresh, Codex tiers off retired models, ask-once connections for /morning, safer frontmatter writes |

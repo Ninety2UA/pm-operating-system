@@ -1,0 +1,83 @@
+# Publishes the GitHub release for the version the README names.
+#
+# Runs after every push to main, and by hand (Actions tab, "Run workflow"; give
+# a commit as `ref` to release a version whose run was skipped or cancelled).
+# The version, title and notes come from README.md through
+# core/scripts/release_notes.py: the "What's new in vX.Y.Z" heading names the
+# version and its section is the notes; the newest Release history row is the
+# title. Outcomes:
+#   - no release for that version yet: tag the commit and publish the release
+#     (GitHub marks it Latest only when it is the newest version);
+#   - already released on this commit: nothing to do (a re-run);
+#   - already released on an older commit: fail, because new code reached main
+#     without a new version. Bump the README's What's new and its Release history
+#     row, publish again, and this workflow releases the new version.
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Commit or branch to release. Defaults to main."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          fetch-depth: 0 # tags, so an existing tag's commit can be compared with this one
+          persist-credentials: false
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          VERSION=$(python3 core/scripts/release_notes.py --field version --repo-url "$REPO_URL")
+          TAG="v$VERSION"
+          HEAD_SHA=$(git rev-parse HEAD)
+
+          if VIEW=$(gh release view "$TAG" 2>&1); then
+            if ! git rev-parse -q --verify "refs/tags/$TAG^{commit}" >/dev/null; then
+              echo "::error::a release $TAG exists without a tag (a draft?). Publish or delete it, then rerun."
+              exit 1
+            fi
+            TAG_SHA=$(git rev-list -n1 "$TAG")
+            if [ "$TAG_SHA" = "$HEAD_SHA" ]; then
+              echo "$TAG is already released on this commit; nothing to do"
+              exit 0
+            fi
+            echo "::error::$TAG is already released on $TAG_SHA, and this commit is $HEAD_SHA. Bump the README's What's new version and its Release history row, then publish again."
+            exit 1
+          elif [ "$VIEW" != "release not found" ]; then
+            echo "::error::could not check for release $TAG: $VIEW"
+            exit 1
+          fi
+
+          TITLE=$(python3 core/scripts/release_notes.py --field title --repo-url "$REPO_URL")
+          python3 core/scripts/release_notes.py --field notes --repo-url "$REPO_URL" > "$RUNNER_TEMP/notes.md"
+
+          if git rev-parse -q --verify "refs/tags/$TAG^{commit}" >/dev/null; then
+            if [ "$(git rev-list -n1 "$TAG")" != "$HEAD_SHA" ]; then
+              echo "::error::tag $TAG exists on another commit with no release. Bump the version instead of reusing the tag."
+              exit 1
+            fi
+            gh release create "$TAG" --verify-tag --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "$TAG" --target "$HEAD_SHA" --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+          echo "published $TITLE"

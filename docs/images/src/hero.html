@@ -35,6 +35,13 @@
     .hub-name { fill: var(--paper); font: 600 16px var(--sans); text-anchor: middle; }
     .hub-sub { fill: var(--paper); font: 400 12px var(--mono); text-anchor: middle; }
     .legend { fill: var(--muted); font: 400 12px var(--mono); }
+    /* Flow token: one decorative dot that orbits the ring once every 8 s and passes under each station.
+       Hidden under reduced motion and in print; the static PNG is captured with reduced motion on. */
+    .token { transform-box: view-box; transform-origin: 632px 312px; animation: orbit 8s linear infinite; }
+    .token circle { fill: var(--accent); stroke: var(--paper); stroke-width: 2; }
+    @keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { [data-motion-decorative] { display: none !important; } }
+    @media print { [data-motion-decorative] { display: none !important; } }
   </style>
 </head>
 <body>
@@ -74,6 +81,9 @@
       <path class="spoke" d="M632 496 V362" marker-end="url(#arrow-soft)"/>
       <path class="spoke" d="M499.426 388.000 L550.594 359.000" marker-end="url(#arrow-soft)"/>
       <path class="spoke" d="M499.426 236.000 L550.594 265.000" marker-end="url(#arrow-soft)"/>
+
+      <!-- Flow token on the ring, drawn before the stations so it passes under them. -->
+      <g class="token" data-motion-decorative aria-hidden="true" focusable="false"><circle cx="632" cy="96" r="7"/></g>
 
       <!-- Legend: bottom-left strip, clear of the ring. -->
       <line x1="40" y1="524.5" x2="480" y2="524.5" stroke="#e3e6ef" stroke-width="1"/>
