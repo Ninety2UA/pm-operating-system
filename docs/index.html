@@ -142,6 +142,7 @@
       border: 1px solid rgba(59,130,246,.25); background: rgba(59,130,246,.08);
       margin-bottom: 28px; letter-spacing: .03em;
     }
+    a.hero-badge:hover, a.hero-badge:focus-visible { color: var(--text-primary); border-color: var(--accent-light); background: rgba(59,130,246,.16); }
     .hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
     .hero h1 {
       font-size: clamp(2.5rem, 6vw, 4.2rem); font-weight: 800;
@@ -582,7 +583,7 @@
 <!-- HERO -->
 <section class="hero" id="overview">
   <div class="container">
-    <div class="hero-badge reveal"><span class="dot"></span> Claude Code Plugin</div>
+    <a href="https://github.com/Ninety2UA/pm-operating-system/releases/latest" class="hero-badge reveal" target="_blank" rel="noopener"><span class="dot"></span> See the latest release</a>
     <h1 class="reveal">PM Operating<br>System</h1>
     <p class="hero-sub reveal">A Claude Code configuration that gives your AI assistant a structured productivity layer. Goals, tasks, projects, pipeline evaluation, and compounding knowledge — all in plain markdown. Runs in Claude Code, Codex CLI, Cursor, and Antigravity via the open Agent Skills standard.</p>
     <div class="hero-actions reveal">
@@ -1213,6 +1214,7 @@
   <div class="container">
     <div class="footer-links">
       <a href="https://github.com/Ninety2UA/pm-operating-system" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://github.com/Ninety2UA/pm-operating-system/releases/latest" target="_blank" rel="noopener">Latest release</a>
       <a href="https://github.com/Ninety2UA/pm-operating-system/issues" target="_blank" rel="noopener">Issues</a>
       <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT License</a>
     </div>

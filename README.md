@@ -43,11 +43,9 @@ The daily /morning writes a journal, /weekly reads a week of journals and sessio
 > *Each session should leave the next one better informed.*
 
 <a name="whats-new"></a>
-## What's new in v2.3.1
+## What's new in v2.3.2
 
-The diagram at the top of the README now moves: a dot travels the compounding loop clockwise once every eight seconds and passes under each station. If your system asks for reduced motion, you see the still image instead. The install, the commands and the docs are the same as in v2.3.0, whose notes cover the December lean currency and mining waves and the rewritten docs: see [the v2.3.0 release](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.3.0).
-
-From this version on, a GitHub workflow publishes the release after each push to `main`, with this section as the release notes.
+The [website](https://ninety2ua.github.io/pm-operating-system/) now links to the latest release, at the top of the page and in the footer. The link at the top replaces a label that called PM OS a Claude Code plugin; you install it by cloning the repository. The install, the commands and the skills are the same as in [v2.3.1](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.3.1).
 
 ---
 
@@ -133,6 +131,7 @@ Every publish to `main` gets a GitHub release, published by `.github/workflows/r
 
 | Version | Date | Summary |
 |---|---|---|
+| [v2.3.2](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.3.2) | 2026-12-29 | The website links to the latest release |
 | [v2.3.1](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.3.1) | 2026-12-29 | The README diagram animates, and a workflow publishes each release |
 | [v2.3.0](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.3.0) | 2026-12-10 | First release since v2.2.1: the lean currency and mining waves below, and the README rewritten with eight docs pages and redrawn diagrams |
 | [unversioned](docs/ledger/2026-12-07-mining-wave.md) | 2026-12-07 (published 2026-12-09) | Mining wave: 46 candidates adopted, standing text cut from about 49.0 KB to 22.8 KB, strict JSON from the MCP server, one meeting file per meeting, People pages with work facts only |
