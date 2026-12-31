@@ -245,7 +245,6 @@ DOCUMENTED_MCP_TOOLS = {
     "mcp__manager-ai__list_projects", "mcp__manager-ai__get_pipeline_status",
     "mcp__manager-ai__get_project_artifacts", "mcp__manager-ai__get_project_summary",
     "mcp__manager-ai__get_system_status", "mcp__manager-ai__process_backlog_with_dedup",
-    "mcp__manager-ai__get_watcher_status",
 }
 for md_file in list((ROOT / ".claude/skills").rglob("*.md")) + list((ROOT / ".claude/agents").glob("*.md")) + list((ROOT / ".claude/commands").glob("*.md")):
     content = md_file.read_text()
@@ -316,7 +315,7 @@ hooks_dir = ROOT / ".claude/hooks"
 if hooks_dir.exists():
     referenced = (ROOT / ".claude/settings.json").read_text()
     # Hooks wired locally (settings.local.json is per-machine, gitignored)
-    # count as referenced — setup wires the report-only guard there.
+    # count as referenced.
     _local_settings = ROOT / ".claude/settings.local.json"
     if _local_settings.exists():
         referenced += _local_settings.read_text()
@@ -325,10 +324,6 @@ if hooks_dir.exists():
         # companion docs — every hook ships script + doc + test).
         if not h.is_file(): continue
         if h.suffix in (".log", ".md") or h.name.startswith("."): continue
-        # The report-only guard ships committed-but-unwired by design
-        # (KTD-5): CI and skip-adopters must stay green. Check 39's
-        # guard-wiring check validates the local wiring when present.
-        if h.name == "report-only-guard.sh": continue
         if h.name not in referenced:
             fail("hook-orphan", f".claude/hooks/{h.name} not referenced in settings.json")
 
@@ -796,7 +791,7 @@ if (ROOT / ".agents" / "skills").exists():
 else:
     warn("adapter-parity", "adapters not generated — run: uv run core/scripts/build_adapters.py")
 
-# ─── 39-57. Modernized-bar enforcement (U14) ─────────────────────
+# ─── 39-55. Modernized-bar enforcement (U14) ─────────────────────
 # Extracted to validate_checks.py so each is fixture-testable in isolation
 # (core/scripts/tests/test_validate_checks.py). Fail-class first, then warns.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -820,9 +815,9 @@ try:
 
     for msg in vc.check_tracked_secret_scan(ROOT):
         fail("secret-scan", msg)
-    for msg in vc.check_guard_wiring(ROOT):
-        fail("guard-wiring", msg)
-    # 53-56 (2026-12 mining wave); check 57 is the tool-grant warning below
+    for msg in vc.check_local_hook_wiring(ROOT):
+        fail("hook-wiring", msg)
+    # 51-54 (2026-12 mining wave); check 55 is the tool-grant warning below
     for msg in vc.check_skill_description_length(ROOT):
         fail("description-cap", msg)
     for msg in vc.check_host_builtin_names(ROOT):
@@ -832,18 +827,12 @@ try:
     for msg in vc.check_verdict_vocabulary(ROOT):
         fail("verdict-vocab", msg)
 
-    for msg in vc.check_guard_wiring_timeout(ROOT):
-        warn("guard-wiring", msg)
     for msg in vc.check_secret_bypass_instructions(ROOT):
         warn("secret-bypass", msg)
     for msg in vc.check_backup_coverage(ROOT):
         warn("backup-coverage", msg)
-    for msg in vc.check_currency_lock_ignored(ROOT):
-        warn("lock-hygiene", msg)
     for msg in vc.check_ledger_links(ROOT):
         warn("ledger-link", msg)
-    for msg in vc.check_live_registry(ROOT):
-        warn("live-registry", msg)
     for msg in vc.check_skill_size(ROOT):
         warn("skill-size", msg)
     for msg in vc.check_granted_tools(ROOT):
@@ -858,8 +847,8 @@ except Exception as e:
     fail("u14-checks", f"enforcement checks errored: {e}")
 
 # --staleness-report: a local-only warn mode over gitignored data (KTD5),
-# seven sections: project specs with retired model IDs (R17), watcher reports
-# older than 14 days, projects whose Progress Log never records their status,
+# six sections: project specs with retired model IDs (R17), projects whose
+# Progress Log never records their status,
 # archived or paused projects with no shelved.md write-up,
 # unfilled template tokens under projects/ and tasks/, synthesized
 # artifacts whose `sources:` pointer is missing or dangling, and decision

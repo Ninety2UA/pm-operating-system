@@ -30,10 +30,9 @@ knowledge/voice-guide.md
 !knowledge/README.md
 !knowledge/.gitkeep
 
-# Watcher live state: baselines, live registry, reports, lock (KTD-2).
-# The directory ships via .gitkeep; everything inside is per-machine state.
-knowledge/currency/**
-!knowledge/currency/.gitkeep
+# Reports of the two watcher skills removed in v2.4.0. They stay private on
+# machines that still hold them.
+knowledge/currency/
 # Meeting-sync cursor (runtime-created, per-machine)
 knowledge/.granola-sync.json
 

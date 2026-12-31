@@ -200,8 +200,7 @@ def home_tilde(path: str, home: str) -> str:
 
 def check_tiering_presence(root: Path | str) -> list[str]:
     """Every skill/agent/command carries a deliberate `model:` assignment
-    (a pin or explicit `inherit`). The two watcher skills, pinned at
-    creation, pass."""
+    (a pin or explicit `inherit`)."""
     root = Path(root)
     fails = []
     for f in sorted(_frontmatter_md(root)):
@@ -305,7 +304,7 @@ _SECRET_PATTERNS = (
                 r"(?:['\"][^'\"]{6,}['\"]|[^\s'\"#]{8,})"),
      "credential assignment"),
 )
-_SECRET_SCAN_ROOTS = ("docs/ledger", "docs/capabilities.md", "core/watchers")
+_SECRET_SCAN_ROOTS = ("docs/ledger", "docs/capabilities.md")
 _ALLOW_ESCAPE = "# secret-scan: allow"
 
 
@@ -338,17 +337,14 @@ def check_tracked_secret_scan(root: Path | str) -> list[str]:
     return fails
 
 
-# ── guard-wiring (KTD-5) ─────────────────────────────────────────────────────
-def check_guard_wiring(root: Path | str) -> list[str]:
-    """Wiring is NEVER required — the committed-but-unwired guard (and a
-    skip-adopter with no guard at all) always passes. But when
-    settings.local.json wires any command hook, that hook must resolve to an
-    existing, executable script, whatever it points at."""
+# ── local hook wiring ────────────────────────────────────────────────────────
+def check_local_hook_wiring(root: Path | str) -> list[str]:
+    """Local wiring is never required. But when settings.local.json wires a
+    command hook, that hook must resolve to an existing, executable script,
+    whatever it points at."""
     import os
     root = Path(root)
     fails = []
-    # Any command hook wired locally must resolve to an existing, executable
-    # script — this subsumes the guard and never requires it to be wired.
     for hk in _local_command_hooks(root):
         cmd = hk.get("command", "")
         if not isinstance(cmd, str):
@@ -428,35 +424,6 @@ def check_ledger_links(root: Path | str) -> list[str]:
     return warns
 
 
-def check_live_registry(root: Path | str) -> list[str]:
-    """Warn when a present live registry fails schema validation."""
-    root = Path(root)
-    reg = root / "knowledge" / "currency" / "repo-registry.json"
-    if not reg.exists():
-        return []
-    currency = _currency_module()
-    try:
-        data = json.loads(reg.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError) as e:
-        return [f"live registry unreadable: {e}"]
-    return [f"live registry: {e}" for e in currency.validate_registry(data)]
-
-
-def check_currency_lock_ignored(root: Path | str) -> list[str]:
-    """Warn if the currency lock is not gitignored (check 35 covers only
-    .claude/*.lock — this lock lives under knowledge/currency/)."""
-    root = Path(root)
-    lock = "knowledge/currency/currency.lock"
-    try:
-        r = subprocess.run(["git", "check-ignore", lock], cwd=root,
-                           capture_output=True, timeout=10)
-        if r.returncode != 0:
-            return [f"{lock} is not gitignored (KTD-6 lock hygiene)"]
-    except Exception:
-        pass
-    return []
-
-
 # ── skill size (warn) — ops/decisions/2026-12-05-cli-watch.md D-005 ─────────
 SKILL_LINE_BUDGET = 500  # the Agent Skills spec's body guidance
 
@@ -475,14 +442,9 @@ def check_skill_size(root: Path | str) -> list[str]:
     return warns
 
 
-# ── guard-wiring timeout notice (warn, KTD6) ─────────────────────────────────
-_GUARD_TIMEOUT_FLOOR = 600  # the platform default for a PreToolUse command hook
-
-
 def _local_command_hooks(root: Path):
     """Yield the command-hook dicts wired in .claude/settings.local.json;
-    nothing when the file is absent or malformed (same tolerance as
-    check_guard_wiring, which stays the fail-class owner of wiring)."""
+    nothing when the file is absent or malformed."""
     local = root / ".claude" / "settings.local.json"
     if not local.exists():
         return
@@ -502,30 +464,6 @@ def _local_command_hooks(root: Path):
             for hk in cfg.get("hooks", []) or []:
                 if isinstance(hk, dict) and hk.get("type") == "command":
                     yield hk
-
-
-def check_guard_wiring_timeout(root: Path | str) -> list[str]:
-    """Warn when the wired report-only guard declares an explicit `timeout`
-    below the platform default. A host-side hook timeout is fail-open, so a
-    lower value narrows the window in which the guard's own stall budget
-    can deny; the documented wiring block carries no timeout (KTD6).
-    Absent or >= 600 is silent."""
-    root = Path(root)
-    warns = []
-    for hk in _local_command_hooks(root):
-        cmd = hk.get("command", "")
-        if not isinstance(cmd, str) or "report-only-guard.sh" not in cmd:
-            continue
-        t = hk.get("timeout")
-        if isinstance(t, bool) or not isinstance(t, (int, float)):
-            continue
-        if t < _GUARD_TIMEOUT_FLOOR:
-            warns.append(f"settings.local.json wires the report-only guard "
-                         f"with timeout {t:g} < {_GUARD_TIMEOUT_FLOOR} — a "
-                         f"host-side hook timeout is fail-open; drop it so "
-                         f"the platform default applies and the guard's own "
-                         f"stall budget is what denies")
-    return warns
 
 
 # ── secret-bypass lint (warn, R10) ───────────────────────────────────────────
@@ -555,10 +493,7 @@ def _credential_glob_re(glob: str) -> re.Pattern:
     return re.compile(left + body + right)
 
 
-# Declared ONCE: one entry per literal of the guard's `credential_shaped()`
-# case block (.claude/hooks/report-only-guard.sh), in the guard's order. The
-# parity test parses that block from disk and asserts the key set matches.
-# Keys are the bash globs — the only thing a message ever echoes.
+# Keys are shell globs — the only thing a message ever echoes.
 CREDENTIAL_PATH_PATTERNS: dict[str, re.Pattern] = {
     glob: _credential_glob_re(glob) for glob in (
         "*/.ssh", "*/.ssh/*", "*id_rsa*", "*id_ed25519*", "*id_ecdsa*",
@@ -668,8 +603,7 @@ def _match_credential_near_verb(item: str, verbs) -> tuple[list[str], str | None
 
 def check_secret_bypass_instructions(root: Path | str) -> list[str]:
     """Warn on catalog prose that tells an agent to read a credential-shaped
-    path — the report-only guard denies exactly these reads at marker time,
-    so the instruction is a bypass the guard cannot honour. Scans per
+    path. Scans per
     paragraph / list item (prose wraps); an imperative read verb within
     60 characters before a credential path flags unless a negation sits
     within three tokens before the verb or the item carries
@@ -698,8 +632,8 @@ def check_secret_bypass_instructions(root: Path | str) -> list[str]:
             if labels:
                 warns.append(f"{f.relative_to(root)}:{line_no}: instructs "
                              f"`{verb}` on a credential-shaped path "
-                             f"({', '.join(labels)}) — the guard denies that "
-                             f"read; negate it, switch to printenv, or mark "
+                             f"({', '.join(labels)}); "
+                             f"negate it, switch to printenv, or mark "
                              f"`# secret-scan: allow`")
     return warns
 
@@ -856,45 +790,9 @@ def staleness_report(root: Path | str) -> list[str]:
 
 
 # ── staleness report extensions (local mode only, KTD5) ──────────────────────
-_WATCHER_MAX_AGE_DAYS = 14
 _RATCHET_STEMS = {"active": "activ", "paused": "paus", "archived": "archiv"}
 _DATED_LOG_LINE_RE = re.compile(r"^\s*[-*]\s*(?:\*\*)?\d{4}-\d{2}-\d{2}")
 _PROGRESS_HEADING_RE = re.compile(r"(?im)^##\s+Progress Log\s*$")
-
-
-def _currency_module():
-    try:
-        import currency
-    except ImportError:
-        import sys
-        sys.path.insert(0, str(Path(__file__).resolve().parent))
-        import currency
-    return currency
-
-
-def watcher_report_staleness(root: Path | str, today: date | None = None,
-                             max_age_days: int = _WATCHER_MAX_AGE_DAYS) -> list[str]:
-    """Per watcher, flag the newest completed report when it is older than
-    `max_age_days` — a watcher that silently stopped firing looks green to
-    every point-in-time check. Silent for a watcher with no completed
-    report (a first run is not stale). Reads gitignored data: local mode."""
-    root = Path(root)
-    reports = root / "knowledge" / "currency" / "reports"
-    if not reports.is_dir():
-        return []
-    today = today or date.today()
-    currency = _currency_module()
-    flags = []
-    for wdir in sorted(p for p in reports.iterdir() if p.is_dir()):
-        done = currency.completed_reports(wdir)  # oldest → newest
-        if not done:
-            continue
-        newest = done[-1]
-        age = (today - date.fromisoformat(newest.stem)).days
-        if age > max_age_days:
-            flags.append(f"{wdir.name}: newest completed report {newest.name} "
-                         f"is {age} days old (threshold {max_age_days})")
-    return flags
 
 
 def _section(text: str, heading_re: re.Pattern) -> str:
@@ -1824,15 +1722,13 @@ def check_granted_tools(root: Path | str) -> list[str]:
 
 
 def staleness_sections(root: Path | str) -> list[tuple[str, list[str]]]:
-    """The local-mode report as (title, flags) sections, seven of them.
+    """The local-mode report as (title, flags) sections, six of them.
     Everything here reads gitignored data, so none of it is ever a
     default-run warning (KTD7). Each section runs on its own: one that raises
-    reports the error class as its single flag and the other six still
+    reports the error class as its single flag and the other five still
     print (the error text can quote private data, so it never travels)."""
     sections = (
         ("Retired model IDs in project specs", staleness_report),
-        (f"Watcher reports older than {_WATCHER_MAX_AGE_DAYS} days",
-         watcher_report_staleness),
         ("Projects whose Progress Log never records their status (ratchet)",
          project_progress_ratchet),
         ("Archived or paused projects with no shelved.md write-up",

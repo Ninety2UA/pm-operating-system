@@ -77,7 +77,6 @@ What needs to be done and why.
 | `get_project_artifacts` | Check which artifacts exist for a project |
 | `get_project_summary` | Aggregate project stats |
 | `get_system_status` | Full dashboard |
-| `get_watcher_status` | Currency watcher status — last report, days since, undecided candidates |
 | `process_backlog_with_dedup` | Duplicate detection across tasks/ AND projects/ |
 
 ## Configuration

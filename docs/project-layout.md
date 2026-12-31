@@ -8,14 +8,14 @@ Where everything lives in a PM OS clone, which hooks run, and what you can chang
 pm-operating-system/
 |
 |-- .claude/
-|   |-- skills/                  32 skills
+|   |-- skills/                  30 skills
 |   |   |-- morning/SKILL.md
 |   |   |-- weekly/SKILL.md
 |   |   |-- launch/SKILL.md
 |   |   |-- prd/SKILL.md
 |   |   |-- spec/SKILL.md
 |   |   |-- validate-project/SKILL.md
-|   |   +-- ...                  (26 more)
+|   |   +-- ...                  (24 more)
 |   |
 |   |-- commands/                1 standalone slash command
 |   |   +-- analyze.md
@@ -27,9 +27,7 @@ pm-operating-system/
 |   |
 |   |-- hooks/
 |   |   |-- init-workspace.sh      SessionStart bootstrap (wired in settings.json)
-|   |   |-- pre-compact-reflect.sh PreCompact nudge to offer /session-review (wired in settings.json)
-|   |   |-- report-only-guard.sh   PreToolUse backstop for scheduled watcher runs (wired by hand, local only)
-|   |   +-- report-only-guard.md   How to wire the guard
+|   |   +-- pre-compact-reflect.sh PreCompact nudge to offer /session-review (wired in settings.json)
 |   |
 |   |-- settings.json            Hook wiring (committed)
 |   +-- settings.local.json      Per-user permissions + plugin enablement (gitignored)
@@ -39,11 +37,10 @@ pm-operating-system/
 |-- .cursor/agents/              Generated Cursor subagents (committed)
 |
 |-- core/
-|   |-- mcp/                     manager-ai MCP server (11 tools + dedup)
+|   |-- mcp/                     manager-ai MCP server (10 tools + dedup)
 |   |-- scripts/                 Validator, adapter build, install_for.py, tests
-|   |-- watchers/                Seed registry for /repo-watch
 |   |-- templates/               .gitignore template setup.sh copies
-|   +-- CODING_STANDARDS.md      Review criteria for core/ (validator-check contract, guard floors, tests must be able to fail)
+|   +-- CODING_STANDARDS.md      Review criteria for core/ (validator-check contract, writes, tests must be able to fail)
 |
 |-- library/                     Reusable artifact catalog
 |-- examples/                    Tutorials (session evals, voice training)
@@ -73,7 +70,6 @@ pm-operating-system/
 |---|---|---|---|
 | `init-workspace.sh` | SessionStart | `.claude/settings.json` | Creates the workspace directories, plus `BACKLOG.md`, `GOALS.md` and the layout READMEs when they are missing. It runs only where `AGENTS.md`, an `.mcp.json` naming manager-ai and `core/mcp/server.py` sit together, and never blocks the session |
 | `pre-compact-reflect.sh` | PreCompact | `.claude/settings.json` | Before a long conversation is compacted, reminds the assistant to offer `/session-review`; stays silent when today already has a session review |
-| `report-only-guard.sh` | PreToolUse | Not wired by default; you add it to `.claude/settings.local.json` | Fail-closed guard for scheduled report-only watcher runs ([Hardened automation path](staying-current.md#hardened-automation-path)). Wiring steps: `.claude/hooks/report-only-guard.md` |
 
 ## Customization
 

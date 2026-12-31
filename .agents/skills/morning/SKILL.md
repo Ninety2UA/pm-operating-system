@@ -5,7 +5,7 @@ description: |-
 argument-hint: "[quick | setup | check <tool>]"
 metadata:
   generated_from: ".claude/skills/morning/SKILL.md"
-  source_sha256: "76f7d846357f6ccf8081646ba15481819a4eafe31ac98a2438b324eae73ede36"
+  source_sha256: "eb2f5e260624d7cdfd3227e3d9b6030c39233ce788933a33959faeacd4ac8d95"
   x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
@@ -71,17 +71,6 @@ When Step 0a recorded meeting notes as `connected` through Granola and found the
 Fold the sync's result into the summary, including the count of people pages it reports leaving unreviewed: show "N people pages unreviewed this run" with a pointer to the people-review step in `/quarterly`. This standup never opens a people page itself; the count comes back from the sync. (RW-2026-09-12-25)
 
 Run `/meeting-sync` Steps 0 to 7 here, in this session and before Step 2, writing its cursor (Step 5) last as that step says. The standup waits for the sync, so its people-page count is known when the summary is written.
-
-## Step 1b: Currency check (read-only, silent-degrade)
-
-One line on framework currency, mirroring Step 1's degrade pattern:
-
-1. Call the `get_watcher_status` tool (manager-ai MCP server). If it returns, show:
-   `Currency: cli <days_since>d ago (<undecided> undecided) · repo <days_since>d ago (<undecided> undecided)` — or `Currency: no watcher runs yet — run /cli-watch or /repo-watch` when both are null.
-2. If the MCP server is unavailable or lacks the tool (older server), fall back to listing `knowledge/currency/reports/*/` for the newest COMPLETED report (final `YYYY-MM-DD.md` name AND a `<!-- report-complete:` trailer — skip trailerless files; a crashed run must never be surfaced as current).
-3. If neither works, skip the line silently — never block the standup.
-
-This step is read-only and states what it could not see (e.g. "repo watcher: no completed reports") rather than guessing. It never runs a watcher itself.
 
 ## Step 2: Execution layer
 

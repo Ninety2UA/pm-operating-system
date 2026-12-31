@@ -12,7 +12,7 @@ cd pm-operating-system
 ./setup.sh
 ```
 
-`setup.sh` creates your workspace directories (`tasks/`, `projects/`, `knowledge/`, `library/`) and a `BACKLOG.md`. It asks five questions about your role, vision and priorities, writes your `GOALS.md` from the answers, and offers to install Playwright for `/make-slides`. It ends with an explicit automation choice: run the currency watchers' report-only checks on a local schedule (launchd, cron or Desktop scheduled tasks), in the cloud (claude.ai routines, after a disclosure checklist), or skip. Skip is the default, and a non-interactive run selects it, so nothing runs unattended unless you choose it. See [Staying current](staying-current.md) for what each choice guarantees.
+`setup.sh` creates your workspace directories (`tasks/`, `projects/`, `knowledge/`, `library/`) and a `BACKLOG.md`. It asks five questions about your role, vision and priorities, writes your `GOALS.md` from the answers, and offers to install Playwright for `/make-slides`. It schedules nothing.
 
 `setup.sh` does not install the MCP server's dependencies. They install the first time your host starts the server with `uv run`.
 
@@ -57,7 +57,7 @@ cd core/mcp && uv sync && cd ../..
 
 # Create workspace
 mkdir -p tasks/archive projects \
-  knowledge/{research/projects,research/topics,meetings,journals,session-reviews,decisions,people,reference,voice-samples,updates,decks,currency/reports/cli,currency/reports/repo} \
+  knowledge/{research/projects,research/topics,meetings,journals,session-reviews,decisions,people,reference,voice-samples,updates,decks} \
   library/{prompts,systems,skills,agents,commands}
 
 # Set your goals
@@ -68,7 +68,7 @@ You can also skip the `mkdir`. When a Claude Code session starts in the reposito
 
 ## MCP Server
 
-The manager-ai MCP server gives the assistant 11 tools for tasks and projects ([list of tools](skills.md#mcp-tools-reference)). The committed `.mcp.json` at the repository root registers it, along with the Granola server:
+The manager-ai MCP server gives the assistant 10 tools for tasks and projects ([list of tools](skills.md#mcp-tools-reference)). The committed `.mcp.json` at the repository root registers it, along with the Granola server:
 
 ```json
 {
@@ -100,7 +100,7 @@ Granola is optional and needs its own sign-in. [Integrations](integrations.md) c
 
 PM OS is authored for Claude Code and built on three open standards, so it runs in OpenAI Codex CLI, Cursor, Google Antigravity and other conformant tools without a rewrite:
 
-- **Skills.** All 32 skills, plus the 3 agents and the `analyze` command, are generated into a committed `.agents/skills/` tree that these tools read natively.
+- **Skills.** All 30 skills, plus the 3 agents and the `analyze` command, are generated into a committed `.agents/skills/` tree that these tools read natively.
 - **Instructions.** `AGENTS.md` is the shared, tool-neutral operating manual; `CLAUDE.md` is a thin Claude-specific layer on top of it.
 - **Tools.** The `manager-ai` MCP server works in every host.
 

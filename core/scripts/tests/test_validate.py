@@ -45,7 +45,7 @@ def test_tool_count_messages_name_the_list_that_holds_the_tools(tmp_path):
         env={**os.environ, "PERSONAL_OS_ROOT": str(root)},
     )
     out = proc.stdout
-    assert "server.py registers 12 tools; validate.py's DOCUMENTED_MCP_TOOLS list holds 11" in out, out[-3000:]
+    assert "server.py registers 11 tools; validate.py's DOCUMENTED_MCP_TOOLS list holds 10" in out, out[-3000:]
     assert "server.py registers 'extra_tool', which validate.py's DOCUMENTED_MCP_TOOLS list lacks" in out
     assert "AGENTS.md documents" not in out and "not in AGENTS.md list" not in out
 

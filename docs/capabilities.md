@@ -2,7 +2,7 @@
 
 Verified inventory of the Anthropic / Claude Code capability surface this
 framework builds on, plus the external-vendor facts the adapter generator
-and watchers depend on. Every row was verified against a live source on the
+depends on. Every row was verified against a live source on the
 date below; nothing here is assumed from memory.
 
 - **Verified:** 2026-09-11 (owner CLI: Claude Code v2.1.268; Desktop app 1.22209.3 present)
@@ -63,11 +63,11 @@ date below; nothing here is assumed from memory.
 |---|---|---|---|---|---|
 | sched.cron-insession | CronCreate/CronList/CronDelete: session-scoped prompts, 30-day expiry while the session runs (v2.1.330; was 7 days), ≤50/session, no disk persistence, fires between turns in the SAME session | claude-native | verified | none | code.claude.com/docs/en/scheduled-tasks |
 | sched.loop | `/loop` + ScheduleWakeup dynamic pacing; wakeups inherit the session's MCP + permission surface | claude-native | verified | 30-day expiry (v2.1.330) | code.claude.com/docs/en/scheduled-tasks |
-| sched.desktop | Desktop scheduled tasks: app-internal scheduler, fresh local session per fire, per-task working folder + permission mode + always-allow list, optional worktree; runs only while app open. Since v2.1.325 a scheduled task asks before it runs a skill that declares `allowed-tools` or hooks (both shipped watchers do) unless `Skill(name)` is in `permissions.allow`; PM OS ships no such rule, so adding it stays the adopter's choice | claude-native | verified | Desktop app required | code.claude.com/docs/en/desktop-scheduled-tasks |
-| sched.cloud-routines | Cloud routines: schedule via `/schedule` CLI or web; fresh clone per run from default branch; ≥1-hour interval; no permission prompts during runs; the clone carries no local MCP servers (the watchers need none), the guard applies only where it is wired locally in that clone, and the run is stateless — reports never land locally, so the next `/repo-watch` sees only the delta since the tracked seed | platform | verified | research preview; Pro/Max/Team/Enterprise + Claude Code on web enabled | code.claude.com/docs/en/routines |
+| sched.desktop | Desktop scheduled tasks: app-internal scheduler, fresh local session per fire, per-task working folder + permission mode + always-allow list, optional worktree; runs only while app open. Since v2.1.325 a scheduled task asks before it runs a skill that declares `allowed-tools` or hooks unless `Skill(name)` is in `permissions.allow`; PM OS ships no such rule, so adding it stays the adopter's choice | claude-native | verified | Desktop app required | code.claude.com/docs/en/desktop-scheduled-tasks |
+| sched.cloud-routines | Cloud routines: schedule via `/schedule` CLI or web; fresh clone per run from default branch; ≥1-hour interval; no permission prompts during runs; the clone carries no local MCP servers, a local hook applies only where it is wired in that clone, and the run is stateless: files it writes never land locally | platform | verified | research preview; Pro/Max/Team/Enterprise + Claude Code on web enabled | code.claude.com/docs/en/routines |
 | sched.cloud-writes | Routine pushes restricted to `claude/*` branches by default (per-repo unrestricted toggle); never local files; commits appear as the user's GitHub identity | platform | verified | none | code.claude.com/docs/en/routines |
 | sched.cloud-skills | Cloud sessions load project skills committed to the cloned repo's `.claude/skills/` (not `~/.claude/skills/`) | platform | verified | none | code.claude.com/docs/en/skills |
-| sched.headless | External scheduler → `claude -p` wrapper: full per-run enforcement via `--permission-mode dontAsk`, `--disallowedTools`, `--settings`, plus caller-set env; `--bare` would skip hooks/skills — do not use with the guard; `--permission-prompts none` (v2.1.259) denies anything that would prompt; `--restricted` (v2.1.248) removes WebFetch unless named in `--tools` and ignores project/local settings, so it is not usable for the watchers | claude-native | verified | none | code.claude.com/docs/en/headless, /cli-reference |
+| sched.headless | External scheduler → `claude -p` wrapper: full per-run enforcement via `--permission-mode dontAsk`, `--disallowedTools`, `--settings`, plus caller-set env; `--bare` would skip hooks/skills — do not use when a hook must run; `--permission-prompts none` (v2.1.259) denies anything that would prompt; `--restricted` (v2.1.248) removes WebFetch unless named in `--tools` and ignores project/local settings, so it does not suit a run that fetches | claude-native | verified | none | code.claude.com/docs/en/headless, /cli-reference |
 
 ### Per-home enforcement (the KTD-5 containment question)
 
@@ -77,10 +77,10 @@ per-run, without touching interactive sessions?
 
 | id | home | enforceable | marker (PreToolUse-observable) | notes |
 |---|---|---|---|---|
-| home.wrapper | External cron/launchd → `claude -p` + flags | yes — full profile by construction | yes — caller-set env (`CE_REPORT_ONLY=1`); hooks inherit parent env (documented) | the gold-standard local home; setup wires a launchd/cron wrapper. Direct-drive drill: put the marker on the guard process, `printf … \| CE_REPORT_ONLY=1 bash …guard.sh` (a pipeline `VAR=val cmd1` prefix binds only to `cmd1`) |
-| home.desktop | Desktop scheduled task | partial — per-task `dontAsk` mode denies anything outside allow rules; skill-level `disallowed-tools` applies; no per-run settings/env | no documented env marker; `permission_mode` field in hook stdin usable as a disclosed convention | offered with reduced-guarantee disclosure |
-| home.cloud | Cloud routine | partial-by-different-means — no tool permission system, but infra enforces: per-environment network allowlist (403 `host_not_allowed`), connector removal, `claude/*` branch scoping; cannot touch local files at all | yes — per-environment custom env vars (documented) + `CLAUDE_CODE_REMOTE=true` | cannot write a repo-visible report into the local checkout; reports surface via transcript or documented read-back; the clone carries no local MCP servers (the watchers need none), the guard applies only where wired locally in that clone, and the clone is stateless — reports never land locally, so the next `/repo-watch` sees only the delta since the tracked seed |
-| home.insession | In-session cron / `/loop` | no — prompt into the same session; inherits full session tool surface; skill-level `disallowed-tools` is the only narrowing | no — no documented signal distinguishes a cron/wakeup turn | not offered as an enforced option; disclosed-degraded only |
+| home.wrapper | External cron/launchd → `claude -p` + flags | yes — full profile by construction | yes — caller-set env; hooks inherit parent env (documented) | the local home with the fullest enforcement; PM OS schedules nothing itself |
+| home.desktop | Desktop scheduled task | partial — per-task `dontAsk` mode denies anything outside allow rules; skill-level `disallowed-tools` applies; no per-run settings/env | no documented env marker; `permission_mode` field in hook stdin usable as a disclosed convention | reduced guarantee |
+| home.cloud | Cloud routine | partial-by-different-means — no tool permission system, but infra enforces: per-environment network allowlist (403 `host_not_allowed`), connector removal, `claude/*` branch scoping; cannot touch local files at all | yes — per-environment custom env vars (documented) + `CLAUDE_CODE_REMOTE=true` | cannot write a repo-visible report into the local checkout; reports surface via transcript or documented read-back; the clone carries no local MCP servers, and a local hook applies only where it is wired in that clone |
+| home.insession | In-session cron / `/loop` | no — prompt into the same session; inherits full session tool surface; skill-level `disallowed-tools` is the only narrowing | no — no documented signal distinguishes a cron/wakeup turn | no enforcement of its own |
 
 ## Hooks and enforcement primitives
 
@@ -96,7 +96,7 @@ per-run, without touching interactive sessions?
 | skills.disallowed-tools | SKILL.md `disallowed-tools:` removes tools while the skill is active — a portable, home-independent profile core | claude-native | verified | none | code.claude.com/docs/en/skills |
 | sandbox.os | OS-level sandboxing: macOS Seatbelt built-in; `sandbox.network.allowedDomains` (no domains pre-allowed), `filesystem.denyRead`, `credentials.files/envVars` deny/mask | claude-native | verified | credentials v2.1.187+/2.1.199+; macOS/Linux only | code.claude.com/docs/en/sandboxing |
 
-## External vendor surfaces (adapter + watcher dependencies)
+## External vendor surfaces (adapter dependencies)
 
 | id | capability | class | status | gates | evidence |
 |---|---|---|---|---|---|
@@ -126,16 +126,14 @@ per-run, without touching interactive sessions?
 
 - **Unwatched coupling (accepted risk):** the Codex/Cursor model-vocabulary
   mapping tables in `core/scripts/build_adapters.py` encode external vendors'
-  naming. `repo-watch` watches the six mined repos, not Codex or Cursor
-  releases — vendor renames surface only when a consumer breaks or a manual
+  naming. Vendor renames surface only when a consumer breaks or a manual
   re-verification runs. Recorded per the plan's System-Wide Impact.
   `claude-opus-5` and `claude-fable-5-1` as Cursor `model:` values remain
-  unverified — cursor.com sits outside the watcher's fetch hosts — so the
+  unverified, so the
   Cursor `opus` map stays `claude-opus-4-8`.
 - **Cloud trust base:** cloud routines and ultrareview place the claude.ai
-  account in the trust base; two-factor auth and a spend alert are stated
-  prerequisites wherever setup offers them.
+  account in the trust base; turn on two-factor auth and a spend alert
+  before you use them.
 - **Ultrareview / fast mode entitlements:** research previews, verified
   available in the owner's product surface (system-prompt attestation +
   docs); billing via usage credits — availability classes only recorded here.
-- This file is the platform watcher's first baseline (U10 consumes it).

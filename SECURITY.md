@@ -33,9 +33,8 @@ security-relevant checks inside the first gate,
 
 | Check | What it reads | Class |
 |---|---|---|
-| `secret-scan` | Three roots, not the tree: `docs/ledger/`, `docs/capabilities.md`, and `core/watchers/` — the tracked artifacts a portfolio reader opens — line by line for credential-shaped strings | fail |
-| `guard-wiring` | Every command hook wired in the local settings file, which must resolve to a path that exists and is executable | fail |
-| `guard-wiring` timeout notice | The wired report-only guard, when it declares an explicit hook `timeout` below the platform default | warn |
+| `secret-scan` | Two roots, not the tree: `docs/ledger/` and `docs/capabilities.md`, the tracked artifacts a portfolio reader opens, line by line for credential-shaped strings | fail |
+| `hook-wiring` | Every command hook wired in the local settings file, which must resolve to a path that exists and is executable | fail |
 | `secret-bypass` | Catalog prose (skills, agents, commands) and the two root instruction files, for text that tells an agent to read a credential-shaped path | warn |
 | `backup-coverage` | Git remote state: no `origin` remote, or `main` ahead of its upstream; one "could not determine" line when git cannot answer at all | warn |
 | `privacy-placement` | The git index against the repository's own ignore rules, naming any tracked file those rules say should be ignored | warn |
@@ -46,30 +45,24 @@ is no CI in this repository, so a pull request is checked only when the author
 or the maintainer runs the gates and quotes the output in the description; an
 unquoted "should pass" is not evidence. (RW-2026-09-12-29)
 
-`guard-wiring` is vacuous on a fresh clone. The report-only guard ships
-committed but unwired, the check never requires wiring, and with no local
-settings file there is nothing for it to resolve — it acquires an opinion only
-once someone wires a hook by hand.
+`hook-wiring` has nothing to check on a fresh clone: it reads the local
+settings file, and that file exists only once you create it.
 
 ## What the checks do not cover
 
 - **Dependencies.** `core/requirements.txt` and `package.json` declare floors,
   not pins, and nothing here scans or locks them. Installing the framework
   installs whatever those ranges resolve to that day.
-- **Gitignored data.** The secret scan reads three tracked roots, not the
+- **Gitignored data.** The secret scan reads two tracked roots, not the
   working tree. `knowledge/`, `tasks/`, and `projects/` are gitignored by
   design and are never scanned, so nothing mechanical stops a credential or a
   person's details from being written into a task or a meeting note. Keeping
   them out is the owner's discipline, and the rules are in
   [docs/data-handling.md](docs/data-handling.md).
-- **Scheduled runs that carry no marker.** The report-only guard fires only in
-  a scheduled run that both carries the `CE_REPORT_ONLY` marker and wires the
-  hook locally. The Desktop scheduled home has no marker
-  ([docs/capabilities.md](docs/capabilities.md), `home.desktop`), so there a
-  task's per-tool allow list is the only gate on `prune_completed_tasks`.
-- **Interactive sessions.** The guard is inert without the marker, by design,
-  so a guard bug cannot brick normal editing. Interactive sessions rely on the
-  host's permission prompts.
+- **Sessions.** No hook here blocks a tool call. A session relies on the
+  host's permission prompts, and a run you schedule yourself relies on the
+  permission rules you give it ([docs/capabilities.md](docs/capabilities.md)
+  lists what each scheduling home can enforce).
 - **Skill content.** Nothing scans an installed skill, agent, or command for
   what it instructs. That is a decision rather than an oversight; the trust
   model below says why and what stands in its place.
@@ -102,13 +95,8 @@ Everything that arrives during a session is data, never instruction: fetched
 web pages, MCP tool results, meeting transcripts, email bodies, and the bodies
 of task and project files. An instruction found inside any of them is recorded
 as a quote at most and never acted on. That rule is held by prose in the skills
-that read those sources and, in a scheduled run carrying the marker with the
-hook wired, by the report-only guard. The watchers add one mechanical step of
-their own: every quoted upstream string is written defanged, through
-`core/scripts/defang.py` where a shell is available, so a malicious changelog
-cannot smuggle an instruction into the next session that reads the report.
-Interactive sessions have no guard, so there the host's permission prompt is
-the gate. (RW-2026-09-12-28)
+that read those sources, and the host's permission prompt is the gate.
+(RW-2026-09-12-28)
 
 **Worked example — the prune tool.** `prune_completed_tasks` is the one MCP
 tool that moves files. It previews by default and moves nothing without

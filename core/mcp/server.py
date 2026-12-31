@@ -5,7 +5,7 @@ MCP Server for PM Operating System — Task & Project Management
 Tools:
   Tasks:    list_tasks, get_task_summary, check_priority_limits, prune_completed_tasks
   Projects: list_projects, get_pipeline_status, get_project_artifacts, get_project_summary
-  System:   get_system_status, get_watcher_status, process_backlog_with_dedup
+  System:   get_system_status, process_backlog_with_dedup
 
 This module owns the tool declarations and the dispatch chain only. Reading
 the workspace and building each result is `core/scripts/workspace.py`, which
@@ -104,18 +104,6 @@ UNREADABLE_NOTE = (
 )
 UNUSABLE_NOTE = " `unusable` names each value it could not use (path, field, reason)."
 FILTER_NOTE = " `unknown_filter_values` names each filter value outside the vocabulary."
-
-
-def get_watcher_status_data() -> Dict[str, Any]:
-    """Read-only currency aggregate (KTD-3). Thin wrapper over the shared
-    `currency.watcher_status` helper so the logic is unit-tested without an
-    MCP runtime. Status values come from structured fields only — counts,
-    dates, filenames — never from fetched report text; only COMPLETED
-    reports (final name + trailer) are read, so a crashed run's partial
-    report is invisible. Baseline/registry writes never route through MCP."""
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-    import currency  # shared helpers (core/scripts/currency.py)
-    return currency.watcher_status(BASE_DIR)
 
 
 @app.list_tools()
@@ -229,11 +217,6 @@ async def handle_list_tools() -> list[types.Tool]:
             inputSchema={"type": "object", "properties": {}}
         ),
         types.Tool(
-            name="get_watcher_status",
-            description="Currency watcher status (read-only aggregate) — per-watcher last completed report date, days since, undecided-candidate count, and registry size. Reads only completed reports (final name + trailer); never surfaces a crashed run's partial report.",
-            inputSchema={"type": "object", "properties": {}}
-        ),
-        types.Tool(
             name="process_backlog_with_dedup",
             description="Process backlog items with duplicate detection against both tasks/ and projects/." + UNREADABLE_NOTE,
             inputSchema={
@@ -294,10 +277,6 @@ async def handle_call_tool(
     # ── get_project_summary ─────────────────────────────────────
     elif name == "get_project_summary":
         result = workspace.tool_get_project_summary(WS, args)
-
-    # ── get_watcher_status ──────────────────────────────────────
-    elif name == "get_watcher_status":
-        result = get_watcher_status_data()
 
     # ── get_system_status ───────────────────────────────────────
     elif name == "get_system_status":

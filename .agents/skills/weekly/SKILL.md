@@ -5,7 +5,7 @@ description: |-
 argument-hint: "[quick]"
 metadata:
   generated_from: ".claude/skills/weekly/SKILL.md"
-  source_sha256: "c918b851e85c03ac66db324a8f34d0eb91cddf1584fcbccdb22de64242389639"
+  source_sha256: "f412d779cea9aa1d040c8e557a372742875202a6fef9949a50efff599f216978"
   x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
@@ -111,10 +111,6 @@ Read `GOALS.md`. If OKRs exist, update the "Current" column:
 - Flag KRs falling behind
 
 If no OKRs exist: "Run `/plan-okrs` to make your quarterly goals measurable."
-
-## Step 4b: Currency drift roll-up
-
-Aggregate the week's framework currency (read-only, silent-degrade like the morning step): call the `get_watcher_status` tool (manager-ai MCP server) (fallback: newest completed reports under `knowledge/currency/reports/*/`). Report: days since each watcher last ran, undecided candidates accumulating, and — if a watcher hasn't produced a completed report in over 14 days while automation is meant to be active — flag it as drift to investigate. Skip silently if no currency data exists.
 
 ## Step 5: Blockers and stalled work
 

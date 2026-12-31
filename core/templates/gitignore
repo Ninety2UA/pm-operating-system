@@ -55,9 +55,8 @@ client_secret*.json
 *-token.json
 .env.*
 
-# ── Watcher live state (baselines, reports, lock) ─────
-knowledge/currency/**
-!knowledge/currency/.gitkeep
+# ── Reports of the watcher skills removed in v2.4.0 ───
+knowledge/currency/
 knowledge/.granola-sync.json
 
 # The framework test harness stays tracked despite the global test rule

@@ -37,7 +37,7 @@ from conftest import (REPO_ROOT, SANDBOX, diff_states, resolve_real_home,
 
 # ═══ hermeticity (R11) ═══════════════════════════════════════════════════════
 
-# The child's env dict is the escape shape the guard drill uses: no `HOME`,
+# The child's env dict is the escape shape: no `HOME`,
 # so the sandbox is invisible to it. The target comes in as an absolute path,
 # so a drill never has to resolve — or touch — the account's real home.
 _APPEND_SCRIPT = (
@@ -49,8 +49,8 @@ _APPEND_SCRIPT = (
 
 
 def _explicit_env_writer(script: str, *args) -> subprocess.CompletedProcess:
-    """A child started the way the guard drill starts one: an explicit `env`
-    dict with no `HOME`, so it never sees the sandbox."""
+    """A child started with an explicit `env` dict with no `HOME`, so it
+    never sees the sandbox."""
     return subprocess.run([sys.executable, "-c", script, *args],
                           env={"PATH": os.environ["PATH"]},
                           capture_output=True, text=True, timeout=60)
@@ -70,9 +70,9 @@ def test_home_is_sandboxed_before_collection():
 
 
 def test_sandbox_home_is_a_sibling_of_the_test_project(tmp_path):
-    """The guard drill builds denied rows under the home directory precisely
-    to land outside the project fence; a sandbox nested in the project would
-    silently turn those rows into in-project writes."""
+    """A path built under the home directory must land outside the test
+    project; a sandbox nested in the project would silently turn it into an
+    in-project path."""
     home = Path.home()
     assert tmp_path not in home.parents and home != tmp_path
     assert home not in tmp_path.parents
@@ -365,17 +365,10 @@ TEXT_SEARCH_METHODS = frozenset({"index", "find", "startswith", "endswith",
                                  "count", "split"})
 RE_SEARCH_FUNCS = frozenset({"search", "match", "findall"})
 
-# (file, function, reason). Two entries by design; both are parses of a
-# committed artifact's own syntax, which cannot be observed any other way.
-GREP_ALLOW = (
-    ("test_validate_checks.py", "_guard_case_literals",
-     "parses the guard's bash case block so the parity assertion tracks the "
-     "list on disk instead of a copy of it"),
-    ("test_report_only_guard.py", "_doc_json_block",
-     "extracts the fenced JSON wiring block from the hook doc and asserts the "
-     "parsed structure, not the prose around it"),
-)
-GREP_ALLOW_CEILING = 2
+# (file, function, reason). Empty: no test needs to parse a committed
+# artifact's own syntax today.
+GREP_ALLOW: tuple[tuple[str, str, str], ...] = ()
+GREP_ALLOW_CEILING = 0
 
 
 def _opaque_names(func) -> set[str]:
@@ -656,15 +649,14 @@ def test_grep_lint_reports_exactly_the_allow_listed_sites():
 
 
 def test_stale_allow_entries_are_reported():
-    findings = [("test_validate_checks.py", "_guard_case_literals", 12)]
-    allow = (GREP_ALLOW[0], ("test_report_only_guard.py", "_doc_json_block", "r"))
-    assert stale_allow_entries(findings, allow) == [("test_report_only_guard.py",
-                                                     "_doc_json_block")]
+    findings = [("test_a.py", "_still_greps", 12)]
+    allow = (("test_a.py", "_still_greps", "r"), ("test_b.py", "_stopped", "r"))
+    assert stale_allow_entries(findings, allow) == [("test_b.py", "_stopped")]
 
 
 def test_allow_list_length_equals_its_ceiling():
     """Raising the ceiling is a visible diff line, and `core/CODING_STANDARDS.md`
     requires the PR that raises it to say why the test cannot be behavioural."""
     assert allow_list_within_ceiling(GREP_ALLOW, GREP_ALLOW_CEILING)
-    third = ("test_new.py", "_reads_a_skill", "no reason given")
-    assert not allow_list_within_ceiling((*GREP_ALLOW, third), GREP_ALLOW_CEILING)
+    extra = ("test_new.py", "_reads_a_skill", "no reason given")
+    assert not allow_list_within_ceiling((*GREP_ALLOW, extra), GREP_ALLOW_CEILING)

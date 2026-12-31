@@ -33,19 +33,29 @@ PM Operating System (PM OS) turns a git clone into a working system for one prod
 
 Andrej Karpathy describes a large language model as the kernel of a new kind of operating system ([Intro to Large Language Models](https://www.youtube.com/watch?v=zjkBMFhNj_g)). PM OS builds on that idea: `GOALS.md` is strategic memory, skills are the programs, the `manager-ai` MCP server is the tool layer and `knowledge/` is long-term memory.
 
-- 32 skills cover ideation, validation, build-ready specs, sprint planning, writing in your own voice and slide decks.
+- 30 skills cover ideation, validation, build-ready specs, sprint planning, writing in your own voice and slide decks.
 - 7 slash commands: the six workflow skills (/morning, /weekly, /quarterly, /process-backlog, /launch and /write) and /analyze, which checks an outside repository against this one.
 - 3 agents (`deep-research`, `batch-evaluator` and `system-health`) run research, batch evaluation and diagnostics in their own context.
-- 11 MCP tools query tasks and projects, warn when you hold more than 3 P0 or 7 P1 tasks, archive done tasks and deduplicate the backlog.
+- 10 MCP tools query tasks and projects, warn when you hold more than 3 P0 or 7 P1 tasks, archive done tasks and deduplicate the backlog.
 
 The daily /morning writes a journal, /weekly reads a week of journals and session reviews, and /quarterly scores OKRs and refreshes the goals that the next /morning reads.
 
 > *Each session should leave the next one better informed.*
 
 <a name="whats-new"></a>
-## What's new in v2.3.2
+## What's new in v2.4.0
 
-The [website](https://ninety2ua.github.io/pm-operating-system/) now links to the latest release, at the top of the page and in the footer. The link at the top replaces a label that called PM OS a Claude Code plugin; you install it by cloning the repository. The install, the commands and the skills are the same as in [v2.3.1](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.3.1).
+`/cli-watch` and `/repo-watch` are gone, which leaves 30 skills. They tracked Claude Code releases and other agent frameworks, a job for whoever maintains PM OS. What that work turns up reaches you as a release.
+
+The parts that existed only for them went too: the scheduling question in `setup.sh`, the `get_watcher_status` MCP tool (10 tools remain), the `report-only-guard.sh` hook, the `currency.py` and `defang.py` scripts, and the currency step in /morning and /weekly.
+
+If you used them, clean up after you update:
+
+- **Scheduled run on macOS:** `launchctl unload ~/Library/LaunchAgents/com.personal-os.watch.plist`, then delete that file.
+- **Scheduled run elsewhere:** delete the `/cli-watch` line from your crontab, or the Desktop task or cloud routine you created.
+- **Guard hook:** remove the `report-only-guard.sh` entry from `.claude/settings.local.json`. The validator fails while it points at the deleted script.
+
+Your old reports in `knowledge/currency/` stay on your machine and stay out of git.
 
 ---
 
@@ -63,7 +73,7 @@ cd pm-operating-system
 ./setup.sh
 ```
 
-`setup.sh` creates the workspace folders, asks five questions and writes `GOALS.md` from your answers, offers to install Playwright for /make-slides, and asks whether to schedule the currency watchers (the default is to schedule nothing). It does not install the MCP server's Python dependencies: `uv` installs them the first time Claude Code starts the `manager-ai` server through `uv run`.
+`setup.sh` creates the workspace folders, asks five questions and writes `GOALS.md` from your answers, and offers to install Playwright for /make-slides. It schedules nothing. It does not install the MCP server's Python dependencies: `uv` installs them the first time Claude Code starts the `manager-ai` server through `uv run`.
 
 To run PM OS in Codex CLI, Cursor or Antigravity, `uv run core/scripts/install_for.py --tool <codex|cursor|antigravity|all>` previews the MCP config change, and `--apply` makes it (for Antigravity it prints a block to paste); [Using PM OS with other AI tools](docs/portability.md) covers each host. [Install and setup](docs/installation.md) covers manual setup without the script and the MCP server configuration.
 
@@ -101,15 +111,15 @@ claude
 |---|---|
 | [Install and setup](docs/installation.md) | Prerequisites, what `setup.sh` does, manual setup, the `manager-ai` MCP server configuration, updating a clone |
 | [Workflows](docs/workflows.md) | The daily, weekly and quarterly cycle, backlog processing, and the /launch pipeline with its gates |
-| [Skills reference](docs/skills.md) | The 32 skills, 7 slash commands, 3 agents and 11 MCP tools, with what each one does |
+| [Skills reference](docs/skills.md) | The 30 skills, 7 slash commands, 3 agents and 10 MCP tools, with what each one does |
 | [How it works](docs/how-it-works.md) | The LLM operating system mapping, the system overview and the compounding loop |
 | [Project layout and customization](docs/project-layout.md) | The repository tree, the hooks, and how to add a skill, an agent or an MCP server |
 | [Integrations](docs/integrations.md) | Granola, Slack, Perplexity and Google Workspace (`gws`): what each adds and how to set it up |
-| [Framework self-audit](docs/self-audit.md) | The validator's 57 checks, exit codes, warning classes, the staleness report and the three gates |
-| [Staying current](docs/staying-current.md) | Model and effort tiers, the two currency watchers, the automation homes and the hardened automation path |
+| [Framework self-audit](docs/self-audit.md) | The validator's 55 checks, exit codes, warning classes, the staleness report and the three gates |
+| [Staying current](docs/staying-current.md) | How updates reach you, model and effort tiers, the capability baseline and what the validator keeps in place |
 | [Using PM OS with other AI tools](docs/portability.md) | Codex CLI, Cursor and Antigravity: the capability matrix, MCP wiring, native subagents, regenerating adapters, known limits |
 | [Data handling](docs/data-handling.md) | The personal-data tiers, where personal data lands, and how long it stays |
-| [Capability manifest](docs/capabilities.md) | The verified Claude Code capability baseline (models, effort, scheduling, hooks) the watchers compare against |
+| [Capability manifest](docs/capabilities.md) | The verified Claude Code capability baseline (models, effort, scheduling, hooks) PM OS builds on |
 | [Ledgers](docs/ledger/) | One file per wave of adopted changes, each row with its source and proof |
 
 ## When not to use PM OS
@@ -131,6 +141,7 @@ Every publish to `main` gets a GitHub release, published by `.github/workflows/r
 
 | Version | Date | Summary |
 |---|---|---|
+| [v2.4.0](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.4.0) | 2026-12-31 | The two watcher skills are gone, with the scheduling, guard hook and MCP tool that served them |
 | [v2.3.2](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.3.2) | 2026-12-29 | The website links to the latest release |
 | [v2.3.1](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.3.1) | 2026-12-29 | The README diagram animates, and a workflow publishes each release |
 | [v2.3.0](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.3.0) | 2026-12-10 | First release since v2.2.1: the lean currency and mining waves below, and the README rewritten with eight docs pages and redrawn diagrams |
@@ -151,7 +162,7 @@ Every publish to `main` gets a GitHub release, published by `.github/workflows/r
 <details>
 <summary><strong>What does setup.sh do, and what does it leave out?</strong></summary>
 
-It creates the workspace folders (`tasks/`, `projects/`, `knowledge/` and `library/`), copies a `.gitignore` if you have none, creates `BACKLOG.md` if it is missing, asks five questions and writes `GOALS.md` from the answers, offers `npm install` for /make-slides, and asks whether to schedule the currency watchers. It does not install the MCP server's dependencies; `uv` does that on the first `uv run`. Running it again writes `GOALS.md` afresh from the new answers.
+It creates the workspace folders (`tasks/`, `projects/`, `knowledge/` and `library/`), copies a `.gitignore` if you have none, creates `BACKLOG.md` if it is missing, asks five questions and writes `GOALS.md` from the answers, and offers `npm install` for /make-slides. It schedules nothing. It does not install the MCP server's dependencies; `uv` does that on the first `uv run`. Running it again writes `GOALS.md` afresh from the new answers.
 </details>
 
 <details>
@@ -187,13 +198,7 @@ Yes. A skill is `.claude/skills/<name>/SKILL.md` and an agent is `.claude/agents
 <details>
 <summary><strong>How do I check that the framework is healthy?</strong></summary>
 
-Run `uv run core/scripts/validate.py`. Its 57 checks cover frontmatter, links and anchors, registry parity, MCP wiring, workspace shape, model currency, the secret scan, the automation guard and adapter parity, among others. Exit code 0 means clean, 1 means findings, and 2 means a missing `pyyaml` or an option it does not know. Warnings print separately and never change the exit code. See [Framework self-audit](docs/self-audit.md).
-</details>
-
-<details>
-<summary><strong>Is the scheduled automation safe to leave running?</strong></summary>
-
-Nothing is scheduled unless you choose it in `setup.sh`, and a non-interactive run chooses to schedule nothing. The only runs you can schedule are report-only runs of /cli-watch and /repo-watch. Under the local wrapper they run with Bash and every tool off the allow list denied. The write fence (the run lock and today's report only) and the egress pin (allowed hosts only) come from a fail-closed `PreToolUse` guard, which `setup.sh` does not wire: you wire it by hand into `.claude/settings.local.json`, as `.claude/hooks/report-only-guard.md` shows. Fetched web text is defanged before it reaches a report. The Desktop and cloud homes enforce less, and `setup.sh` says what each one loses before you choose. See [Staying current](docs/staying-current.md).
+Run `uv run core/scripts/validate.py`. Its 55 checks cover frontmatter, links and anchors, registry parity, MCP wiring, workspace shape, model currency, the secret scan, local hooks and adapter parity, among others. Exit code 0 means clean, 1 means findings, and 2 means a missing `pyyaml` or an option it does not know. Warnings print separately and never change the exit code. See [Framework self-audit](docs/self-audit.md).
 </details>
 
 <details>

@@ -5,7 +5,7 @@ description: |-
 argument-hint: "[quick]"
 metadata:
   generated_from: ".claude/skills/quarterly/SKILL.md"
-  source_sha256: "ba3c2283ab2829664022bc5ae95c2273268d5eb19125bde62c4076dc89c9940e"
+  source_sha256: "400f2930d399841f97d0f5e1397228db6bf380c123285349a1d217d8a443feb6"
   x_generated_note: "do not edit — regenerate with: uv run core/scripts/build_adapters.py"
 ---
 
@@ -125,7 +125,7 @@ Review Claude Code memories. Claude Code keeps them under `~/.claude/projects/<e
 
 - Read that `MEMORY.md` and every file it links to. If the file does not exist, skip this step with a note; do not error.
 - Flag memories that reference outdated information (old project statuses, completed goals)
-- Check every slash command, skill name, flag, or script a memory file names against what exists today: the skill, command and agent names in the registry comment at the end of `CLAUDE.md` (validator checks 7 and 28 keep it matching what is on disk), the scripts under `core/scripts/`, and for host CLI commands or flags the host CLI's own help output or the newest completed cli watcher report under `knowledge/currency/reports/cli/` (it lists removed commands and flags). Flag every memory that names something that no longer exists, and propose rewriting it in place so the preference survives and only the removed mechanism goes; never drop the preference with the mechanism. (RW-2026-09-11-34)
+- Check every slash command, skill name, flag, or script a memory file names against what exists today: the skill, command and agent names in the registry comment at the end of `CLAUDE.md` (validator checks 7 and 28 keep it matching what is on disk), the scripts under `core/scripts/`, and for host CLI commands or flags the host CLI's own help output. Flag every memory that names something that no longer exists, and propose rewriting it in place so the preference survives and only the removed mechanism goes; never drop the preference with the mechanism. (RW-2026-09-11-34)
 - Propose updates or deletions for stale memories
 - Save any new quarterly context as project memories
 

@@ -91,7 +91,7 @@ def test_tiering_flags_missing_model(tmp_path):
 
 
 def test_tiering_passes_with_model(tmp_path):
-    for name in ("a", "cli-watch"):
+    for name in ("a", "b"):
         d = tmp_path / ".claude" / "skills" / name
         d.mkdir(parents=True)
         (d / "SKILL.md").write_text(
@@ -100,7 +100,7 @@ def test_tiering_passes_with_model(tmp_path):
     assert vc.check_tiering_presence(tmp_path) == []
 
 
-def test_tiering_green_on_real_repo_including_watchers():
+def test_tiering_green_on_real_repo():
     assert vc.check_tiering_presence(REPO_ROOT) == []
 
 
@@ -172,7 +172,7 @@ def test_secret_scan_inline_allow_escape(tmp_path):
 
 
 def test_secret_scan_flags_private_key_header(tmp_path):
-    w = tmp_path / "core" / "watchers"
+    w = tmp_path / "docs" / "ledger"
     w.mkdir(parents=True)
     (w / "x.json").write_text("-----BEGIN RSA PRIVATE" + " KEY-----\n", encoding="utf-8")
     assert vc.check_tracked_secret_scan(tmp_path) != []
@@ -212,79 +212,79 @@ def test_secret_scan_green_on_real_repo():
     assert vc.check_tracked_secret_scan(REPO_ROOT) == []
 
 
-# ── guard-wiring (fail only on broken wiring) ────────────────────────────────
+# ── local hook wiring (fail only on broken wiring) ────────────────────────────────
 
-def test_guard_unwired_passes(tmp_path):
+def test_local_hook_unwired_passes(tmp_path):
     h = tmp_path / ".claude" / "hooks"
     h.mkdir(parents=True)
-    (h / "report-only-guard.sh").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    (h / "my-hook.sh").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     (tmp_path / ".claude" / "settings.json").write_text("{}", encoding="utf-8")
-    assert vc.check_guard_wiring(tmp_path) == []
+    assert vc.check_local_hook_wiring(tmp_path) == []
 
 
-def test_guard_wired_to_missing_path_fails(tmp_path):
+def test_local_hook_wired_to_missing_path_fails(tmp_path):
     cl = tmp_path / ".claude"
     (cl / "hooks").mkdir(parents=True)
-    (cl / "hooks" / "report-only-guard.sh").write_text("x", encoding="utf-8")
+    (cl / "hooks" / "my-hook.sh").write_text("x", encoding="utf-8")
     (cl / "settings.local.json").write_text(
         '{"hooks":{"PreToolUse":[{"hooks":[{"type":"command",'
         '"command":"$CLAUDE_PROJECT_DIR/.claude/hooks/does-not-exist.sh"}]}]}}',
         encoding="utf-8")
-    assert vc.check_guard_wiring(tmp_path) != []
+    assert vc.check_local_hook_wiring(tmp_path) != []
 
 
-def test_guard_wired_correctly_passes(tmp_path):
+def test_local_hook_wired_correctly_passes(tmp_path):
     cl = tmp_path / ".claude"
     (cl / "hooks").mkdir(parents=True)
-    g = cl / "hooks" / "report-only-guard.sh"
+    g = cl / "hooks" / "my-hook.sh"
     g.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     g.chmod(0o755)
     (cl / "settings.local.json").write_text(
         '{"hooks":{"PreToolUse":[{"hooks":[{"type":"command",'
-        '"command":"$CLAUDE_PROJECT_DIR/.claude/hooks/report-only-guard.sh"}]}]}}',
+        '"command":"$CLAUDE_PROJECT_DIR/.claude/hooks/my-hook.sh"}]}]}}',
         encoding="utf-8")
-    assert vc.check_guard_wiring(tmp_path) == []
+    assert vc.check_local_hook_wiring(tmp_path) == []
 
 
-def test_guard_wired_with_quoted_path_passes(tmp_path):
+def test_local_hook_wired_with_quoted_path_passes(tmp_path):
     cl = tmp_path / ".claude"
     (cl / "hooks").mkdir(parents=True)
-    g = cl / "hooks" / "report-only-guard.sh"
+    g = cl / "hooks" / "my-hook.sh"
     g.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
     g.chmod(0o755)
     (cl / "settings.local.json").write_text(
         '{"hooks":{"PreToolUse":[{"hooks":[{"type":"command",'
-        '"command":"\\"$CLAUDE_PROJECT_DIR/.claude/hooks/report-only-guard.sh\\""}]}]}}',
+        '"command":"\\"$CLAUDE_PROJECT_DIR/.claude/hooks/my-hook.sh\\""}]}]}}',
         encoding="utf-8")
-    assert vc.check_guard_wiring(tmp_path) == []
+    assert vc.check_local_hook_wiring(tmp_path) == []
 
 
-def test_guard_deleted_but_still_wired_fails(tmp_path):
+def test_local_hook_deleted_but_still_wired_fails(tmp_path):
     cl = tmp_path / ".claude"
     (cl / "hooks").mkdir(parents=True)
     # guard file intentionally absent, but settings still wires it
     (cl / "settings.local.json").write_text(
         '{"hooks":{"PreToolUse":[{"hooks":[{"type":"command",'
-        '"command":"$CLAUDE_PROJECT_DIR/.claude/hooks/report-only-guard.sh"}]}]}}',
+        '"command":"$CLAUDE_PROJECT_DIR/.claude/hooks/my-hook.sh"}]}]}}',
         encoding="utf-8")
-    assert vc.check_guard_wiring(tmp_path) != []
+    assert vc.check_local_hook_wiring(tmp_path) != []
 
 
-def test_guard_wiring_tolerates_malformed_settings_shape(tmp_path):
+def test_local_hook_wiring_tolerates_malformed_settings_shape(tmp_path):
     cl = tmp_path / ".claude"
     (cl / "hooks").mkdir(parents=True)
-    (cl / "hooks" / "report-only-guard.sh").write_text("x", encoding="utf-8")
+    (cl / "hooks" / "my-hook.sh").write_text("x", encoding="utf-8")
     for bad in ('{"hooks": "not a dict"}',
                 '{"hooks": {"PreToolUse": "not a list"}}',
                 '{"hooks": {"PreToolUse": [{"hooks": "nope"}]}}',
                 '[]'):
         (cl / "settings.local.json").write_text(bad, encoding="utf-8")
         # must not raise, and must not fail on a shape it can't interpret
-        assert vc.check_guard_wiring(tmp_path) == []
+        assert vc.check_local_hook_wiring(tmp_path) == []
 
 
-def test_guard_wiring_green_on_real_repo():
-    assert vc.check_guard_wiring(REPO_ROOT) == []
+def test_local_hook_wiring_green_on_real_repo():
+    assert vc.check_local_hook_wiring(REPO_ROOT) == []
 
 
 # ── MODEL_ID_RE precision (P2) ───────────────────────────────────────────────
@@ -326,16 +326,6 @@ def test_ledger_link_warns_on_dangling_sha(tmp_path):
         "| CE-01 | p | adopt | r | prov | rev | tags | `deadbee` |\n", encoding="utf-8")
     warns = vc.check_ledger_links(d)
     assert len(warns) == 1 and "deadbee" in warns[0] and "dangling" in warns[0]
-
-
-def test_live_registry_warn_when_malformed(tmp_path):
-    cur = tmp_path / "knowledge" / "currency"
-    cur.mkdir(parents=True)
-    (cur / "repo-registry.json").write_text('{"repos": "notdict"}', encoding="utf-8")
-    assert vc.check_live_registry(tmp_path) != []
-    # Absent registry → no warning.
-    (cur / "repo-registry.json").unlink()
-    assert vc.check_live_registry(tmp_path) == []
 
 
 # ── staleness report (warn-only, project specs) ──────────────────────────────
@@ -440,24 +430,6 @@ def test_secret_bypass_code_fence_lines_are_items(tmp_path):
     assert len(warns) == 1 and "fence/SKILL.md:6:" in warns[0] and "*.env.*" in warns[0]
 
 
-def _guard_case_literals():
-    """Parse the `credential_shaped()` case block straight from the guard on
-    disk, so the parity assertion tracks the bash list, not a copy of it."""
-    guard = REPO_ROOT / ".claude" / "hooks" / "report-only-guard.sh"
-    text = guard.read_text(encoding="utf-8")
-    body = text[text.index("credential_shaped() {"):]
-    body = body[body.index('case "$1" in') + len('case "$1" in'):]
-    raw = body[:body.index(")")]  # the pattern list ends at its first ')'
-    return [tok.strip() for tok in raw.replace("\\\n", "\n").split("|") if tok.strip()]
-
-
-def test_secret_bypass_patterns_mirror_guard_case_block():
-    literals = _guard_case_literals()
-    assert len(literals) >= 40, literals  # a broken parse must not pass vacuously
-    assert len(literals) == len(set(literals))
-    assert set(literals) == set(vc.CREDENTIAL_PATH_PATTERNS)
-
-
 def test_secret_bypass_green_on_real_repo():
     assert vc.check_secret_bypass_instructions(REPO_ROOT) == []
 
@@ -536,66 +508,7 @@ def test_backup_green_on_real_repo():
     assert not any(w.startswith("no `origin` remote") for w in warns), warns
 
 
-# ── guard-wiring timeout notice (warn) — R7 / KTD6 ───────────────────────────
-
-def _wire_guard(tmp_path, timeout=None):
-    cl = tmp_path / ".claude"
-    (cl / "hooks").mkdir(parents=True, exist_ok=True)
-    g = cl / "hooks" / "report-only-guard.sh"
-    g.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
-    g.chmod(0o755)
-    extra = "" if timeout is None else f',"timeout":{timeout}'
-    (cl / "settings.local.json").write_text(
-        '{"hooks":{"PreToolUse":[{"hooks":[{"type":"command",'
-        '"command":"$CLAUDE_PROJECT_DIR/.claude/hooks/report-only-guard.sh"'
-        + extra + '}]}]}}', encoding="utf-8")
-
-
-def test_guard_timeout_below_600_warns(tmp_path):
-    _wire_guard(tmp_path, timeout=120)
-    warns = vc.check_guard_wiring_timeout(tmp_path)
-    assert len(warns) == 1 and "120" in warns[0] and "600" in warns[0]
-    assert vc.check_guard_wiring(tmp_path) == []  # the fail check is unchanged
-
-
-def test_guard_timeout_600_or_absent_is_silent(tmp_path):
-    _wire_guard(tmp_path, timeout=600)
-    assert vc.check_guard_wiring_timeout(tmp_path) == []
-    _wire_guard(tmp_path)
-    assert vc.check_guard_wiring_timeout(tmp_path) == []
-
-
-def test_guard_timeout_green_on_real_repo():
-    assert vc.check_guard_wiring_timeout(REPO_ROOT) == []
-
-
-# ── staleness report: watcher reports + progress ratchet (local mode) ────────
-
-def _completed_report(tmp_path, watcher, day):
-    d = tmp_path / "knowledge" / "currency" / "reports" / watcher
-    d.mkdir(parents=True, exist_ok=True)
-    (d / f"{day}.md").write_text(
-        f"# report {day}\n\n<!-- report-complete: {day} -->\n", encoding="utf-8")
-
-
-def test_watcher_staleness_lists_report_older_than_14_days(tmp_path):
-    from datetime import date, timedelta
-    today = date(2026, 9, 11)
-    _completed_report(tmp_path, "cli", (today - timedelta(days=20)).isoformat())
-    _completed_report(tmp_path, "repo", (today - timedelta(days=3)).isoformat())
-    flags = vc.watcher_report_staleness(tmp_path, today=today)
-    assert len(flags) == 1 and flags[0].startswith("cli:") and "20 days" in flags[0]
-
-
-def test_watcher_staleness_silent_without_reports_or_when_fresh(tmp_path):
-    from datetime import date
-    today = date(2026, 9, 11)
-    assert vc.watcher_report_staleness(tmp_path, today=today) == []
-    _completed_report(tmp_path, "cli", "2026-09-01")
-    # an older completed report plus a fresh one: only the newest counts
-    _completed_report(tmp_path, "cli", "2026-07-01")
-    assert vc.watcher_report_staleness(tmp_path, today=today) == []
-
+# ── staleness report: progress ratchet (local mode) ──────────────────────────
 
 def _project(tmp_path, name, status, log):
     p = tmp_path / "projects" / name
@@ -655,9 +568,8 @@ def test_shelved_without_writeup_green_on_real_repo():
 def test_staleness_sections_shape(tmp_path):
     sections = vc.staleness_sections(tmp_path)
     titles = [s[0] for s in sections]
-    assert len(sections) == 7 and all(isinstance(s[1], list) for s in sections)
+    assert len(sections) == 6 and all(isinstance(s[1], list) for s in sections)
     assert any("model" in t.lower() for t in titles)
-    assert any("watcher" in t.lower() for t in titles)
     assert any("progress" in t.lower() for t in titles)
     assert any("shelved" in t.lower() for t in titles)
     assert any("template" in t.lower() for t in titles)
@@ -1199,7 +1111,7 @@ def test_skill_description_length_green_on_real_repo():
 # ── CLAUDE.md registry inside one HTML comment (checks 7 and 28) ─────────────
 
 _REGISTRY = ("<!--\nRegistry.\n\n## Commands\n\n- `/analyze`\n\n## Skills\n\n- **ab-test**\n"
-             "- **cli-watch**\n\n## Agents\n\n- **deep-research**\n-->\n")
+             "- **pre-mortem**\n\n## Agents\n\n- **deep-research**\n-->\n")
 
 
 def _claude_md(tmp_path, text):
@@ -1212,7 +1124,7 @@ def test_registry_inside_one_comment_passes(tmp_path):
 
 
 def test_a_closing_marker_inside_the_registry_names_every_line_it_exposes(tmp_path):
-    text = "@AGENTS.md\n\n" + _REGISTRY.replace("- **cli-watch**\n", "- **cli-watch** -->\n")
+    text = "@AGENTS.md\n\n" + _REGISTRY.replace("- **pre-mortem**\n", "- **pre-mortem** -->\n")
     assert _claude_md(tmp_path, text) == [
         "CLAUDE.md:15: registry line `## Agents` sits outside the registry's HTML comment, "
         "so the host loads it into every session",
@@ -1292,7 +1204,7 @@ def test_degradation_join_reads_adapt_rows():
     assert any("workflows.tool" in f for f in vc.check_degradation_coverage(MANIFEST, matrix))
 
 
-# ── Check 57: an ungranted tool named outside code warns (gsd-core#6676, RW-2026-12-07-71) ─
+# ── Check 55: an ungranted tool named outside code warns (gsd-core#6676, RW-2026-12-07-71) ─
 # The check reads wording, not meaning, so it never fails: every mention of a
 # tool the grant leaves out is one warning per file and tool, at the line of
 # its first mention.
@@ -1466,9 +1378,9 @@ def test_a_malformed_revisit_date_skips_only_its_own_record(tmp_path):
         "knowledge/decisions/d.md: status `deferred` with revisit_date 2026-11-30, which has passed"]
 
 
-def test_one_failing_staleness_section_leaves_the_other_six(tmp_path, monkeypatch):
+def test_one_failing_staleness_section_leaves_the_other_five(tmp_path, monkeypatch):
     """A section that raises reports its error class; the others still print
-    their flags (the caller's broad except used to drop all seven)."""
+    their flags (the caller's broad except used to drop them all)."""
     p = tmp_path / "projects" / "a"
     p.mkdir(parents=True)
     (p / "idea.md").write_text("---\nproject_status: archived\n---\nb\n", encoding="utf-8")
@@ -1477,7 +1389,7 @@ def test_one_failing_staleness_section_leaves_the_other_six(tmp_path, monkeypatc
         raise TypeError("can't compare datetime.datetime to datetime.date")
     monkeypatch.setattr(vc, "decision_record_staleness", boom)
     sections = dict(vc.staleness_sections(tmp_path))
-    assert len(sections) == 7
+    assert len(sections) == 6
     assert sections["Archived or paused projects with no shelved.md write-up"] == [
         "projects/a: archived with no shelved.md write-up"]
     decision = sections["Decision records with a one-way pointer or a passed revisit date"]
@@ -1602,7 +1514,7 @@ def test_an_entry_exposed_under_a_registry_heading_is_still_named(tmp_path):
     text = text.replace("- **ab-test**\n", "- **ab-test**\n-->\n")
     fails = _claude_md(tmp_path, text)
     assert [f.split(": registry line ")[1].split("`")[1] for f in fails] == [
-        "- **cli-watch**", "## Agents", "- **deep-research**"]
+        "- **pre-mortem**", "## Agents", "- **deep-research**"]
 
 
 def test_an_entry_after_the_registry_comment_is_misplaced_not_a_reference(tmp_path):
@@ -1616,9 +1528,9 @@ def test_an_entry_after_the_registry_comment_is_misplaced_not_a_reference(tmp_pa
 
 
 def test_a_subheading_inside_a_registry_section_continues_it(tmp_path):
-    text = ("<!--\n## Skills\n\n### Planning\n\n- **ab-test**\n#### Deep\n- **cli-watch**\n\n"
+    text = ("<!--\n## Skills\n\n### Planning\n\n- **ab-test**\n#### Deep\n- **pre-mortem**\n\n"
             "## Agents\n\n- **deep-research**\n-->\n## Notes\n\n- **bold** prose\n")
-    assert vc.registry_refs(text) == (set(), {"ab-test", "cli-watch"}, {"deep-research"})
+    assert vc.registry_refs(text) == (set(), {"ab-test", "pre-mortem"}, {"deep-research"})
     assert _claude_md(tmp_path, text) == []
 
 
@@ -1628,7 +1540,7 @@ def test_a_deeper_heading_after_the_registry_comment_is_prose(tmp_path):
     text = ("@AGENTS.md\n\n" + _REGISTRY
             + "### Quick tips\n\n- **important** point to remember\n")
     assert _claude_md(tmp_path, text) == []
-    assert vc.registry_refs(text) == ({"analyze"}, {"ab-test", "cli-watch"}, {"deep-research"})
+    assert vc.registry_refs(text) == ({"analyze"}, {"ab-test", "pre-mortem"}, {"deep-research"})
 
 
 # ── Check 17 reads Markdown as GitHub renders it (RW-2026-12-07-56) ─────────
@@ -1902,7 +1814,7 @@ def test_a_hashtag_line_is_no_heading_and_ends_no_registry_section(tmp_path):
         "so the host loads it into every session"]
 
 
-# ── Check 57 reads a tool label and a one-call code span ──────────────────
+# ── Check 55 reads a tool label and a one-call code span ──────────────────
 
 def test_a_tool_label_in_parentheses_is_a_mention(tmp_path):
     """`run `pwd` (Bash) once` labels the tool the step uses."""

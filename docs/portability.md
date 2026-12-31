@@ -4,7 +4,7 @@ This system is authored for Claude Code, but it is built on three open standards
 
 - **`AGENTS.md`** — the operating manual. Read natively by Codex, Cursor, and Antigravity. (In Claude Code, `CLAUDE.md` imports it via `@AGENTS.md`.)
 - **`.agents/skills/<name>/SKILL.md`** — the "Agent Skills" standard. Generated from the `.claude/` source by `core/scripts/build_adapters.py` and **committed** to the repo, so conformant tools auto-discover all skills (plus the 3 agents and the `analyze` command) with zero install step. Every generated skill passes the spec's rules with one deliberate exception: a top-level `argument-hint` line, kept because VS Code reads it there; the strict reference validator rejects it, and `build_adapters.py --check` names it.
-- **MCP** — the `manager-ai` server (`core/mcp/server.py`) provides the 11 task/project tools. Wire it into each tool's MCP config (below).
+- **MCP** — the `manager-ai` server (`core/mcp/server.py`) provides the 10 task/project tools. Wire it into each tool's MCP config (below).
 
 ## Capability matrix
 
@@ -17,13 +17,8 @@ This system is authored for Claude Code, but it is built on three open standards
 | Subagents (separate context / background) | yes | partial | yes | yes |
 | Model/effort tier pins | native frontmatter (`model:`, `effort:`) | mapped (`model` omitted for inherit; `model_reasoning_effort`) | dropped (portable tree carries no pins) | `model:` from the verified set only (`claude-opus-4-8`), else `inherit` |
 | Host-conditional sections | full content (fences visible as comments) | fallback prose only | fallback prose only | fallback prose only |
-| Watchers (`/cli-watch`, `/repo-watch`) | yes (skills) | yes — report-only pipeline is fetch+write prose | yes | yes |
-| Scheduled automation (report-only) | launchd/cron wrapper (full enforcement) · Desktop tasks (partial; since v2.1.325 a skill that declares `allowed-tools` waits on a prompt unless `Skill(name)` is in `permissions.allow`) · cloud scheduled tasks (formerly routines) | via each host's own scheduler if any — the skills stay manual otherwise | manual | manual |
-| Report-only guard hook | PreToolUse (`settings.local.json`, opt-in) | not available — enforcement rests on the wrapper/profile layer | not available | not available |
 
 > Also works with Windsurf, GitHub Copilot, and other tools that adopt the Agent Skills standard — they read the same `.agents/skills/` tree.
-
-> **Cloud routines** (the "cloud" automation home above) run a stateless clone: no local MCP servers reach it (the watchers need none), the report-only guard applies only if wired locally in that clone, and reports never land as local files — `/repo-watch` there sees only the delta since the tracked seed cursors.
 
 ## Wiring the manager-ai MCP server
 

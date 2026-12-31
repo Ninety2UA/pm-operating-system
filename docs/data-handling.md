@@ -103,7 +103,7 @@ Personal to the owner; mentions of other people follow the tiers above.
 `.gitignore` excludes `knowledge/people/*` (except the template),
 `knowledge/meetings/`, `knowledge/journals/`, `knowledge/session-reviews/`,
 `knowledge/decisions/`, `knowledge/research/`, `knowledge/updates/`,
-`knowledge/decks/`, `knowledge/voice-samples/`, and the currency reports. A
+`knowledge/decks/` and `knowledge/voice-samples/`. A
 clone of this repository carries none of it. Keep it that way: never negate
 these entries, never copy their content into a tracked file, and never link a
 tracked document into them (the validator's link check fails on a clone, where

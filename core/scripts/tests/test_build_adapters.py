@@ -69,7 +69,7 @@ def test_scan_residual_catches_every_token_family():
         "path $CLAUDE_PROJECT_DIR here",
         "tool AskUserQuestion here",
         "ref .claude/skills/morning/SKILL.md here",
-        "hook .claude/hooks/report-only-guard.sh here",
+        "hook .claude/hooks/init-workspace.sh here",
         "flag run_in_background: false here",
         "run /skill-doctor here",
         "run claude plugin validate . here",
@@ -326,7 +326,7 @@ def test_leak_net_exempts_cursor_model_line_only():
 # as an ordinary word in a copied reference file).
 
 @pytest.mark.parametrize("leak", [
-    "see .claude/hooks/report-only-guard.sh",
+    "see .claude/hooks/init-workspace.sh",
     "see .claude/agents/deep-research.md",
     "see .claude/commands/morning.md",
     "pass run_in_background: false",

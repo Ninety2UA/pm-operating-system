@@ -56,7 +56,7 @@ per breakpoint for a responsive fix. Redact anything personal first. Write
 ## Security disclosure
 
 Does this touch a security-relevant surface — the validator's security checks,
-the report-only guard, `.gitignore`, the MCP server's writes, or anything that
+a hook script, `.gitignore`, the MCP server's writes, or anything that
 fetches? Say which, and what you checked. "No security-relevant change" is a
 complete answer when it is true. Never report a vulnerability here; see
 [SECURITY.md](../SECURITY.md).

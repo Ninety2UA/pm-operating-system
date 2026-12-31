@@ -645,7 +645,7 @@ def render_manifest(entries: dict[str, bytes]) -> str:
 
 def write_manifest(entries: dict[str, bytes]) -> None:
     """Write the manifest temp-plus-rename (same directory, then os.replace),
-    the pattern write_baseline_atomic uses for the currency files: another
+    so that another
     run reads this file to prove ownership, so it must never be observable
     half-written. A byte-identical manifest is left untouched; a symlink is
     replaced by a regular file (cmd_build allows that only under --force)."""

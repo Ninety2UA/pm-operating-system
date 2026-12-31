@@ -17,17 +17,17 @@ PM OS maps each part of that idea onto a file or folder:
 | LLM OS Concept | How It Works Here |
 |---|---|
 | **Strategic memory** | `GOALS.md` is read every session to prioritize your work |
-| **Specialized capabilities** | 32 skills the LLM can invoke (validation, risk analysis, build-ready technical specs, sprint planning, slide generation) plus 1 standalone command (`/analyze`) |
-| **Recurring workflows** | Workflow skills (`/morning`, `/weekly`, `/quarterly`, `/process-backlog`, `/launch`, `/write`) for daily, weekly and quarterly cycles, plus currency watchers (`/cli-watch`, `/repo-watch`) that keep the framework itself current |
+| **Specialized capabilities** | 30 skills the LLM can invoke (validation, risk analysis, build-ready technical specs, sprint planning, slide generation) plus 1 standalone command (`/analyze`) |
+| **Recurring workflows** | Workflow skills (`/morning`, `/weekly`, `/quarterly`, `/process-backlog`, `/launch`, `/write`) for daily, weekly and quarterly cycles |
 | **Autonomous sub-processes** | 3 agents that run in the background (research, evaluation, diagnostics) |
-| **Structured tool use** | MCP server with 11 tools for task and project management |
+| **Structured tool use** | MCP server with 10 tools for task and project management |
 | **Long-term memory** | `knowledge/` compounds from daily journals to quarterly assessments |
 
 Each session starts from what the assistant has recorded about you, your goals and your work. [Skills](skills.md) lists every skill, command, agent and tool.
 
 ## System Overview
 
-![You work in a coding-agent host that loads AGENTS.md, runs the 32 skills and 3 agents, reaches optional integrations, and calls the local manager-ai MCP server, while the skills and the server work on the plain markdown workspace.](images/system-overview.png)
+![You work in a coding-agent host that loads AGENTS.md, runs the 30 skills and 3 agents, reaches optional integrations, and calls the local manager-ai MCP server, while the skills and the server work on the plain markdown workspace.](images/system-overview.png)
 
 Everything starts as a raw note in `BACKLOG.md`. `/process-backlog` checks each item for duplicates against existing work, then files it. A single outcome of under about 2 hours becomes a task in `tasks/`; multi-step or exploratory work becomes a project in `projects/<name>/`, which moves from idea through evaluation to active. The manager-ai MCP server reads both folders and gives every skill the same view of them: filtered lists, priority limits, pipeline counts and duplicate checks. [Workflows](workflows.md) shows each step from the command side.
 

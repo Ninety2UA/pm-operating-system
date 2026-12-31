@@ -5,7 +5,7 @@ decide whether a change is mergeable; a reviewer reads the diff only after they
 pass.
 
 How deep that read goes follows what the change can harm, not how many lines it
-touches: a one-line change to the MCP server's writes, the report-only guard,
+touches: a one-line change to the MCP server's writes, a hook script,
 `.gitignore`, anything that writes into a user's workspace, or anything that
 fetches gets the full read. A path the reviewer can trace from input the change
 accepts to lost or exposed user data, or to a write outside the workspace, is a
@@ -34,7 +34,7 @@ exposes. (compound-engineering#2013)
 4. **Disclosure.** Two lines in the PR description, both required, both
    answerable in one sentence:
    - **Security.** Whether the change touches a security-relevant surface —
-     the validator's security checks, the report-only guard, `.gitignore`, the
+     the validator's security checks, a hook script, `.gitignore`, the
      MCP server's writes, or anything that fetches — and what you checked if
      it does. "No security-relevant change" is a complete answer when true.
      (RW-2026-09-12-30)
