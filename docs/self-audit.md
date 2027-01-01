@@ -1,6 +1,6 @@
 # Framework Self-Audit
 
-How PM OS checks itself: the validator's 55 checks, its exit codes and warnings, the local staleness report, and the three gates a change must pass.
+How PM OS checks itself: the validator's 55 checks, its exit codes and warnings, the local staleness report, the three gates a change must pass, and the test for which skill a request reaches.
 
 ## Running the validator
 
@@ -74,3 +74,22 @@ uv run --with pytest --with pyyaml pytest core/scripts/tests/ -q   # must pass
 ```
 
 The pytest suite covers the validator checks, the adapter build, the release notes and the MCP server's results. [CONTRIBUTING.md](../CONTRIBUTING.md#before-you-open-a-pr) lists all three with their pass conditions; [core/CODING_STANDARDS.md](../core/CODING_STANDARDS.md) holds the criteria a review of `core/` cites, including the rule that every framework test must be able to fail. Claude Code's own `claude plugin validate .` is a complementary frontmatter check the validator does not run.
+
+## The skill routing test
+
+The gates check the files. They cannot tell whether Claude picks the right skill when you ask for something in your own words. The routing test measures that:
+
+```bash
+uv run core/scripts/routing_eval.py run      # starts the sessions; spends model usage
+uv run core/scripts/routing_eval.py report   # reads the log, starts nothing
+```
+
+It sends the 94 requests in `core/evals/routing/cases.yaml` to Claude Code, 3 times each, and records the first skill each session calls. The session ends at that call, so no skill runs. Twelve of the requests need no skill at all. Each session works in a throwaway copy of PM OS with a made-up workspace, so your goals, tasks and notes are never read and none of your own skills, plugins or connectors take part.
+
+**What it costs.** One full measurement is 282 short sessions on `claude-sonnet-5-6`, charged to your own Claude sign-in. `--cap` (default 300) limits how many sessions one log may hold, errors included. `--case <id>` measures a single request and `--runs 1` takes a quicker, rougher reading.
+
+**When to run it.** Before and after a change to a skill's `description`, or when a skill is added or removed. Keep the "before" report: the log only counts sessions measured with the current skills, so after an edit every request is measured again. Give the second measurement its own `--log <file>`, because the first one has used up the cap.
+
+**How to read it.** The report lists each skill with the share of requests that reached it, how often it started unasked, the pairs that get confused, and every request that missed. The requests avoid skill names and the trigger phrases in the descriptions on purpose, so the scores show how indirect wording does. Three runs per request are a small sample, and scores from two different models are not a trend. The [baseline](../core/evals/routing/results/2027-01-01-claude-sonnet-5-6.md) is 245 of 246 runs, so the test can show that an edit broke routing but hardly that one improved it.
+
+It is not a fourth gate: model output varies, and the gates stay free and repeatable.

@@ -43,19 +43,15 @@ The daily /morning writes a journal, /weekly reads a week of journals and sessio
 > *Each session should leave the next one better informed.*
 
 <a name="whats-new"></a>
-## What's new in v2.4.0
+## What's new in v2.5.0
 
-`/cli-watch` and `/repo-watch` are gone, which leaves 30 skills. They tracked Claude Code releases and other agent frameworks, a job for whoever maintains PM OS. What that work turns up reaches you as a release.
+PM OS now has a test for whether Claude picks the right skill when you ask in your own words. It sends 94 requests to Claude Code, 3 times each, in a throwaway copy with a made-up workspace, and records the first skill each session starts.
 
-The parts that existed only for them went too: the scheduling question in `setup.sh`, the `get_watcher_status` MCP tool (10 tools remain), the `report-only-guard.sh` hook, the `currency.py` and `defang.py` scripts, and the currency step in /morning and /weekly.
+In the first measurement, on `claude-sonnet-5-6`, requests reached the right skill in 245 of 246 runs, and the 12 requests that need no skill never started one. The [report](core/evals/routing/results/2027-01-01-claude-sonnet-5-6.md) says what those numbers cover and what they leave out.
 
-If you used them, clean up after you update:
+Run it before and after you change a skill's description. It uses your own Claude account, 282 short sessions for a full measurement. [Framework self-audit](docs/self-audit.md#the-skill-routing-test) has the commands.
 
-- **Scheduled run on macOS:** `launchctl unload ~/Library/LaunchAgents/com.personal-os.watch.plist`, then delete that file.
-- **Scheduled run elsewhere:** delete the `/cli-watch` line from your crontab, or the Desktop task or cloud routine you created.
-- **Guard hook:** remove the `report-only-guard.sh` entry from `.claude/settings.local.json`. The validator fails while it points at the deleted script.
-
-Your old reports in `knowledge/currency/` stay on your machine and stay out of git.
+No skill changed in this release.
 
 ---
 
@@ -115,7 +111,7 @@ claude
 | [How it works](docs/how-it-works.md) | The LLM operating system mapping, the system overview and the compounding loop |
 | [Project layout and customization](docs/project-layout.md) | The repository tree, the hooks, and how to add a skill, an agent or an MCP server |
 | [Integrations](docs/integrations.md) | Granola, Slack, Perplexity and Google Workspace (`gws`): what each adds and how to set it up |
-| [Framework self-audit](docs/self-audit.md) | The validator's 55 checks, exit codes, warning classes, the staleness report and the three gates |
+| [Framework self-audit](docs/self-audit.md) | The validator's 55 checks, exit codes, warning classes, the staleness report, the three gates and the skill routing test |
 | [Staying current](docs/staying-current.md) | How updates reach you, model and effort tiers, the capability baseline and what the validator keeps in place |
 | [Using PM OS with other AI tools](docs/portability.md) | Codex CLI, Cursor and Antigravity: the capability matrix, MCP wiring, native subagents, regenerating adapters, known limits |
 | [Data handling](docs/data-handling.md) | The personal-data tiers, where personal data lands, and how long it stays |
@@ -141,6 +137,7 @@ Every publish to `main` gets a GitHub release, published by `.github/workflows/r
 
 | Version | Date | Summary |
 |---|---|---|
+| [v2.5.0](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.5.0) | 2027-01-01 | A test for which skill a request reaches, and its first results |
 | [v2.4.0](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.4.0) | 2026-12-31 | The two watcher skills are gone, with the scheduling, guard hook and MCP tool that served them |
 | [v2.3.2](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.3.2) | 2026-12-29 | The website links to the latest release |
 | [v2.3.1](https://github.com/Ninety2UA/pm-operating-system/releases/tag/v2.3.1) | 2026-12-29 | The README diagram animates, and a workflow publishes each release |

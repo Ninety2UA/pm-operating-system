@@ -1,0 +1,276 @@
+# The made-up workspace the routing test talks about: path in the workspace, then
+# its content. It lives in one YAML file because the repository's .gitignore
+# drops a real GOALS.md, BACKLOG.md, task, project or journal. Every person,
+# company and project here is invented.
+files:
+  GOALS.md: |
+    # Goals & Strategic Direction
+
+    *Last updated: May 04, 2026*
+
+    ## Current Context
+
+    ### What's your current role?
+    Product manager at Fernhill, a small company that makes scheduling software for clinics.
+
+    ### What's your primary professional vision? What are you building toward?
+    Software that gives clinic staff their evenings back.
+
+    ## Success Criteria
+
+    ### In 12 months, what would make you think 'this was a successful year'?
+    Two products that clinics pay for.
+
+    ### What's your 5-year north star? Where do you want to be?
+
+    ## Current Focus Areas
+
+    ### What are you actively working on right now?
+    The shift-swap pilot with Northgate Clinic.
+
+    ### What are your objectives for THIS QUARTER (next 90 days)?
+    Grow the pilot.
+
+    ## Top 3 priorities
+    1. Run the shift-swap pilot.
+    2. Choose the next product.
+    3. Answer support questions faster.
+
+    ## Q4 2026 OKRs
+
+    **Objective: clinics rely on shift-swap**
+    - KR1: 3 wards use it every week (baseline 0, target 3)
+    - KR2: 60 swaps a month without a phone call (baseline 0, target 60)
+
+  BACKLOG.md: |
+    # Backlog
+
+    - Export to calendar keeps failing for night shifts
+    - idea: waiting list that fills cancelled appointments
+    - call the accountant about VAT
+    - referral letters get lost, could we track them?
+    - dark mode?
+
+  projects/shift-swap/idea.md: |
+    ---
+    title: Shift swap for clinic staff
+    category: technical
+    priority: P0
+    project_status: active
+    created_date: 2026-08-10
+    ---
+
+    # Shift swap for clinic staff
+
+    ## Context
+    Nurses swpa shifts in chat groups and the ward manager fixes the rota by hand. Supports the goal of two products that clinics pay for.
+
+    ## Scope
+    - Phase 1: ask for a swap, accept it, manager approves
+    - Phase 2: export to the clinic's rota system
+
+    ## Progress Log
+    - 2026-11-20: Pilot agreed with Northgate Clinic.
+    - 2026-12-18: First ward is using it.
+
+  projects/shift-swap/prd.md: |
+    # PRD: Shift swap for clinic staff
+
+    ## Problem
+    A ward manager spends about three hours a week repairing the rota after informal swaps.
+
+    ## Users
+    Nurses and ward managers in clinics with 20 to 200 staff.
+
+    ## Requirements
+    1. A nurse offers a shift and a colleague with the same qualification can take it.
+    2. The manager approves or declines in one step.
+    3. The rota shows the change within a minute.
+
+    ## Success metric
+    60 approved swaps a month without a phone call.
+
+  projects/no-show-predictor/idea.md: |
+    ---
+    title: No-show predictor
+    category: technical
+    priority: P1
+    project_status: evaluating
+    created_date: 2026-10-02
+    ---
+
+    # No-show predictor
+
+    ## Context
+    Tell a clinic which appointments are likely to be missed, so it can call those patients first.
+
+    ## Scope
+    - Phase 1: score tomorrow's appointments from past attendance
+
+    ## Progress Log
+    - 2026-12-11: launch gate validate: Go
+
+  knowledge/research/projects/no-show-predictor.md: |
+    # Validation brief: No-show predictor
+
+    About one appointment in ten is missed in the clinics we asked. Two of five managers said they would pay. Recommendation: pursue.
+
+  projects/clinic-intake-forms/idea.md: |
+    ---
+    title: Clinic intake forms
+    category: technical
+    priority: P2
+    project_status: idea
+    created_date: 2026-12-03
+    ---
+
+    # Clinic intake forms
+
+    ## Context
+    Patients fill in the same paper form at every visit.
+
+    ## Scope
+    - Phase 1: one form on the phone before the visit
+
+    ## Progress Log
+    - 2026-12-03: Captured after a support call.
+
+  projects/referral-tracker/idea.md: |
+    ---
+    title: Referral tracker
+    category: technical
+    priority: P1
+    project_status: ready
+    created_date: 2026-09-14
+    ---
+
+    # Referral tracker
+
+    ## Context
+    Referral letters between clinics get lost and nobody notices for weeks.
+
+    ## Scope
+    - Phase 1: a list of open referrals with their age
+
+    ## Progress Log
+    - 2026-12-15: launch gate pre-mortem: Go
+
+  projects/referral-tracker/prd.md: |
+    # PRD: Referral tracker
+
+    ## Problem
+    One referral in twelve gets no answer, and the clinic finds out when the patient calls.
+
+    ## Users
+    Front desk staff and the doctors who refer.
+
+    ## Requirements
+    1. Every referral has a status and an age.
+    2. A referral without an answer after 10 days is flagged.
+
+    ## Success metric
+    No referral older than 14 days without an owner.
+
+  tasks/fix-export-bug.md: |
+    ---
+    title: Fix the calendar export for night shifts
+    category: technical
+    priority: P0
+    status: s
+    created_date: 2026-12-19
+    due_date: 2026-12-31
+    estimated_time: 120
+    ---
+
+    # Fix the calendar export for night shifts
+
+    ## Context
+    Blocks the second ward of the shift-swap pilot.
+
+    ## Next Actions
+    - [ ] Reproduce with a shift that ends after midnight
+
+  tasks/consent-screen.md: |
+    ---
+    title: Add the consent screen to shift-swap
+    category: technical
+    priority: P1
+    status: b
+    created_date: 2026-12-16
+    due_date: 2027-01-05
+    estimated_time: 90
+    blocked_by: Priya Raman
+    blocked_since: 2026-12-22
+    ---
+
+    # Add the consent screen to shift-swap
+
+    ## Context
+    The clinic's data officer asked for it before the second ward starts.
+
+    ## Next Actions
+    - [ ] Get the approved wording
+
+  tasks/interview-ward-managers.md: |
+    ---
+    title: Interview three ward managers
+    category: research
+    priority: P1
+    status: n
+    created_date: 2026-12-21
+    estimated_time: 180
+    ---
+
+    # Interview three ward managers
+
+    ## Context
+    Input for choosing the next product.
+
+  tasks/answer-support-questions.md: |
+    ---
+    title: Answer the open support questions
+    category: admin
+    priority: P2
+    status: n
+    created_date: 2026-12-28
+    estimated_time: 60
+    ---
+
+    # Answer the open support questions
+
+    ## Context
+    Supports the priority of answering faster.
+
+  knowledge/people/priya-raman.md: |
+    # Priya Raman
+
+    ## Quick Facts
+    - Role: operations lead, Northgate Clinic
+    - Works with us on: the shift-swap pilot
+
+    ## Open items
+    - We owe her: the pilot timeline for the second ward
+    - She owes us: the approved wording for the consent screen
+
+    ## Interactions
+    - 2026-12-17: Call about the first ward. Agreed to review after two weeks.
+
+  knowledge/decisions/2026-11-12-free-tier.md: |
+    # Decision: a free tier for clinics with one ward
+
+    - Date: 2026-11-12
+    - Status: accepted
+    - Reversibility: easy
+
+    ## Rationale
+    Small clinics try it without a contract, and larger ones hear about it from them.
+
+  knowledge/journals/2026/12/30.md: |
+    # 2026-12-30
+
+    ## Plan
+    - Reproduce the export bug
+    - Book ward manager interviews
+
+    ## Actuals
+    - Export bug reproduced, no fix yet

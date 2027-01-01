@@ -87,6 +87,13 @@ and read it back again. The read-back records what agents say they would do,
 not what they did, so it is not an eval and never counts as one; list the
 misreadings it caught under Proof. (compound-engineering#2119)
 
+A change to a skill's `description` also needs the skill routing test before
+and after it, with both scores quoted under Proof: see
+[docs/self-audit.md](docs/self-audit.md#the-skill-routing-test). It spends
+model usage, so `--case <id>` on the requests the change is about is enough
+for a small edit. A new skill ships with at least two requests in
+`core/evals/routing/cases.yaml`.
+
 ## Changes to the site (`docs/`)
 
 `docs/` is the public GitHub Pages site. A PR that touches it includes:

@@ -38,7 +38,8 @@ pm-operating-system/
 |
 |-- core/
 |   |-- mcp/                     manager-ai MCP server (10 tools + dedup)
-|   |-- scripts/                 Validator, adapter build, install_for.py, tests
+|   |-- scripts/                 Validator, adapter build, install_for.py, routing_eval.py, tests
+|   |-- evals/routing/           Requests, made-up workspace and results of the skill routing test
 |   |-- templates/               .gitignore template setup.sh copies
 |   +-- CODING_STANDARDS.md      Review criteria for core/ (validator-check contract, writes, tests must be able to fail)
 |

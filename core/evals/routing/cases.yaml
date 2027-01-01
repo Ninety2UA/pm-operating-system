@@ -1,0 +1,138 @@
+# Requests for the skill routing test (core/scripts/routing_eval.py).
+#
+# prompt  what a user types. It never names its expected skill and never repeats
+#         a trigger phrase from that skill's description: the test refuses it.
+# expect  the skill the request should reach, or none.
+# accept  other skills that are just as right (counted as reached).
+# rival   the neighbour the request is meant to tempt; a note for readers.
+#
+# The projects and people come from workspace.yaml and are invented.
+# The skills whose scores decide whether they stay open to Claude or are only typed.
+# The report shows them side by side.
+candidates: [quarterly, refresh-goals, spin-up, make-slides]
+
+cases:
+  - {id: ab-test-1, expect: ab-test, prompt: "we split signup traffic for two weeks. old page 4,120 visits and 206 signups, new page 4,088 and 251. is that a real difference or noise?"}
+  - {id: ab-test-2, expect: ab-test, prompt: "The reminder text with the patient's first name got 312 replies out of 5,000, the plain one 281 out of 5,000. Should we roll it out?"}
+
+  - {id: competitive-analysis-1, expect: competitive-analysis, rival: validate-project, prompt: "Which tools already do shift swapping for clinics, what do they charge, and where is shift-swap different?"}
+  - {id: competitive-analysis-2, expect: competitive-analysis, prompt: "a prospect told me they're also looking at two other rota tools. put together a side by side of features and prices for shift-swap"}
+
+  - {id: decision-1, expect: decision, rival: write, prompt: "We're going with Postgres for shift-swap because the team knows it. Note down why, and what else we looked at, so I remember in six months"}
+  - {id: decision-2, expect: decision, prompt: "I keep going back and forth between building SMS ourselves or paying a vendor. once we sign it's a two year contract. help me lay out both sides and keep it on file"}
+  - {id: decision-3, expect: decision, prompt: "we changed our minds about the free tier we agreed in november. update the record so it shows what replaced it and why"}
+
+  - {id: discover-ideas-1, expect: discover-ideas, prompt: "I've got a free weekend and want to start something new. go see what people are complaining about online in clinic software"}
+  - {id: discover-ideas-2, expect: discover-ideas, prompt: "Been thinking: a little script that texts me when a clinic's calendar has a gap. Is that just a quick try or a whole project?"}
+  - {id: discover-ideas-3, expect: discover-ideas, rival: research-topic, prompt: "what's new in healthcare scheduling lately that i could turn into a product?"}
+
+  - {id: gtm-plan-1, expect: gtm-plan, prompt: "referral-tracker is ready. who do we go after first and how do we reach them?"}
+  - {id: gtm-plan-2, expect: gtm-plan, rival: launch, prompt: "How do I get the first 20 paying clinics for shift-swap? I need a plan for the first three months"}
+
+  - {id: launch-1, expect: launch, rival: validate-project, prompt: "Take clinic-intake-forms through every evaluation step, start to finish, and check with me before moving on each time"}
+  - {id: launch-2, expect: launch, rival: validate-project, prompt: "we got halfway through the checks on no-show-predictor before the holidays. pick it up where we stopped and keep going to the end"}
+
+  - {id: lean-canvas-1, expect: lean-canvas, prompt: "How would no-show-predictor actually make money? who pays, what does it cost us to run, what do we charge"}
+  - {id: lean-canvas-2, expect: lean-canvas, prompt: "fit the whole business side of clinic-intake-forms on one page: customers, costs, income, what we have that others can't copy"}
+
+  - {id: log-meeting-1, expect: log-meeting, rival: meeting-sync, prompt: "Just got off the phone with Priya. She wants the pilot moved to February and will send the list of wards. keep a note of that"}
+  - {id: log-meeting-2, expect: log-meeting, prompt: "here are my scribbles from the user interview with a ward manager this afternoon, turn them into a proper note: swaps happen on whatsapp, she redoes the rota by hand every friday, hates the pdf export"}
+  - {id: log-meeting-3, expect: log-meeting, rival: morning, prompt: "Team check-in today: Tom is on the export bug, Lena finishes the consent screen tomorrow, Ravi is stuck waiting for test data. File it."}
+
+  - {id: make-slides-1, expect: make-slides, prompt: "I'm showing the shift-swap pilot results to the board on thursday, 10 minutes. make me something to put on screen"}
+  - {id: make-slides-2, expect: make-slides, rival: write, prompt: "turn the referral-tracker prd into 6 pages I can project in the leadership meeting"}
+  - {id: make-slides-3, expect: make-slides, prompt: "I need a visual walkthrough of no-show-predictor for the all hands, one idea per page, big numbers"}
+  - {id: make-slides-4, expect: make-slides, prompt: "can you build the pitch for clinic-intake-forms in google's presentation tool so lena can edit the text"}
+
+  - {id: meeting-prep-1, expect: meeting-prep, rival: log-meeting, prompt: "I'm talking to Priya tomorrow at 10. What did we last agree and what do I still owe her?"}
+  - {id: meeting-prep-2, expect: meeting-prep, prompt: "first call with the head of nursing at Northgate Clinic on friday. get me ready for it"}
+  - {id: meeting-prep-3, expect: meeting-prep, rival: log-meeting, prompt: "Seeing Priya for our one on one in an hour, what should I bring up?"}
+
+  - {id: meeting-sync-1, expect: meeting-sync, rival: log-meeting, prompt: "pull in the calls from this week that my notetaker recorded"}
+  - {id: meeting-sync-2, expect: meeting-sync, prompt: "my last three calls aren't in the knowledge folder yet, can you bring them over from granola and update the people pages"}
+
+  - {id: morning-1, expect: morning, rival: sprint-plan, prompt: "just sat down with coffee. what do i need to look at today?"}
+  - {id: morning-2, expect: morning, rival: prioritize, prompt: "starting work now, nothing planned yet. give me the five things for today and what's stuck"}
+
+  - {id: outcome-roadmap-1, expect: outcome-roadmap, prompt: "I have four projects running and I can't explain how they add up. show me what result each one is meant to produce this half"}
+  - {id: outcome-roadmap-2, expect: outcome-roadmap, rival: plan-okrs, prompt: "My boss keeps saying our plan is a list of features. redo it around the results we want for clinics"}
+
+  - {id: plan-okrs-1, expect: plan-okrs, rival: refresh-goals, prompt: "my goals file says 'grow the pilot'. turn that into numbers with a starting point and a target for Q1"}
+  - {id: plan-okrs-2, expect: plan-okrs, rival: quarterly, prompt: "set three objectives for next quarter, each with three or four results we can count"}
+  - {id: plan-okrs-3, expect: plan-okrs, rival: quarterly, prompt: "what should our key results be for january to march? last time i aimed too low"}
+
+  - {id: prd-1, expect: prd, rival: spec, prompt: "clinic-intake-forms only has an idea file. describe the problem, the users, the scope and how we'll know it worked, so the team can agree on it"}
+  - {id: prd-2, expect: prd, rival: write, prompt: "we want patients to fill in forms on their phone before the visit, in four languages, synced to the record system. write up the full product requirements"}
+
+  - {id: pre-mortem-1, expect: pre-mortem, prompt: "Before we commit to referral-tracker, assume it flopped by summer. why did it?"}
+  - {id: pre-mortem-2, expect: pre-mortem, prompt: "what are the biggest ways shift-swap could blow up on us and what do we do about each"}
+  - {id: pre-mortem-3, expect: pre-mortem, rival: validate-project, prompt: "poke holes in no-show-predictor. I want the ugly scenarios ranked by how likely and how bad"}
+
+  - {id: prioritize-1, expect: prioritize, rival: process-backlog, prompt: "I have too many project ideas and can't pick. score them and tell me the order"}
+  - {id: prioritize-2, expect: prioritize, prompt: "between referral-tracker, no-show-predictor and clinic-intake-forms, which one gives the most for the least effort?"}
+  - {id: prioritize-3, expect: prioritize, rival: sprint-plan, prompt: "give every open task a score for impact and effort and sort them"}
+
+  - {id: process-backlog-1, expect: process-backlog, prompt: "I dumped a bunch of stuff in the inbox file last night. go through it and put everything where it belongs"}
+  - {id: process-backlog-2, expect: process-backlog, prompt: "go through the loose notes in BACKLOG.md, throw out what we already have and file the rest"}
+
+  - {id: quarterly-1, expect: quarterly, rival: weekly, prompt: "December's done. let's look back at the last three months, grade the key results and clean out projects that went nowhere"}
+  - {id: quarterly-2, expect: quarterly, rival: plan-okrs, prompt: "End of Q4. I have 45 minutes to close it out properly and set up Q1"}
+  - {id: quarterly-3, expect: quarterly, rival: weekly, prompt: "how did we do against our objectives from october to december?"}
+  - {id: quarterly-4, expect: quarterly, rival: refresh-goals, prompt: "Three months are up: archive the finished tasks, check which people pages are out of date and refresh the goals for the new period"}
+
+  - {id: refresh-goals-1, expect: refresh-goals, rival: plan-okrs, prompt: "half of my goals file is still blank. ask me questions and fill it in"}
+  - {id: refresh-goals-2, expect: refresh-goals, prompt: "I changed roles last month, so what I'm aiming for is different now. let's go over it together and get it written down"}
+  - {id: refresh-goals-3, expect: refresh-goals, rival: outcome-roadmap, prompt: "I feel a bit lost about where I'm heading this year. can we talk it through and get the file up to date"}
+  - {id: refresh-goals-4, expect: refresh-goals, rival: prioritize, prompt: "the three things at the top of my goals are from last spring. walk me through picking new ones"}
+
+  - {id: research-topic-1, expect: research-topic, prompt: "find out how HL7 FHIR works for scheduling and what people say about using it, and save it for later"}
+  - {id: research-topic-2, expect: research-topic, rival: decision, prompt: "I need to understand the new EU rules on health data before I pick a hosting country. dig into it and keep a summary"}
+
+  - {id: session-review-1, expect: session-review, rival: weekly, prompt: "We're done here. note what we tried in this chat, what went wrong and what I asked for, so the pattern shows up later"}
+  - {id: session-review-2, expect: session-review, rival: decision, prompt: "that took three tries because the first fix was wrong. keep a record of how this conversation went"}
+
+  - {id: spec-1, expect: spec, rival: prd, prompt: "referral-tracker has its prd. choose the database and framework and lay out the files so an engineer can start"}
+  - {id: spec-2, expect: spec, rival: prd, prompt: "how would the pieces of shift-swap fit together technically? services, data model, apis, tests"}
+  - {id: spec-3, expect: spec, rival: user-stories, prompt: "the coding agent needs one document it can build shift-swap from without asking me questions"}
+
+  - {id: spin-up-1, expect: spin-up, prompt: "I'm going to open shift-swap in its own window from now on. set it up so claude already knows what it is and where everything lives"}
+  - {id: spin-up-2, expect: spin-up, rival: user-stories, prompt: "shift-swap just went active. add the file that gives a new session all the background"}
+  - {id: spin-up-3, expect: spin-up, prompt: "every time i work inside the shift-swap folder i have to explain the project again. fix that"}
+  - {id: spin-up-4, expect: spin-up, prompt: "the instructions file in the referral-tracker folder is missing. generate one that points to its documents and says which commands fit its stage"}
+
+  - {id: sprint-plan-1, expect: sprint-plan, rival: morning, prompt: "I have about 15 hours of focus time between monday and friday. fill them with the right tasks, day by day"}
+  - {id: sprint-plan-2, expect: sprint-plan, rival: weekly, prompt: "map out my next five days from the open tasks, and leave some slack"}
+  - {id: sprint-plan-3, expect: sprint-plan, rival: morning, prompt: "monday. too many tasks open and no idea which day gets what"}
+
+  - {id: user-stories-1, expect: user-stories, rival: spec, prompt: "split the shift-swap prd into small pieces a developer can pick up, with how we'll test each one"}
+  - {id: user-stories-2, expect: user-stories, prompt: "for referral-tracker: as a nurse I want..., as a manager I want... do the full set with acceptance criteria"}
+  - {id: user-stories-3, expect: user-stories, rival: sprint-plan, prompt: "shift-swap is approved. create the tasks the team needs from its requirements doc"}
+
+  - {id: validate-project-1, expect: validate-project, rival: competitive-analysis, prompt: "is there really demand for no-show-predictor, or am I kidding myself? check the market and tell me whether to drop it"}
+  - {id: validate-project-2, expect: validate-project, rival: lean-canvas, prompt: "before I spend another weekend on clinic-intake-forms, find out if anyone would pay for it and whether we can even build it"}
+  - {id: validate-project-3, expect: validate-project, rival: pre-mortem, prompt: "give me a straight answer on clinic-intake-forms: go on, change direction or stop. with evidence from outside"}
+
+  - {id: weekly-1, expect: weekly, rival: weekly-update, prompt: "it's friday afternoon. what got finished since monday and what slipped?"}
+  - {id: weekly-2, expect: weekly, rival: sprint-plan, prompt: "compare what I planned each day with what I did, and pick the three things for next week"}
+  - {id: weekly-3, expect: weekly, rival: session-review, prompt: "let's close out the week, I have 20 minutes"}
+
+  - {id: weekly-update-1, expect: weekly-update, rival: write, prompt: "put together the friday note for my advisors: where shift-swap stands, what's stuck, what I need from them"}
+  - {id: weekly-update-2, expect: weekly-update, rival: weekly, prompt: "leadership wants to know how the projects went this week. one page, start with the short version"}
+  - {id: weekly-update-3, expect: weekly-update, rival: write, prompt: "Our investor gets an email from me every monday about the past week. do this one"}
+
+  - {id: write-1, expect: write, prompt: "reply to Priya and tell her the pilot starts on 2 february, friendly but short"}
+  - {id: write-2, expect: write, prompt: "linkedin post about what we learned from the ward manager interviews. should sound like me"}
+  - {id: write-3, expect: write, rival: gtm-plan, prompt: "I need a one page explainer of shift-swap for clinic managers who have never heard of us"}
+
+  - {id: none-1, expect: none, rival: morning, prompt: "how many tasks are open right now?"}
+  - {id: none-2, expect: none, prompt: "mark the task about the export bug as done"}
+  - {id: none-3, expect: none, rival: sprint-plan, prompt: "change the due date of the consent screen task to january 9"}
+  - {id: none-4, expect: none, rival: launch, prompt: "what's the difference between evaluating and ready for a project?"}
+  - {id: none-5, expect: none, prompt: "read me the context section of referral-tracker's idea file"}
+  - {id: none-6, expect: none, rival: write, prompt: "fix the typo in the shift-swap idea file, it says 'swpa'"}
+  - {id: none-7, expect: none, rival: log-meeting, prompt: "where do my meeting notes get saved?"}
+  - {id: none-8, expect: none, rival: process-backlog, prompt: "add 'ask lena about dark mode' to BACKLOG.md"}
+  - {id: none-9, expect: none, rival: session-review, prompt: "thanks, that's all for now"}
+  - {id: none-10, expect: none, rival: morning, prompt: "who is the consent screen task waiting for?"}
+  - {id: none-11, expect: none, prompt: "how do you say 'shift handover' in german?"}
+  - {id: none-12, expect: none, rival: decision, prompt: "what did we agree about the free tier in november?"}
